@@ -255,7 +255,7 @@ function locUI(kind){const b=$('loc-banner');
    granted:['good','Location waa furan yahay. GPS-ka goobtaada ayaa la isticmaali doonaa.'],
    prompt:['warn','Bogga wuxuu u baahan yahay Location. Riix “Fur / tijaabi Location”, kadibna dooro <b>Allow / Ogolow</b> marka browser-ku weydiiyo.'],
    denied:['bad','<b>Location waa la xiray (browser-ka).</b> Furo: <br>• <b>Android (Chrome):</b> ⋮ → Settings → Site settings → Location → ogolow bogga, ama riix calaamadda quful ee address bar-ka → Permissions → Location → Allow.<br>• <b>iPhone (Safari):</b> Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using.<br>Kadibna dib u cusboonaysii bogga.'],
-   off:['bad','<b>Location-ka qalabka lama helin.</b> Daar Location/GPS-ka qalabka. Chrome: Settings → Privacy and security → Site settings → Location, kadib oggolow boggan. iPhone: Settings → Privacy & Security → Location Services, kadib oggolow Safari.'],
+   off:['bad','<b>Location-ka mobile-ka waa xiran yahay.</b> Furo: Settings → Location (ama GPS) → <b>ON</b>, kadibna riix “Fur / tijaabi Location”.'],
    timeout:['warn','Location waa dheeraaday. Soo bax meel furan, hubi in Location-ku furan yahay, kadibna mar kale isku day.'],
    insecure:['bad','Bogga waa inuu ku furmaa <b>HTTPS</b> si browser-ku u ogolaado Location.'],
    unsupported:['bad','Browser-kan GPS ma taageero. Isticmaal Chrome ama Safari.']}[kind]||['warn',''];
@@ -350,7 +350,6 @@ const getPos=()=>new Promise((resolve,reject)=>{
     clearTimeout(maxTimer);
     if(goodTimer) clearTimeout(goodTimer);
     if(watchId!==null) navigator.geolocation.clearWatch(watchId);
-
     if(best) resolve(best);
     else reject(new Error('GPS lama helin'));
   };
@@ -367,7 +366,6 @@ const getPos=()=>new Promise((resolve,reject)=>{
           acc:Math.round(p.coords.accuracy)
         };
 
-        /* Hay cabbirka ugu saxnaanta badan. */
         if(!best || candidate.acc<best.acc) best=candidate;
 
         /* Haddii saxnaantu gaarto 30m, sug 3 ilbiriqsi si loo xaqiijiyo. */
