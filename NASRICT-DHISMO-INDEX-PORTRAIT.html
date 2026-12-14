@@ -808,8 +808,43 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 }
 @media(max-width:650px){#letter .certificate{aspect-ratio:auto}#letter .cert-side{display:block}#letter .cert-location{display:grid;grid-template-columns:72px 1fr;margin-top:8px}#letter .cert-photos{grid-template-columns:1fr}}
 
+
+/* FINAL USER REQUEST: portrait print, restore barcode, enlarge director text, remove line above director. */
+#letter .certificate{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:210 / 297!important;height:auto!important;min-height:0!important;overflow:visible!important;}
+#letter .cert-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;}
+#letter .cert-details,#letter .cert-photos,#letter .cert-side{grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important;}
+#letter .cert-photos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;}
+#letter .cert-photo{height:150px!important;min-height:150px!important;}
+#letter .cert-side{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr)!important;gap:10px!important;}
+#letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;}
+#letter .cert-building-barcode{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:none!important;margin:5px 0 0!important;padding:7px!important;background:#fff!important;border:1px solid #c8a34c!important;border-radius:5px!important;}
+#letter .cert-building-barcode .cert-bars{display:block!important;visibility:visible!important;width:min(190px,90%)!important;height:30px!important;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 12px,transparent 12px 14px)!important;}
+#letter .cert-building-barcode .cert-barcode-label{font-size:9px!important;font-weight:900!important;}
+#letter .cert-building-barcode .cert-barcode-code{font-size:12px!important;white-space:normal!important;overflow:visible!important;}
+#letter .cert-sign{font-size:15px!important;font-weight:800!important;line-height:1.45!important;text-align:left!important;}
+#letter .cert-sign small{font-size:12px!important;font-weight:700!important;}
+#letter .cert-sign-line{display:none!important;}
+@page{size:A4 portrait;margin:8mm!important;}
+@media print{
+  @page{size:A4 portrait;margin:8mm!important;}
+  html,body{width:100%!important;background:#fff!important;}
+  #letter .certificate{width:100%!important;min-width:0!important;max-width:100%!important;height:281mm!important;min-height:281mm!important;max-height:281mm!important;aspect-ratio:auto!important;overflow:hidden!important;padding:8mm!important;break-inside:avoid!important;page-break-inside:avoid!important;}
+  #letter .cert-grid{grid-template-columns:1fr!important;gap:6px!important;}
+  #letter .cert-details,#letter .cert-photos,#letter .cert-side{grid-column:1!important;grid-row:auto!important;}
+  #letter .cert-photos{grid-template-columns:1fr 1fr!important;gap:6px!important;}
+  #letter .cert-photo{height:105px!important;min-height:105px!important;}
+  #letter .cert-side{grid-template-columns:1fr 130px!important;}
+  #letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;}
+  #letter .cert-building-barcode{display:block!important;visibility:visible!important;opacity:1!important;}
+  #letter .cert-building-barcode .cert-bars{height:25px!important;width:min(175px,90%)!important;}
+  #letter .cert-sign{font-size:14px!important;}
+  #letter .cert-sign small{font-size:11px!important;}
+  #letter .cert-sign-line{display:none!important;}
+}
+@media(max-width:650px){#letter .certificate{aspect-ratio:auto!important}#letter .cert-grid{grid-template-columns:1fr!important}#letter .cert-photos{grid-template-columns:1fr!important}#letter .cert-side{display:block!important}#letter .cert-location{display:grid!important;grid-template-columns:72px 1fr!important;grid-column:auto!important;grid-row:auto!important}}
+
 </style>
-<meta name="nasrict-version" content="2026-12-14-portrait-registration-update">
+<meta name="nasrict-version" content="2026-12-14-portrait-barcode-director-fix">
 </head>
 <body>
 <header>
@@ -1963,7 +1998,7 @@ function openLetter(id){
       </div>
     </div>
     <div class="cert-bottom">
-      <div class="cert-sign"><div class="cert-sign-line"></div>Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
+      <div class="cert-sign">Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
       <div class="cert-seal">${certBranding.seal?`<img src="${certBranding.seal}" alt="Shaabadda hay'adda">`:'<div class="seal-fallback" aria-hidden="true"></div>'}</div>
     </div>
 
