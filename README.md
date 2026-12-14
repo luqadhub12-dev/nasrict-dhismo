@@ -20,7 +20,7 @@ Settings → Pages → Deploy from a branch → `main` / `/ (root)`.
 ## Mobile design, certificate seal/hologram and geography administration
 - Responsive interface for phones, tablets and desktop.
 - Owner/person photo uses `object-fit: contain`; building photo uses `object-fit: cover`.
-- Certificate preview is shown before printing and prints in A4 landscape.
+- Certificate preview is shown before printing and prints in A4 portrait.
 - An administrator can upload the organization's authorized official stamp and a supplied hologram image from **Maamulka Goobaha**.
 - If no approved stamp file is provided, the stamp area remains blank.
 - Hologram artwork is decorative unless replaced with a real, organization-issued security feature.
@@ -44,7 +44,7 @@ NASRICT-DHISMO CERTIFICATE TEXT UPDATE
 - Select **Dhisme** or **Dhul** to choose the correct property category and photo label.
 - Telephone inputs include a country calling-code selector. Somalia **+252** is the default.
 - Records have **Preview**, **Edit**, and **Delete** actions.
-- Certificate has a preview step before printing and is formatted for A4 landscape.
+- Certificate has a preview step before printing and is formatted for A4 portrait.
 - The official Republic name is above the title. The stamp area stays blank until an authorized stamp image is uploaded.
 - The **Users** tab stores a local staff roster with admin, agent and verifier roles.
 - The **Admin** tab shows counts and provides JSON backup/restore.
@@ -67,3 +67,8 @@ CERTIFICATE LAYOUT FIT UPDATE
 - Reduced barcode dimensions and moved House/Land Record ID and explanatory text beneath the barcode.
 - Reduced stamp and certificate side-panel dimensions to preserve usable page space.
 - Added compact A4 print rules and responsive mobile overrides.
+
+
+## Cusboonaysiinta codsiga 2026-12-14
+
+Faahfaahinta isbeddellada, xaddidaadaha kaydinta iyo tallaabooyinka Render ka eeg `UPDATE-2026-12-14-REQUESTED-CHANGES-SO.md`. Foomku wuxuu xogta ku kaydiyaa localStorage ilaa backend database API si buuxda loogu xiro.

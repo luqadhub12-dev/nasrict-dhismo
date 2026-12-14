@@ -783,6 +783,31 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   #letter .cert-barcode{grid-column:1 / -1;justify-self:center}
 }
 
+
+/* Final certificate format: A4 portrait, one readable column. */
+#letter .certificate{width:100%;max-width:100%;aspect-ratio:210 / 297;min-height:0;display:block}
+#letter .cert-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#letter .cert-details{width:100%}
+#letter .cert-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#letter .cert-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr);gap:8px}
+#letter .cert-location{grid-column:2;grid-row:1 / span 3}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  #letter .certificate{width:100%!important;height:281mm!important;min-height:281mm!important;max-height:281mm!important;aspect-ratio:auto!important;overflow:hidden!important;padding:9mm!important;border:7px double #b88a2a!important;border-radius:0!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #letter .cert-grid{grid-template-columns:1fr!important;gap:6px!important}
+  #letter .cert-row{min-height:23px!important}
+  #letter .cert-label,#letter .cert-value{font-size:9px!important;padding:4px 6px!important}
+  #letter .cert-photos{grid-template-columns:1fr 1fr!important;gap:6px!important}
+  #letter .cert-photo{height:92px!important}
+  #letter .cert-side{grid-template-columns:1fr 125px!important;padding:6px!important}
+  #letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;grid-template-columns:50px 1fr!important}
+  #letter .cert-qr{width:48px!important;height:48px!important}
+  #letter .cert-bottom{margin-top:6px!important;padding-top:5px!important}
+  #letter .cert-seal{width:54px!important;height:54px!important}
+  #letter .cert-legal-notice{font-size:7px!important;line-height:1.15!important;padding:5px 7px!important;margin-top:5px!important}
+}
+@media(max-width:650px){#letter .certificate{aspect-ratio:auto}#letter .cert-side{display:block}#letter .cert-location{display:grid;grid-template-columns:72px 1fr;margin-top:8px}#letter .cert-photos{grid-template-columns:1fr}}
+
 </style>
 <meta name="nasrict-version" content="2026-12-14-portrait-registration-update">
 </head>
@@ -827,7 +852,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   </div>
 
   <div class="card hide" id="gps-card" aria-hidden="true">
-    <h2>2. GPS (Plus Code)</h2>
+    <h2>GPS gudaha ah (lama muujiyo foomka)</h2>
     <p style="margin-top:0;color:var(--mut)">Marka aad furto qaybta diiwaangelinta ama riixdo <b>Foom cusub</b>, GPS-ku si otomaatig ah ayuu u raadinayaa goobtaada hadda. Wuxuu soo qabanayaa cabbir cusub, kadibna marka aad kaydiso wuxuu xaqiijinayaa goobtii ugu dambaysay. Fadlan joog dhulka ama dhismaha agtiisa, Location-kana u oggolow browser-ka.</p>
     <div id="loc-banner"></div>
     <div class="grid" style="margin:10px 0">
@@ -849,7 +874,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   </div>
 
   <div class="card">
-    <h2>2. Nooca Hantida iyo Cabbirka</h2>
+    <h2>2. Nooca Dhismaha / Dhulka iyo Cabbirka</h2>
     <div class="grid">
       <div><label for="f-kind">Qaybta diiwaangelinta</label>
         <select id="f-kind">
@@ -872,7 +897,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 
 
   <div class="card">
-    <h2>4. Macluumaadka qofka</h2>
+    <h2>3. Macluumaadka qofka</h2>
     <div class="grid">
       <div><label for="f-role">Qofka aad la hadlayso waa</label>
         <select id="f-role"><option value="milkiile">Milkiile (iska leh)</option><option value="deggane">Deggane / Kireyste</option><option value="wakiil">Wakiil</option><option value="waqaf_dowlad">Waqaf / Dowlad</option><option value="kale">Kale</option></select></div>
@@ -898,12 +923,11 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
     <div id="p-msg"></div>
     <div class="msg warn">Xogta shakhsiga ah waa la ururiyaa kaliya marka loo baahdo. Magaca hooyada iyo dhalashada looma baahna diiwaangelinta caadiga ah.</div>
     <div id="reg-msg"></div>
-    <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
   </div>
 
   <div class="card">
-    <h2>5. Sawirrada</h2>
-    <p style="margin-top:0;color:var(--mut)">Labada sawir waa loo baahan yahay. Riix <b>Kamarada</b> si aad sawir u qaado, ama <b>Galeri</b> si aad uga dooratid telefoonka.</p>
+    <h2>4. Sawirrada</h2>
+    <p style="margin-top:0;color:var(--mut)">Kadib macluumaadka qofka, geli sawirka qofka iyo sawirka dhismaha ama dhulka. Labada sawir waa loo baahan yahay. Riix <b>Kamarada</b> ama <b>Galeri</b>.</p>
     <div class="grid">
       <div class="phb"><label>Sawirka milkiilaha</label>
         <div class="row"><button class="p" type="button" data-cam="owner">📷 Kamarada</button><button class="s" type="button" data-pick="owner">🖼 Galeri</button></div>
@@ -917,6 +941,9 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
         <img id="pv-building" class="pv hide" alt="Sawirka hantida"><div class="st" id="st-building">Weli sawir lama gelin.</div></div>
     </div>
     <div id="ph-msg"></div>
+    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+    <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
+    <p class="st">Marka aad riixdo Kaydi, diiwaanka waxaa isla markiiba lagu kaydinayaa browser-kan. GPS-ka telefoonka waa khasab; haddii Location la diido, kaydintu ma soconayso.</p>
   </div>
 </section>
 
@@ -1878,6 +1905,7 @@ function openLetter(id){
     ['Code-ka Dhismaha','Building Code',h.id||'—'],
     ['MAGACA','Full Name',owner],
     ['Qaybta Diiwaanka','Record Type',h.recordType==='dhul'?'Dhul':'Dhisme'],
+    ['Gobol','Region',h.gobol||'—'],
     ['Nooca Dhisme/Dhul','Building/Land Type',houseType],
     ['Balac × Dherer','Width × Length',(h.width&&h.length)?`${h.width} m × ${h.length} m`:'—'],
     ['Bedka','Area',h.area?`${h.area} m²`:'—'],
