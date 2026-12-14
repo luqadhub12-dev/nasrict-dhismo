@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -10,9 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Render waxay HTTPS-ka ka joojisaa proxy-ga; tani waxay hubisaa URL-yada https.
+        // Render terminates TLS at its proxy, so trust forwarded HTTPS headers.
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })->create();
+        // Add application-specific exception handling here if needed.
+    })
+    ->create();
