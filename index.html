@@ -259,7 +259,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center"><h2>Liiska xogta maamulka</h2><input id="loc-search" placeholder="Raadi magac ama code..." style="max-width:280px"></div>
     <div class="table-wrap"><table class="loc-table"><thead><tr><th>No.</th><th>Nooca</th><th>Magaca</th><th>Degmo</th><th>Waax</th><th>Code</th><th>Diiwaangaliyaha</th><th>Waqtiga la diiwaangeliyey</th><th>Ficil</th></tr></thead><tbody id="loc-rows"></tbody></table></div>
-    <p class="st">Fiiro gaar ah: Liiska rasmiga ah ee laamaha weli lama soo gelin. Qaybtan waa meel diyaar ah oo ku-meel-gaar ah. Ku dar laamaha marka magacyada iyo codes-kooda la xaqiijiyo. Nidaamku ma samaynayo xog aan la hubin.</p>
+    <p class="st">Fiiro gaar ah: xogta laamaha ee CSV gaar ah lama helin. Laamaha hore ugu jiray nidaamka waa la ilaaliyey, laamo cusubna halkan ayaad ku dari kartaa.</p>
   </div>
 </section>
 
@@ -680,171 +680,41 @@ function openLetter(id){
 /* ===== Xogta maamulka goobaha: degmo, waax, laan ===== */
 const LOC_KEY='nasrict_location_master_v1';
 const districtsSeed=[
-{
-"name": "Dayniile",
-"code": "DY",
-"registrar": "abdi",
-"created": "2022-12-12 03:20:03",
-"type": "district"
-},
-{
-"name": "Shangani",
-"code": "SN",
-"registrar": "abdi",
-"created": "2022-12-11 05:57:18",
-"type": "district"
-},
-{
-"name": "Boondheere",
-"code": "BD",
-"registrar": "abdi",
-"created": "2022-12-10 06:57:58",
-"type": "district"
-},
-{
-"name": "Daarusalaam",
-"code": "DS",
-"registrar": "abdi",
-"created": "2022-12-03 22:16:35",
-"type": "district"
-},
-{
-"name": "Garasbaaley",
-"code": "GS",
-"registrar": "abdi",
-"created": "2022-12-03 22:16:18",
-"type": "district"
-},
-{
-"name": "Gubadley",
-"code": "GL",
-"registrar": "abdi",
-"created": "2022-12-03 22:15:56",
-"type": "district"
-},
-{
-"name": "Yaaqshiid",
-"code": "YQ",
-"registrar": "abdi",
-"created": "2022-11-22 02:38:59",
-"type": "district"
-},
-{
-"name": "XamarJajab",
-"code": "XJ",
-"registrar": "abdi",
-"created": "2022-11-22 02:38:38",
-"type": "district"
-},
-{
-"name": "Xamarweyne",
-"code": "XW",
-"registrar": "abdi",
-"created": "2022-11-22 02:38:14",
-"type": "district"
-},
-{
-"name": "Warta-Nabadda",
-"code": "WR",
-"registrar": "abdi",
-"created": "2022-11-22 02:37:54",
-"type": "district"
-}
-];\nconst wardsSeed=[
-{
-"name": "Horseed",
-"district": "Yaaqshiid",
-"code": "HR",
-"registrar": "abdi",
-"created": "2022-12-17 04:23:07",
-"type": "ward"
-},
-{
-"name": "Towfiiq",
-"district": "Yaaqshiid",
-"code": "TW",
-"registrar": "abdi",
-"created": "2022-12-17 04:22:48",
-"type": "ward"
-},
-{
-"name": "Juungal",
-"district": "Yaaqshiid",
-"code": "JN",
-"registrar": "abdi",
-"created": "2022-12-17 04:22:16",
-"type": "ward"
-},
-{
-"name": "Heegan",
-"district": "Yaaqshiid",
-"code": "HG",
-"registrar": "abdi",
-"created": "2022-12-17 04:21:51",
-"type": "ward"
-},
-{
-"name": "Horseed",
-"district": "Xamarweyne",
-"code": "HR",
-"registrar": "abdi",
-"created": "2022-12-17 04:06:23",
-"type": "ward"
-},
-{
-"name": "Xamar Bile",
-"district": "Warta-Nabadda",
-"code": "XB",
-"registrar": "abdi",
-"created": "2022-12-17 03:46:02",
-"type": "ward"
-},
-{
-"name": "Hantiwadaag",
-"district": "Warta-Nabadda",
-"code": "HW",
-"registrar": "abdi",
-"created": "2022-12-17 03:45:18",
-"type": "ward"
-},
-{
-"name": "Horseed",
-"district": "Warta-Nabadda",
-"code": "HR",
-"registrar": "abdi",
-"created": "2022-12-17 03:44:54",
-"type": "ward"
-},
-{
-"name": "Barwaaqo",
-"district": "Warta-Nabadda",
-"code": "BR",
-"registrar": "abdi",
-"created": "2022-12-17 03:44:29",
-"type": "ward"
-},
-{
-"name": "Janaral Dauud",
-"district": "Warta-Nabadda",
-"code": "JD",
-"registrar": "abdi",
-"created": "2022-12-17 03:44:08",
-"type": "ward"
-}
-];\nlet locationMaster;
+{"name": "Dayniile", "code": "DY", "registrar": "abdi", "created": "2022-12-12 03:20:03", "type": "district"},
+{"name": "Shangani", "code": "SN", "registrar": "abdi", "created": "2022-12-11 05:57:18", "type": "district"},
+{"name": "Boondheere", "code": "BD", "registrar": "abdi", "created": "2022-12-10 06:57:58", "type": "district"},
+{"name": "Daarusalaam", "code": "DS", "registrar": "abdi", "created": "2022-12-03 22:16:35", "type": "district"},
+{"name": "Garasbaaley", "code": "GS", "registrar": "abdi", "created": "2022-12-03 22:16:18", "type": "district"},
+{"name": "Gubadley", "code": "GL", "registrar": "abdi", "created": "2022-12-03 22:15:56", "type": "district"},
+{"name": "Yaaqshiid", "code": "YQ", "registrar": "abdi", "created": "2022-11-22 02:38:59", "type": "district"},
+{"name": "XamarJajab", "code": "XJ", "registrar": "abdi", "created": "2022-11-22 02:38:38", "type": "district"},
+{"name": "Xamarweyne", "code": "XW", "registrar": "abdi", "created": "2022-11-22 02:38:14", "type": "district"},
+{"name": "Warta-Nabadda", "code": "WR", "registrar": "abdi", "created": "2022-11-22 02:37:54", "type": "district"}
+];
+const wardsSeed=[
+{"name": "Horseed", "district": "Yaaqshiid", "code": "HR", "registrar": "abdi", "created": "2022-12-17 04:23:07", "type": "ward"},
+{"name": "Towfiiq", "district": "Yaaqshiid", "code": "TW", "registrar": "abdi", "created": "2022-12-17 04:22:48", "type": "ward"},
+{"name": "Juungal", "district": "Yaaqshiid", "code": "JN", "registrar": "abdi", "created": "2022-12-17 04:22:16", "type": "ward"},
+{"name": "Heegan", "district": "Yaaqshiid", "code": "HG", "registrar": "abdi", "created": "2022-12-17 04:21:51", "type": "ward"},
+{"name": "Horseed", "district": "Xamarweyne", "code": "HR", "registrar": "abdi", "created": "2022-12-17 04:06:23", "type": "ward"},
+{"name": "Xamar Bile", "district": "Warta-Nabadda", "code": "XB", "registrar": "abdi", "created": "2022-12-17 03:46:02", "type": "ward"},
+{"name": "Hantiwadaag", "district": "Warta-Nabadda", "code": "HW", "registrar": "abdi", "created": "2022-12-17 03:45:18", "type": "ward"},
+{"name": "Horseed", "district": "Warta-Nabadda", "code": "HR", "registrar": "abdi", "created": "2022-12-17 03:44:54", "type": "ward"},
+{"name": "Barwaaqo", "district": "Warta-Nabadda", "code": "BR", "registrar": "abdi", "created": "2022-12-17 03:44:29", "type": "ward"},
+{"name": "Janaral Dauud", "district": "Warta-Nabadda", "code": "JD", "registrar": "abdi", "created": "2022-12-17 03:44:08", "type": "ward"}
+];
+let locationMaster;
 try{locationMaster=JSON.parse(localStorage.getItem(LOC_KEY)||'null')}catch(e){}
 if(!locationMaster){
- locationMaster={districts:districtsSeed,wards:wardsSeed,branches:[]};
+ locationMaster={districts:districtsSeed,wards:wardsSeed,branches:[
+  {name:'Xalane',district:'Waabari',ward:'Oktoobar',code:'XG',registrar:'',created:'',type:'branch'},
+  {name:'Horseed',district:'Waabari',ward:'Oktoobar',code:'HR',registrar:'',created:'',type:'branch'},
+  {name:'Jabuuti',district:'Waabari',ward:'Kacaan',code:'JB',registrar:'',created:'',type:'branch'},
+  {name:'Libiga',district:'Hodan',ward:'Siinay',code:'LB',registrar:'',created:'',type:'branch'},
+  {name:'Tawakal',district:'Hodan',ward:'Siinay',code:'TW',registrar:'',created:'',type:'branch'},
+  {name:'Maxamud Xarbi',district:'Yaaqshiid',ward:'Horseed',code:'MX',registrar:'',created:'',type:'branch'}
+ ]};
 }
-function mergeOfficialRows(existing, incoming, keyFn){
- const map=new Map((existing||[]).map(x=>[keyFn(x),x]));
- incoming.forEach(x=>{const k=keyFn(x);map.set(k,{...(map.get(k)||{}),...x});});
- return [...map.values()];
-}
-// CSV-ga rasmiga ah ayaa cusboonaysiiya degmooyinka iyo waaxyaha, xogta gacanta lagu darayna waa la hayaa.
-locationMaster.districts=mergeOfficialRows(locationMaster.districts,districtsSeed,x=>x.name.toLowerCase());
-locationMaster.wards=mergeOfficialRows(locationMaster.wards,wardsSeed,x=>(x.district+'|'+x.name).toLowerCase());
-locationMaster.branches=locationMaster.branches||[];
 const saveLocationMaster=()=>localStorage.setItem(LOC_KEY,JSON.stringify(locationMaster));
 function syncMasterBranchesToGeo(){
  locationMaster.districts.forEach(d=>{if(!GEO[d.name])GEO[d.name]={code:d.code,w:{}};GEO[d.name].code=d.code;});
