@@ -1,0 +1,15 @@
+NASRICT-DHISMO UPDATE - 14 DECEMBER 2026
+
+WHAT CHANGED
+- Updated index.html (root copy).
+- Updated public/nasrict-interface.html (the file served by Laravel at /).
+- Certificate print layout changed to A4 PORTRAIT.
+- Registration order: location, asset type and dimensions, person details, photos.
+- Added width, length, calculated area, and floor count for Dabaq type.
+- GPS panel is hidden from the form interface, but GPS capture remains required at save time and GPS/Plus Code/QR remain on the certificate.
+- Saving continues to write to this browser's localStorage. This does NOT yet provide shared server/database storage across devices.
+
+IMPORTANT
+Upload the contents of this ZIP into the ROOT of the existing GitHub repository, preserving existing app/, database/, resources/, and other project files. Do not upload the outer nasrict-dhismo folder as a nested folder. If GitHub asks to replace matching files, the intended updates are index.html, public/nasrict-interface.html, and the included deployment support files.
+
+Render serves public/nasrict-interface.html through routes/web.php. This fixes the earlier 'Nasrict interface file is missing' condition when that file was absent.

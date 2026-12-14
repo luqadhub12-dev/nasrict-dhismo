@@ -1,20 +1,17 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Response;
 
 Route::get('/', function () {
-    $interface = public_path('nasrict-interface.html');
-
-    if (is_file($interface)) {
-        return response()->file($interface);
-    }
-
-    return response('Nasrict interface file is missing.', 404);
-});
-
-Route::get('/health', function () {
-    return response()->json([
-        'status' => 'ok',
-        'app' => 'Nasrict-Dhismo',
+    $file = public_path('nasrict-interface.html');
+    abort_unless(is_file($file), 404, 'Nasrict interface file is missing.');
+    return Response::file($file, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate',
     ]);
 });
+
+Route::get('/health', fn () => response()->json([
+    'status' => 'ok',
+    'app' => 'Nasrict-Dhismo',
+]));
