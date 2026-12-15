@@ -1804,10 +1804,14 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <p class="st">Hologram-ka muuqaalka ah ee default-ka ah waa naqshad qurxin. Sawir hologram oo hay'addu ansixisay ayaa lagu beddeli karaa halkan.</p>
   </div>
 
-  <div class="card">
-    <h2>Liiska goobaha lagu daray</h2>
-    <div id="m-geo-tree"></div>
-    <div id="m-geo-msg"></div>
+  <div class="card geo-manage-list-card">
+    <h2>6. Maamulka, sixidda iyo tirtiridda goobaha</h2>
+    <p class="st">Halkan ka hubi dhammaan degmooyinka, waaxyaha iyo laamaha hore loo geliyey. Haddii magac ama code khaldan yahay, isticmaal badhanka <b>Tirtir</b> ee safkaas, kadibna dib ugu dar xogta saxda ah.</p>
+    <div class="msg warn">Digniin: haddii waax ama laan hore loogu isticmaalay diiwaan dhisme/dhul, nidaamku ma tirtirayo si uusan u dhaawicin diiwaannada jira. Marka hore sax diiwaannadaas, kadib tirtir goobta.</div>
+    <label for="m-geo-filter">Raadi degmo, waax, laan ama code</label>
+    <input id="m-geo-filter" type="search" placeholder="Tusaale: Oktoobar, Xalane, OK..." autocomplete="off">
+    <div id="m-geo-tree" style="margin-top:12px"></div>
+    <div id="m-geo-msg" aria-live="polite"></div>
   </div>
 
 </section>
@@ -2234,7 +2238,7 @@ async function importGeoCsv(kind){
   csvResult(`<b>${isDistrict?'Degmooyinka':'Waaxyaha'} waa la soo geliyey.</b> Cusub: ${added}, la cusboonaysiiyey: ${updated}, la dhaafay: ${skipped}.${detail}`,issues.length>0);
   input.value='';
 }
-const geoMsg=m=>$('m-geo-msg').innerHTML=m?`<div class="msg">${m}</div>`:'';
+const geoMsg=(m,isWarning=false)=>$('m-geo-msg').innerHTML=m?`<div class="msg ${isWarning?'warn':''}">${m}</div>`:'';
 function districtsFor(region){return Object.keys(GEO).filter(n=>(GEO[n].region||'Banaadir')===region)}
 function refreshGeoManager(){
   const old={
@@ -2338,11 +2342,33 @@ function addBranch(){
   refreshGeoManager();geoMsg(`Laanta <b>${esc(name)}</b> waa lagu daray ${esc(wname)}.`);
 }
 
+function countGeoLinkedRecords(kind,district,ward,branch){
+  return houses.filter(h=>{
+    const sameDistrict=String(h.degmo||'')===String(district||'');
+    if(kind==='district')return sameDistrict;
+    const sameWard=sameDistrict&&String(h.waax||'')===String(ward||'');
+    if(kind==='ward')return sameWard;
+    return sameWard&&String(h.laan||'')===String(branch||'');
+  }).length;
+}
 function removeGeoItem(kind,region,district,ward,branch){
+  const linked=countGeoLinkedRecords(kind,district,ward,branch);
+  if(linked>0){
+    const target=kind==='branch'?'laantan':kind==='ward'?'waaxdan iyo laamaheeda':'degmadan, waaxyaha iyo laamaha ku jira';
+    geoMsg(`<b>Lama tirtiri karo.</b> ${esc(target)} waxaa hore loogu isticmaalay <b>${linked}</b> diiwaan. Marka hore sax ama beddel goobta diiwaannadaas, kadib isku day mar kale.`,true);
+    return;
+  }
   let ok=false;
-  if(kind==='branch')ok=confirm(`Ma tirtiraysaa laanta ${branch}?`);
-  if(kind==='ward')ok=confirm(`Ma tirtiraysaa waaxda ${ward} iyo dhammaan laamaheeda? Diiwaannadii hore ee waaxdan ku xiran way saamaysmi karaan.`);
-  if(kind==='district')ok=confirm(`Ma tirtiraysaa degmada ${district}, waaxyaha iyo laamaha ku jira? Diiwaannadii hore ee degmadaas ku xiran waxay lumin karaan xiriirka goobtooda.`);
+  if(kind==='branch')ok=confirm(`Ma hubtaa inaad tirtirayso laanta “${branch}” (${GEO[district]?.w?.[ward]?.l?.[branch]||''})?`);
+  if(kind==='ward'){
+    const branchCount=Object.keys(GEO[district]?.w?.[ward]?.l||{}).length;
+    ok=confirm(`Ma tirtiraysaa waaxda “${ward}” iyo ${branchCount} laamood oo hoos yimaada? Hawlgalkan dib looma celin karo.`);
+  }
+  if(kind==='district'){
+    const wardCount=Object.keys(GEO[district]?.w||{}).length;
+    const branchCount=Object.values(GEO[district]?.w||{}).reduce((n,w)=>n+Object.keys(w.l||{}).length,0);
+    ok=confirm(`Ma tirtiraysaa degmada “${district}”, ${wardCount} waax iyo ${branchCount} laamood? Hawlgalkan dib looma celin karo.`);
+  }
   if(!ok)return;
   const backup=JSON.stringify({geo:GEO,regions:REGIONS});
   if(kind==='branch')delete GEO[district].w[ward].l[branch];
@@ -2350,26 +2376,38 @@ function removeGeoItem(kind,region,district,ward,branch){
   if(kind==='district')delete GEO[district];
   if(!persistGeo()){
     const old=JSON.parse(backup);GEO=old.geo;REGIONS=old.regions;
-    geoMsg('Tirtiristu ma guulaysan, kaydka browser-ka ayaa diiday isbeddelka.');
+    geoMsg('Tirtiristu ma guulaysan, kaydka browser-ka ayaa diiday isbeddelka.',true);
   }else{
-    refreshGeoManager();geoMsg('Xogta goobta waa la tirtiray.');
+    refreshGeoManager();geoMsg('Xogta goobta si guul leh ayaa loo tirtiray.');
   }
 }
 function renderGeoTree(){
   const root=$('m-geo-tree');
-  const entries=Object.entries(GEO).sort((a,b)=>a[0].localeCompare(b[0],'so'));
-  if(!entries.length){root.innerHTML='<p>Weli degmooyin lama darin.</p>';return}
-  root.innerHTML=entries.map(([dn,d])=>`
+  if(!root)return;
+  const term=geoFoldName($('m-geo-filter')?.value||'');
+  const all=Object.entries(GEO).sort((a,b)=>a[0].localeCompare(b[0],'so'));
+  const entries=all.map(([dn,d])=>{
+    const wards=Object.entries(d.w||{}).map(([wn,w])=>{
+      const branches=Object.entries(w.l||{}).filter(([bn,bc])=>!term||[bn,bc,wn,dn,d.region,d.code].some(v=>geoFoldName(v).includes(term)));
+      const wardMatch=!term||[wn,w.code,dn,d.region,d.code].some(v=>geoFoldName(v).includes(term));
+      return [wn,w,branches,wardMatch];
+    }).filter(([wn,w,branches,wardMatch])=>wardMatch||branches.length);
+    const districtMatch=!term||[dn,d.code,d.region].some(v=>geoFoldName(v).includes(term));
+    return [dn,d,wards,districtMatch];
+  }).filter(([dn,d,wards,districtMatch])=>districtMatch||wards.length);
+  if(!entries.length){root.innerHTML='<div class="msg">Wax natiijo ah lama helin. Hubi magaca ama code-ka aad raadisay.</div>';return}
+  root.innerHTML=entries.map(([dn,d,wards])=>`
     <div class="geo-tree-item">
-      <div class="geo-tree-head"><b>${esc(d.region||'Banaadir')} / ${esc(dn)}</b><span class="tag">${esc(d.code)}</span>
+      <div class="geo-tree-head"><b>${esc(d.region||'Banaadir')} / ${esc(dn)}</b><span class="tag">Code: ${esc(d.code)}</span>
         <button class="danger" type="button" data-rm-district="${esc(dn)}">Tirtir degmo</button></div>
-      ${Object.entries(d.w||{}).map(([wn,w])=>`
-        <div class="geo-tree-ward"><b>Waax: ${esc(wn)}</b> <span class="tag">${esc(w.code)}</span>
-          <button class="danger" type="button" data-rm-ward="${esc(dn)}|${esc(wn)}">Tirtir waax</button>
-          <div class="geo-tree-branches">${Object.entries(w.l||{}).map(([bn,bc])=>`
-            <span class="geo-branch">${esc(bn)} (${esc(bc)})
-              <button class="danger" type="button" data-rm-branch="${esc(dn)}|${esc(wn)}|${esc(bn)}">×</button>
-            </span>`).join('')||'<small>Laamo wali laguma darin.</small>'}</div>
+      ${wards.map(([wn,w,branches])=>`
+        <div class="geo-tree-ward">
+          <div class="geo-tree-head"><b>Waax: ${esc(wn)}</b><span class="tag">Code: ${esc(w.code)}</span>
+            <button class="danger" type="button" data-rm-ward="${esc(dn)}|${esc(wn)}">Tirtir waax</button></div>
+          <div class="geo-tree-branches">${branches.map(([bn,bc])=>`
+            <span class="geo-branch"><span><b>${esc(bn)}</b><small>Code: ${esc(bc)}</small></span>
+              <button class="danger geo-delete-branch" type="button" data-rm-branch="${esc(dn)}|${esc(wn)}|${esc(bn)}">Tirtir laan</button>
+            </span>`).join('')||'<small>Laamo wali laguma darin waaxdan.</small>'}</div>
         </div>`).join('')}
     </div>`).join('');
   root.querySelectorAll('[data-rm-district]').forEach(b=>b.onclick=()=>removeGeoItem('district',null,b.dataset.rmDistrict));
@@ -2396,6 +2434,7 @@ $('m-csv-district-upload').onclick=()=>importGeoCsv('district');
 $('m-csv-ward-upload').onclick=()=>importGeoCsv('ward');
 $('m-csv-district-template').onclick=()=>csvDownloadTemplate('district');
 $('m-csv-ward-template').onclick=()=>csvDownloadTemplate('ward');
+$('m-geo-filter').addEventListener('input',renderGeoTree);
 
 function codes(){const region=$('f-r').value,dn=$('f-d').value,wn=$('f-w').value,ln=$('f-l').value;if(!region||!dn||!wn||!ln)return null;
   const d=GEO[dn],w=d&&d.w&&d.w[wn];if(!d||d.region!==region||!w||!w.l[ln])return null;
@@ -3110,3 +3149,19 @@ renderDash();
 
 </body>
 </html>
+
+
+<style id="geo-delete-management-improvements">
+.geo-manage-list-card{border:1px solid var(--line);box-shadow:0 8px 28px rgba(10,25,50,.06)}
+.geo-manage-list-card>h2{display:flex;align-items:center;gap:8px}
+.geo-tree-item{padding:13px!important;margin:12px 0!important;border-radius:12px!important}
+.geo-tree-head{gap:9px!important}
+.geo-tree-ward{padding:12px!important;margin:12px 0 0 12px!important;border-left-width:4px!important}
+.geo-tree-branches{align-items:center!important}
+.geo-branch{display:flex!important;justify-content:space-between!important;gap:12px!important;min-width:min(100%,270px)!important;padding:7px 9px!important;border-radius:10px!important;background:var(--card)!important}
+.geo-branch small{display:block!important;color:var(--mut)!important;font-size:.72rem!important;margin-top:2px!important}
+.geo-delete-branch{border-radius:8px!important;padding:6px 9px!important;font-size:.76rem!important;white-space:nowrap!important}
+.geo-tree-head .danger{padding:7px 10px!important;border-radius:8px!important}
+#geo #m-geo-filter{max-width:560px!important;margin:5px 0 8px!important}
+@media(max-width:560px){.geo-branch{min-width:100%!important}.geo-tree-head{align-items:flex-start!important}.geo-tree-head .danger{margin-left:auto!important}}
+</style>

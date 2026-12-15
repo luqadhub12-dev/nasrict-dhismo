@@ -35,3 +35,17 @@ CUSBOONAYSIIN: MAGAC-RAADIN IYO CODE AUTO-FILL
 - Kaydinta wali waa localStorage ee browser-ka. Qalab kasta wuxuu u baahan yahay import u gaar ah ilaa database dhexe lagu xiro.
 
 DEPLOY: Ku beddel index.html, nasrict-interface.html, iyo public/nasrict-interface.html faylasha la socda. Ilaali Dockerfile iyo faylasha Laravel.
+
+
+CUSBOONAYSIIN: TIRTIRIDDA WAAXAHA IYO LAAMAHA
+
+Meesha laga helo:
+1. Fur Maamulka Goobaha.
+2. Hoos ugu dhaadhac qaybta “6. Maamulka, sixidda iyo tirtiridda goobaha”.
+3. Waxaad ka raadin kartaa degmo, waax, laan ama code.
+4. Riix “Tirtir laan” si aad u tirtirto laan khaldan.
+5. Riix “Tirtir waax” si aad u tirtirto waax iyo laamaheeda. Nidaamku wuxuu weydiinayaa xaqiijin.
+6. Haddii waaxda ama laanta lagu isticmaalay diiwaanno dhisme/dhul, nidaamku wuu xannibayaa tirtiridda si uusan u dhaawicin diiwaannadaas. Marka hore sax diiwaannada goobtaas isticmaalaya.
+7. Tirtiridda degmada sidoo kale waxay u baahan tahay xaqiijin, waxaana laga hortagayaa haddii ay ku xiran tahay diiwaanno jira.
+
+Fiiro: xogtu wali browser-ka ayay ku kaydsan tahay. Isbeddelka ka muuqda browser-kan keliya ayuu saameeyaa ilaa database dhexe lagu xiro.
