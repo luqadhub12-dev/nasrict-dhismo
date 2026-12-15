@@ -850,6 +850,14 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 }
 @media(max-width:650px){#letter .certificate{aspect-ratio:auto!important}#letter .cert-grid{grid-template-columns:1fr!important}#letter .cert-photos{grid-template-columns:1fr!important}#letter .cert-side{display:block!important}#letter .cert-location{display:grid!important;grid-template-columns:72px 1fr!important;grid-column:auto!important;grid-row:auto!important}}
 
+
+.nas-csv-import-card .nas-csv-box{border:1px solid var(--line);border-radius:12px;padding:14px;background:linear-gradient(145deg,#fff,#f7f9fc);min-width:0}
+.nas-csv-import-card .nas-csv-box h3{margin:0 0 10px;color:#102b50;font-size:1rem}
+.nas-csv-import-card input[type=file]{display:block;width:100%;min-width:0;padding:9px;border:1px dashed #9aabc1;border-radius:8px;background:#fff}
+.nas-csv-import-card .row{align-items:center}
+.nas-csv-import-card .row button{flex:1 1 145px}
+.nas-csv-result{padding:10px 12px;margin-top:10px;border-radius:8px;background:#eef7f0;border:1px solid #b9d8c0;color:#164b2b;font-size:.92rem}
+.nas-csv-result.bad{background:#fff1f0;border-color:#efc1bd;color:#8b231d}
 </style>
 <meta name="nasrict-version" content="2026-12-14-portrait-barcode-director-fix">
 
@@ -1707,6 +1715,33 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <div class="msg warn">Fiiro gaar ah: koodh kasta waa inuu noqdaa laba xaraf ama lambar. Tusaale: WB, OK, XG. Xogta goobaha iyo shaabadda waxaa lagu kaydiyaa browser-kan, sidaas darteed qalab kale si toos ah ugama muuqanayaan ilaa backend dhexe lagu xiro.</div>
   </div>
 
+  <div class="card nas-csv-import-card">
+    <h2>CSV Import, Degmooyin iyo Waaxyo</h2>
+    <p class="st">Halkan ku soo geli faylasha CSV-ga ee degmooyinka iyo waaxyaha. Koodhadhka, diiwaangaliyaha iyo taariikhda waa la akhrinayaa. Xogta hore ee laamaha lama tirtirayo.</p>
+    <div class="grid">
+      <div class="nas-csv-box">
+        <h3>1. Soo geli Degmooyinka</h3>
+        <label for="m-csv-district-file">Faylka Degmooyinka (.csv)</label>
+        <input id="m-csv-district-file" type="file" accept=".csv,text/csv">
+        <div class="row" style="margin-top:9px">
+          <button class="p" id="m-csv-district-upload" type="button">Upload Degmooyinka</button>
+          <button class="s" id="m-csv-district-template" type="button">Soo dejiso template</button>
+        </div>
+      </div>
+      <div class="nas-csv-box">
+        <h3>2. Soo geli Waaxyaha</h3>
+        <label for="m-csv-ward-file">Faylka Waaxyaha (.csv)</label>
+        <input id="m-csv-ward-file" type="file" accept=".csv,text/csv">
+        <div class="row" style="margin-top:9px">
+          <button class="p" id="m-csv-ward-upload" type="button">Upload Waaxyaha</button>
+          <button class="s" id="m-csv-ward-template" type="button">Soo dejiso template</button>
+        </div>
+      </div>
+    </div>
+    <div class="msg warn" style="margin-top:10px">Qaabka faylka: Degmo = Magaca Degmada, code, Gobolka (ikhtiyaari), Diiwangaliyaha, Date. Waax = Magaca Waaxda, Degmada, code, Diiwangaliyaha, Created. Koodhku waa 2 xaraf ama lambar. Magaca degmada ee CSV-ga waaxyaha waa inuu la mid noqdaa degmada ku jirta nidaamka.</div>
+    <div id="m-csv-msg" aria-live="polite"></div>
+  </div>
+
   <div class="card">
     <h2>1. Ku dar Gobol</h2>
     <div class="row">
@@ -2002,6 +2037,106 @@ fill($('f-w'),[],'Dooro waax');fill($('f-l'),[],'Dooro laan');
 /* ===== Maamulka gobollada, degmooyinka, waaxyaha iyo laamaha ===== */
 const cleanCode=v=>String(v||'').trim().toUpperCase();
 const validShortCode=v=>/^[A-Z0-9]{2}$/.test(cleanCode(v));
+/* CSV upload: merge records by name, preserve existing ward branches and metadata. */
+function parseGeoCsv(text){
+  text=String(text||'').replace(/^\uFEFF/,'');
+  const firstLine=(text.split(/\r?\n/,1)[0]||'');
+  const commas=(firstLine.match(/,/g)||[]).length,semis=(firstLine.match(/;/g)||[]).length;
+  const delimiter=semis>commas?';':',';
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(quoted){
+      if(ch==='"'&&text[i+1]==='"'){field+='"';i++}
+      else if(ch==='"')quoted=false;
+      else field+=ch;
+    }else if(ch==='"'&&field===''){quoted=true}
+    else if(ch===delimiter){row.push(field);field=''}
+    else if(ch==='\n'){row.push(field);if(row.some(v=>String(v).trim()!==''))rows.push(row);row=[];field=''}
+    else if(ch==='\r'){
+      if(text[i+1]!=='\n'){row.push(field);if(row.some(v=>String(v).trim()!==''))rows.push(row);row=[];field=''}
+    }else field+=ch;
+  }
+  row.push(field);if(row.some(v=>String(v).trim()!==''))rows.push(row);
+  return rows;
+}
+function geoHeaderKey(v){return String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function geoCell(row,headers,aliases){
+  const wanted=aliases.map(geoHeaderKey),idx=headers.findIndex(h=>wanted.includes(geoHeaderKey(h)));
+  return idx<0?'':String(row[idx]??'').trim();
+}
+function geoNameEntry(obj,name){
+  const key=Object.keys(obj||{}).find(k=>k.trim().toLowerCase()===String(name||'').trim().toLowerCase());
+  return key||'';
+}
+function csvResult(message,bad=false){
+  const box=$('m-csv-msg');if(!box)return;
+  box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
+}
+function csvDownloadTemplate(kind){
+  const rows=kind==='district'
+    ?[['#','Magaca Degmada','code','Gobolka','Diiwangaliyaha','Date']]
+    :[['#','Magaca Waaxda','Degmada','code','Diiwangaliyaha','Created']];
+  const content='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+  const blob=new Blob([content],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=kind==='district'?'NASRICT-DEGMOYIN-TEMPLATE.csv':'NASRICT-WAAXOOYIN-TEMPLATE.csv';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+async function importGeoCsv(kind){
+  const isDistrict=kind==='district';
+  const input=$(isDistrict?'m-csv-district-file':'m-csv-ward-file');
+  const file=input&&input.files&&input.files[0];
+  if(!file)return csvResult('Fadlan marka hore dooro fayl CSV ah.',true);
+  if(!/\.csv$/i.test(file.name)&&!/^text\/csv$/i.test(file.type))return csvResult('Faylka la doortay ma aha CSV.',true);
+  let rows;
+  try{rows=parseGeoCsv(await file.text())}catch(e){return csvResult('Faylka lama akhrin karin. Hubi inuu yahay CSV UTF-8.',true)}
+  if(rows.length<2)return csvResult('CSV-gu ma laha xog safaf ah. Header iyo ugu yaraan hal saf ayaa loo baahan yahay.',true);
+  const headers=rows[0],data=rows.slice(1);
+  const beforeGeo=JSON.stringify(GEO),beforeRegions=REGIONS.slice();
+  let added=0,updated=0,skipped=0;const issues=[];
+  for(let i=0;i<data.length;i++){
+    const row=data[i],line=i+2;
+    const name=isDistrict
+      ?geoCell(row,headers,['Magaca Degmada','Degmo','District','District Name','Name'])
+      :geoCell(row,headers,['Magaca Waaxda','Waaxda','Waax','Ward','Sub District','Sub-District','Sub District Name']);
+    const code=cleanCode(geoCell(row,headers,['code','Koodh','Koodhka','Code','Code-ka']));
+    const registrar=geoCell(row,headers,['Diiwangaliyaha','Diiwaangaliyaha','Diiwaangeliye','Registered By','Created By','User']);
+    const date=geoCell(row,headers,['Date','Created','Created At','Taariikh','Date Created','Created On']);
+    if(!name||!validShortCode(code)){skipped++;issues.push(`Saf ${line}: magaca ama code-ka ayaa maqan/khaldan.`);continue;}
+    if(isDistrict){
+      const region=geoCell(row,headers,['Gobolka','Gobol','Region'])||'Banaadir';
+      const existingName=geoNameEntry(GEO,name);
+      const duplicateCode=Object.entries(GEO).find(([n,d])=>d.code===code&&n!==existingName);
+      if(duplicateCode){skipped++;issues.push(`Saf ${line}: code ${code} horay ayuu ugu xiran yahay degmada ${duplicateCode[0]}.`);continue;}
+      if(!REGIONS.some(r=>r.toLowerCase()===region.toLowerCase()))REGIONS.push(region);
+      const target=existingName||name;
+      if(existingName){
+        const old=GEO[target];GEO[target]={...old,region,code,w:old.w||{},createdBy:registrar||old.createdBy||'',createdAt:date||old.createdAt||''};updated++;
+      }else{GEO[target]={region,code,w:{},createdBy:registrar,createdAt:date};added++;}
+    }else{
+      const districtName=geoCell(row,headers,['Degmada','Magaca Degmada','District','District Name']);
+      const realDistrict=geoNameEntry(GEO,districtName);
+      if(!districtName||!realDistrict){skipped++;issues.push(`Saf ${line}: degmada "${districtName||'lama sheegin'}" kama jirto nidaamka. Marka hore soo geli CSV-ga degmooyinka.`);continue;}
+      const d=GEO[realDistrict];d.w=d.w||{};
+      const existingWard=geoNameEntry(d.w,name);
+      const duplicateWardCode=Object.entries(d.w).find(([wn,w])=>w.code===code&&wn!==existingWard);
+      if(duplicateWardCode){skipped++;issues.push(`Saf ${line}: code ${code} horay ayuu uga diiwaangashan yahay waaxda ${duplicateWardCode[0]} ee ${realDistrict}.`);continue;}
+      if(existingWard){
+        const old=d.w[existingWard];d.w[existingWard]={...old,code,l:old.l||{},createdBy:registrar||old.createdBy||'',createdAt:date||old.createdAt||''};updated++;
+      }else{d.w[name]={code,l:{},createdBy:registrar,createdAt:date};added++;}
+    }
+  }
+  if(added+updated===0){GEO=JSON.parse(beforeGeo);REGIONS=beforeRegions;return csvResult(`Wax xog ah lama gelin. ${skipped} saf ayaa la dhaafay. ${issues.slice(0,4).map(esc).join('<br>')}`,true)}
+  REGIONS.sort((a,b)=>a.localeCompare(b,'so'));
+  if(!persistGeo()){
+    GEO=JSON.parse(beforeGeo);REGIONS=beforeRegions;
+    return csvResult('Kaydinta browser-ka way fashilantay. Xogtii hore waa la soo celiyey. Isku day fayl ka yar ama nadiifi kaydka browser-ka.',true);
+  }
+  refreshGeoManager();
+  const detail=issues.length?`<br><small>${issues.slice(0,5).map(esc).join('<br>')}${issues.length>5?`<br>Iyo ${issues.length-5} digniin kale.`:''}</small>`:'';
+  csvResult(`<b>${isDistrict?'Degmooyinka':'Waaxyaha'} waa la soo geliyey.</b> Cusub: ${added}, la cusboonaysiiyey: ${updated}, la dhaafay: ${skipped}.${detail}`,issues.length>0);
+  input.value='';
+}
 const geoMsg=m=>$('m-geo-msg').innerHTML=m?`<div class="msg">${m}</div>`:'';
 function districtsFor(region){return Object.keys(GEO).filter(n=>(GEO[n].region||'Banaadir')===region)}
 function refreshGeoManager(){
@@ -2130,6 +2265,10 @@ $('m-add-region').onclick=addRegion;
 $('m-add-district').onclick=addDistrict;
 $('m-add-ward').onclick=addWard;
 $('m-add-branch').onclick=addBranch;
+$('m-csv-district-upload').onclick=()=>importGeoCsv('district');
+$('m-csv-ward-upload').onclick=()=>importGeoCsv('ward');
+$('m-csv-district-template').onclick=()=>csvDownloadTemplate('district');
+$('m-csv-ward-template').onclick=()=>csvDownloadTemplate('ward');
 
 function codes(){const region=$('f-r').value,dn=$('f-d').value,wn=$('f-w').value,ln=$('f-l').value;if(!region||!dn||!wn||!ln)return null;
   const d=GEO[dn],w=d&&d.w&&d.w[wn];if(!d||d.region!==region||!w||!w.l[ln])return null;

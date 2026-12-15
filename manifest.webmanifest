@@ -1,25 +1,22 @@
 {
-  "name": "NASRICT | Diiwaangelinta Dhulka & Dhismayaasha",
+  "name": "NASRICT, Diiwaangelinta Dhulka iyo Dhismayaasha",
   "short_name": "NASRICT",
-  "description": "Nidaamka diiwaangelinta dhulka iyo dhismayaasha",
-  "start_url": "./",
+  "description": "Nidaamka diiwaangelinta dhulka iyo dhismayaasha.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f3f6fb",
+  "background_color": "#f4f6fa",
   "theme_color": "#102b50",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
