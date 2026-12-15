@@ -1765,8 +1765,8 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <div class="grid">
       <div><label for="m-w-region">Gobol</label><select id="m-w-region"></select></div>
       <div><label for="m-w-district">Degmo</label><select id="m-w-district"></select></div>
-      <div><label for="m-w-name">Magaca waaxda</label><input id="m-w-name" placeholder="Tusaale: Oktoobar"></div>
-      <div><label for="m-w-code">Koodhka waaxda</label><input id="m-w-code" maxlength="2" placeholder="Tusaale: OK"></div>
+      <div><label for="m-w-name">Magaca waaxda</label><input id="m-w-name" autocomplete="off" placeholder="Qor magaca waaxda si aad u raadiso"><small class="geo-auto-note">Dooro magac hore loo diiwaangeliyey, code-ku si toos ah ayuu u buuxsamayaa.</small></div>
+      <div><label for="m-w-code">Koodhka waaxda</label><input id="m-w-code" maxlength="2" placeholder="Si otomaatig ah ayuu u buuxsamayaa"></div>
     </div>
     <button class="p" id="m-add-ward" type="button">Ku dar Waax</button>
   </div>
@@ -1777,8 +1777,8 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
       <div><label for="m-b-region">Gobol</label><select id="m-b-region"></select></div>
       <div><label for="m-b-district">Degmo</label><select id="m-b-district"></select></div>
       <div><label for="m-b-ward">Waax</label><select id="m-b-ward"></select></div>
-      <div><label for="m-b-name">Magaca laanta</label><input id="m-b-name" placeholder="Tusaale: Xooga"></div>
-      <div><label for="m-b-code">Koodhka laanta</label><input id="m-b-code" maxlength="2" placeholder="Tusaale: XG"></div>
+      <div><label for="m-b-name">Magaca laanta</label><input id="m-b-name" autocomplete="off" placeholder="Qor magaca laanta si aad u raadiso"><small class="geo-auto-note">Dooro laan hore loo diiwaangeliyey, code-ku si toos ah ayuu u buuxsamayaa.</small></div>
+      <div><label for="m-b-code">Koodhka laanta</label><input id="m-b-code" maxlength="2" placeholder="Si otomaatig ah ayuu u buuxsamayaa"></div>
     </div>
     <button class="p" id="m-add-branch" type="button">Ku dar Laan</button>
   </div>
@@ -2069,6 +2069,103 @@ function geoNameEntry(obj,name){
   const key=Object.keys(obj||{}).find(k=>k.trim().toLowerCase()===String(name||'').trim().toLowerCase());
   return key||'';
 }
+
+/* Magac raadis (autocomplete): waaxyaha iyo laamaha hore loo geliyey. */
+const geoFoldName=value=>String(value||'').trim().toLocaleLowerCase('so').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function getGeoWardCatalog(){
+  const rows=[];
+  Object.entries(GEO||{}).forEach(([district,d])=>{
+    Object.entries(d.w||{}).forEach(([name,w])=>rows.push({name,code:cleanCode(w.code),district,region:d.region||'Banaadir'}));
+  });
+  return rows.sort((a,b)=>a.name.localeCompare(b.name,'so')||a.district.localeCompare(b.district,'so'));
+}
+function getGeoBranchCatalog(){
+  const rows=[];
+  Object.entries(GEO||{}).forEach(([district,d])=>{
+    Object.entries(d.w||{}).forEach(([ward,w])=>{
+      Object.entries(w.l||{}).forEach(([name,code])=>rows.push({name,code:cleanCode(code),district,ward,region:d.region||'Banaadir'}));
+    });
+  });
+  return rows.sort((a,b)=>a.name.localeCompare(b.name,'so')||a.district.localeCompare(b.district,'so'));
+}
+function setupGeoAutocomplete(inputId,codeId,catalogFn,kind){
+  const input=$(inputId),codeInput=$(codeId);
+  if(!input||!codeInput)return;
+  const host=input.parentElement;
+  host.classList.add('geo-autocomplete-host');
+  const panel=document.createElement('div');
+  panel.className='geo-autocomplete-panel';
+  panel.id=inputId+'-suggestions';
+  panel.setAttribute('role','listbox');
+  panel.hidden=true;
+  host.appendChild(panel);
+  let lastAutoCode='';
+  const label=kind==='ward'?'waax':'laan';
+  function choose(item){
+    input.value=item.name;
+    codeInput.value=item.code;
+    codeInput.readOnly=true;
+    codeInput.dataset.autofilled='true';
+    lastAutoCode=item.code;
+    panel.hidden=true;
+    panel.innerHTML='';
+    input.setAttribute('aria-expanded','false');
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function render(){
+    const term=geoFoldName(input.value);
+    const catalog=catalogFn().filter(x=>x.name&&x.code);
+    const exact=catalog.filter(x=>geoFoldName(x.name)===term);
+    const exactCodes=[...new Set(exact.map(x=>x.code))];
+    if(exact.length&&exactCodes.length===1){
+      const item=exact[0];
+      input.value=item.name;
+      codeInput.value=item.code;
+      codeInput.readOnly=true;
+      codeInput.dataset.autofilled='true';
+      lastAutoCode=item.code;
+    }else if(lastAutoCode && codeInput.value===lastAutoCode){
+      codeInput.value='';
+      codeInput.readOnly=false;
+      delete codeInput.dataset.autofilled;
+      lastAutoCode='';
+    }
+    if(!term){panel.hidden=true;panel.innerHTML='';input.setAttribute('aria-expanded','false');return;}
+    const matches=catalog
+      .filter(x=>geoFoldName(x.name).includes(term))
+      .sort((a,b)=>{
+        const ap=geoFoldName(a.name).startsWith(term)?0:1;
+        const bp=geoFoldName(b.name).startsWith(term)?0:1;
+        return ap-bp||a.name.localeCompare(b.name,'so')||a.district.localeCompare(b.district,'so');
+      }).slice(0,9);
+    if(!matches.length){panel.hidden=true;panel.innerHTML='';input.setAttribute('aria-expanded','false');return;}
+    panel.innerHTML=matches.map((item,i)=>{
+      const context=kind==='ward'?`${item.district} · ${item.region}`:`${item.ward} · ${item.district}`;
+      return `<button type="button" class="geo-autocomplete-option" role="option" data-index="${i}"><span class="geo-autocomplete-name">${esc(item.name)}</span><span class="geo-autocomplete-meta">${esc(context)}</span><b class="geo-autocomplete-code">${esc(item.code)}</b></button>`;
+    }).join('');
+    panel.hidden=false;
+    input.setAttribute('aria-expanded','true');
+    [...panel.querySelectorAll('button')].forEach((button,index)=>{
+      button.addEventListener('mousedown',e=>e.preventDefault());
+      button.addEventListener('click',()=>choose(matches[index]));
+    });
+  }
+  input.addEventListener('input',render);
+  input.addEventListener('focus',render);
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){panel.hidden=true;input.setAttribute('aria-expanded','false');}
+    if(e.key==='Enter'&&!panel.hidden){
+      const first=panel.querySelector('button');
+      if(first){e.preventDefault();first.click();}
+    }
+  });
+  input.addEventListener('blur',()=>{
+    window.setTimeout(()=>{panel.hidden=true;input.setAttribute('aria-expanded','false');},150);
+  });
+  input.setAttribute('role','combobox');
+  input.setAttribute('aria-autocomplete','list');
+  input.setAttribute('aria-controls',panel.id);
+}
 function csvResult(message,bad=false){
   const box=$('m-csv-msg');if(!box)return;
   box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
@@ -2194,25 +2291,53 @@ function addDistrict(){
   $('m-d-name').value='';$('m-d-code').value='';refreshGeoManager();geoMsg(`Degmada <b>${esc(name)}</b> waxaa lagu daray ${esc(region)}.`);
 }
 function addWard(){
-  const region=$('m-w-region').value,dname=$('m-w-district').value,name=$('m-w-name').value.trim(),code=cleanCode($('m-w-code').value);
+  const region=$('m-w-region').value,dname=$('m-w-district').value;
+  let name=$('m-w-name').value.trim(),code=cleanCode($('m-w-code').value);
   const d=GEO[dname];
-  if(!region||!d||d.region!==region||!name||!validShortCode(code))return geoMsg('Dooro gobol iyo degmo, geli magaca waaxda iyo koodh 2 xaraf/lambar ah.');
-  if(d.w[name])return geoMsg('Waaxdan hore ayay ugu jirtaa degmada.');
+  if(!region||!d||d.region!==region||!name)return geoMsg('Dooro gobol iyo degmo, kadib geli ama ka dooro magaca waaxda.');
+  const existing=geoNameEntry(d.w,name);
+  if(existing){
+    $('m-w-name').value=existing;$('m-w-code').value=d.w[existing].code;
+    $('m-w-code').readOnly=true;
+    return geoMsg(`Waaxda <b>${esc(existing)}</b> hore ayay uga diiwaangashan tahay ${esc(dname)}. Koodhkeedu waa <b>${esc(d.w[existing].code)}</b>.`);
+  }
+  if(!code){
+    const matches=getGeoWardCatalog().filter(x=>geoFoldName(x.name)===geoFoldName(name));
+    const codes=[...new Set(matches.map(x=>x.code))];
+    if(codes.length===1)code=codes[0];
+  }
+  if(!validShortCode(code))return geoMsg('Koodhka waaxda lama helin. Ka dooro liiska magacyada hore ama geli koodh 2 xaraf/lambar ah.');
   if(Object.values(d.w).some(w=>w.code===code))return geoMsg('Koodhkan waaxdan gudaheeda hore ayaa loo isticmaalay.');
   d.w[name]={code,l:{}};
   if(!persistGeo()){delete d.w[name];return geoMsg('Kaydka browser-ka wuu buuxsamay.')}
-  $('m-w-name').value='';$('m-w-code').value='';refreshGeoManager();geoMsg(`Waaxda <b>${esc(name)}</b> waa lagu daray ${esc(dname)}.`);
+  $('m-w-name').value='';$('m-w-code').value='';$('m-w-code').readOnly=false;delete $('m-w-code').dataset.autofilled;
+  refreshGeoManager();geoMsg(`Waaxda <b>${esc(name)}</b> waa lagu daray ${esc(dname)}.`);
 }
+
 function addBranch(){
-  const region=$('m-b-region').value,dname=$('m-b-district').value,wname=$('m-b-ward').value,name=$('m-b-name').value.trim(),code=cleanCode($('m-b-code').value);
+  const region=$('m-b-region').value,dname=$('m-b-district').value,wname=$('m-b-ward').value;
+  let name=$('m-b-name').value.trim(),code=cleanCode($('m-b-code').value);
   const d=GEO[dname],w=d&&d.w[wname];
-  if(!region||!d||d.region!==region||!w||!name||!validShortCode(code))return geoMsg('Dooro gobol, degmo iyo waax, geli magaca laanta iyo koodh 2 xaraf/lambar ah.');
-  if(w.l[name])return geoMsg('Laantan hore ayay ugu jirtaa waaxdan.');
+  if(!region||!d||d.region!==region||!w||!name)return geoMsg('Dooro gobol, degmo iyo waax, kadib geli ama ka dooro magaca laanta.');
+  const existing=geoNameEntry(w.l,name);
+  if(existing){
+    $('m-b-name').value=existing;$('m-b-code').value=w.l[existing];
+    $('m-b-code').readOnly=true;
+    return geoMsg(`Laanta <b>${esc(existing)}</b> hore ayay ugu jirtaa waaxda ${esc(wname)}. Koodhkeedu waa <b>${esc(w.l[existing])}</b>.`);
+  }
+  if(!code){
+    const matches=getGeoBranchCatalog().filter(x=>geoFoldName(x.name)===geoFoldName(name));
+    const codes=[...new Set(matches.map(x=>x.code))];
+    if(codes.length===1)code=codes[0];
+  }
+  if(!validShortCode(code))return geoMsg('Koodhka laanta lama helin. Ka dooro liiska magacyada hore ama geli koodh 2 xaraf/lambar ah.');
   if(Object.values(w.l).includes(code))return geoMsg('Koodhkan laantan hore ayaa loogu isticmaalay waaxdan.');
   w.l[name]=code;
   if(!persistGeo()){delete w.l[name];return geoMsg('Kaydka browser-ka wuu buuxsamay.')}
-  $('m-b-name').value='';$('m-b-code').value='';refreshGeoManager();geoMsg(`Laanta <b>${esc(name)}</b> waa lagu dartay ${esc(wname)}.`);
+  $('m-b-name').value='';$('m-b-code').value='';$('m-b-code').readOnly=false;delete $('m-b-code').dataset.autofilled;
+  refreshGeoManager();geoMsg(`Laanta <b>${esc(name)}</b> waa lagu daray ${esc(wname)}.`);
 }
+
 function removeGeoItem(kind,region,district,ward,branch){
   let ok=false;
   if(kind==='branch')ok=confirm(`Ma tirtiraysaa laanta ${branch}?`);
@@ -2265,6 +2390,8 @@ $('m-add-region').onclick=addRegion;
 $('m-add-district').onclick=addDistrict;
 $('m-add-ward').onclick=addWard;
 $('m-add-branch').onclick=addBranch;
+setupGeoAutocomplete('m-w-name','m-w-code',getGeoWardCatalog,'ward');
+setupGeoAutocomplete('m-b-name','m-b-code',getGeoBranchCatalog,'branch');
 $('m-csv-district-upload').onclick=()=>importGeoCsv('district');
 $('m-csv-ward-upload').onclick=()=>importGeoCsv('ward');
 $('m-csv-district-template').onclick=()=>csvDownloadTemplate('district');
@@ -2967,5 +3094,19 @@ function openLetter(id){
 
 renderDash();
 </script>
+
+<style>
+.geo-auto-note{display:block;margin-top:5px;color:var(--mut);font-size:.78rem;line-height:1.35}
+.geo-autocomplete-host{position:relative;min-width:0}
+.geo-autocomplete-panel{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:1000;max-height:270px;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--card);box-shadow:0 12px 30px rgba(10,25,50,.20)}
+.geo-autocomplete-panel[hidden]{display:none!important}
+.geo-autocomplete-option{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name code" "meta code";align-items:center;gap:2px 10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.geo-autocomplete-option:hover,.geo-autocomplete-option:focus{background:color-mix(in srgb,var(--teal) 12%,var(--card));outline:2px solid color-mix(in srgb,var(--teal) 45%,transparent)}
+.geo-autocomplete-name{grid-area:name;font-weight:800;overflow-wrap:anywhere}
+.geo-autocomplete-meta{grid-area:meta;color:var(--mut);font-size:.78rem;overflow-wrap:anywhere}
+.geo-autocomplete-code{grid-area:code;align-self:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:.9rem;letter-spacing:.04em}
+#m-w-code[readonly],#m-b-code[readonly]{background:color-mix(in srgb,var(--teal) 9%,var(--card));font-weight:800;cursor:default}
+</style>
+
 </body>
 </html>

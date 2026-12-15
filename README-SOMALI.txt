@@ -23,3 +23,15 @@ GITHUB / RENDER:
 
 MUHIIM:
 Xogta goobaha weli waxaa lagu kaydiyaa localStorage ee browser-ka. CSV import-ku wuxuu ku kaydiyaa browser-ka aad ku upload-gareyso oo keliya; si ay shaqaalaha oo dhan ula wadaagaan xogta, backend iyo database dhexe ayaa loo baahan yahay.
+
+
+CUSBOONAYSIIN: MAGAC-RAADIN IYO CODE AUTO-FILL
+
+- Maamulka Goobaha > Ku dar Waax: markaad qorto qayb ka mid ah magac waax hore loo soo geliyey, liis ayaa kuu soo baxaya. Dooro magaca saxda ah, magaca oo dhamaystiran iyo code-kiisa ayaa si toos ah u buuxsamaya.
+- Maamulka Goobaha > Ku dar Laan: isla habkaas ayaa u shaqaynaya laamaha hore loo diiwaangeliyey.
+- Liiska waaxyaha wuxuu muujinayaa degmada iyo gobolka; liiska laamuhu wuxuu muujinayaa waaxda iyo degmada, si magacyo isku mid ah loo kala garto.
+- Haddii magaca hore uga jiro isla degmada/waaxda la doortay, nidaamku wuxuu ku tusayaa code-kiisa halkii uu nuqul labaad samayn lahaa.
+- Soo geli CSV-ga Degmooyinka iyo Waaxyaha marka hore. Autocomplete-ku wuxuu ka akhrinayaa xogta GEO ee browser-kan.
+- Kaydinta wali waa localStorage ee browser-ka. Qalab kasta wuxuu u baahan yahay import u gaar ah ilaa database dhexe lagu xiro.
+
+DEPLOY: Ku beddel index.html, nasrict-interface.html, iyo public/nasrict-interface.html faylasha la socda. Ilaali Dockerfile iyo faylasha Laravel.
