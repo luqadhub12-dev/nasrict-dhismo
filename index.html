@@ -2,7 +2,8 @@
 <html lang="so">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
 <title>Barnaamijka Guud ee Diiwaangelinta Dhulka & Dhismayaasha</title>
 <style>
 :root{--ink:#0f2a43;--mut:#5b6b7a;--bg:#eef2f4;--card:#fff;--line:#d5dde3;--teal:#0e7c7b;--amber:#b36b00;--red:#b3261e;--ok:#1b7f45;color-scheme:light}
@@ -783,8 +784,163 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   #letter .cert-barcode{grid-column:1 / -1;justify-self:center}
 }
 
+
+/* Final certificate format: A4 portrait, one readable column. */
+#letter .certificate{width:100%;max-width:100%;aspect-ratio:210 / 297;min-height:0;display:block}
+#letter .cert-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#letter .cert-details{width:100%}
+#letter .cert-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#letter .cert-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr);gap:8px}
+#letter .cert-location{grid-column:2;grid-row:1 / span 3}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  #letter .certificate{width:100%!important;height:281mm!important;min-height:281mm!important;max-height:281mm!important;aspect-ratio:auto!important;overflow:hidden!important;padding:9mm!important;border:7px double #b88a2a!important;border-radius:0!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #letter .cert-grid{grid-template-columns:1fr!important;gap:6px!important}
+  #letter .cert-row{min-height:23px!important}
+  #letter .cert-label,#letter .cert-value{font-size:9px!important;padding:4px 6px!important}
+  #letter .cert-photos{grid-template-columns:1fr 1fr!important;gap:6px!important}
+  #letter .cert-photo{height:92px!important}
+  #letter .cert-side{grid-template-columns:1fr 125px!important;padding:6px!important}
+  #letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;grid-template-columns:50px 1fr!important}
+  #letter .cert-qr{width:48px!important;height:48px!important}
+  #letter .cert-bottom{margin-top:6px!important;padding-top:5px!important}
+  #letter .cert-seal{width:54px!important;height:54px!important}
+  #letter .cert-legal-notice{font-size:7px!important;line-height:1.15!important;padding:5px 7px!important;margin-top:5px!important}
+}
+@media(max-width:650px){#letter .certificate{aspect-ratio:auto}#letter .cert-side{display:block}#letter .cert-location{display:grid;grid-template-columns:72px 1fr;margin-top:8px}#letter .cert-photos{grid-template-columns:1fr}}
+
+
+/* FINAL USER REQUEST: portrait print, restore barcode, enlarge director text, remove line above director. */
+#letter .certificate{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:210 / 297!important;height:auto!important;min-height:0!important;overflow:visible!important;}
+#letter .cert-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;}
+#letter .cert-details,#letter .cert-photos,#letter .cert-side{grid-column:1!important;grid-row:auto!important;width:100%!important;min-width:0!important;}
+#letter .cert-photos{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;}
+#letter .cert-photo{height:150px!important;min-height:150px!important;}
+#letter .cert-side{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,.7fr)!important;gap:10px!important;}
+#letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;}
+#letter .cert-building-barcode{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:none!important;margin:5px 0 0!important;padding:7px!important;background:#fff!important;border:1px solid #c8a34c!important;border-radius:5px!important;}
+#letter .cert-building-barcode .cert-bars{display:block!important;visibility:visible!important;width:min(190px,90%)!important;height:30px!important;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 12px,transparent 12px 14px)!important;}
+#letter .cert-building-barcode .cert-barcode-label{font-size:9px!important;font-weight:900!important;}
+#letter .cert-building-barcode .cert-barcode-code{font-size:12px!important;white-space:normal!important;overflow:visible!important;}
+#letter .cert-sign{font-size:15px!important;font-weight:800!important;line-height:1.45!important;text-align:left!important;}
+#letter .cert-sign small{font-size:12px!important;font-weight:700!important;}
+#letter .cert-sign-line{display:none!important;}
+@page{size:A4 portrait;margin:8mm!important;}
+@media print{
+  @page{size:A4 portrait;margin:8mm!important;}
+  html,body{width:100%!important;background:#fff!important;}
+  #letter .certificate{width:100%!important;min-width:0!important;max-width:100%!important;height:281mm!important;min-height:281mm!important;max-height:281mm!important;aspect-ratio:auto!important;overflow:hidden!important;padding:8mm!important;break-inside:avoid!important;page-break-inside:avoid!important;}
+  #letter .cert-grid{grid-template-columns:1fr!important;gap:6px!important;}
+  #letter .cert-details,#letter .cert-photos,#letter .cert-side{grid-column:1!important;grid-row:auto!important;}
+  #letter .cert-photos{grid-template-columns:1fr 1fr!important;gap:6px!important;}
+  #letter .cert-photo{height:105px!important;min-height:105px!important;}
+  #letter .cert-side{grid-template-columns:1fr 130px!important;}
+  #letter .cert-location{grid-column:2!important;grid-row:1 / span 3!important;}
+  #letter .cert-building-barcode{display:block!important;visibility:visible!important;opacity:1!important;}
+  #letter .cert-building-barcode .cert-bars{height:25px!important;width:min(175px,90%)!important;}
+  #letter .cert-sign{font-size:14px!important;}
+  #letter .cert-sign small{font-size:11px!important;}
+  #letter .cert-sign-line{display:none!important;}
+}
+@media(max-width:650px){#letter .certificate{aspect-ratio:auto!important}#letter .cert-grid{grid-template-columns:1fr!important}#letter .cert-photos{grid-template-columns:1fr!important}#letter .cert-side{display:block!important}#letter .cert-location{display:grid!important;grid-template-columns:72px 1fr!important;grid-column:auto!important;grid-row:auto!important}}
+
 </style>
-<meta name="nasrict-version" content="2026-12-14-portrait-registration-update">
+<meta name="nasrict-version" content="2026-12-14-portrait-barcode-director-fix">
+
+<style id="nasrict-professional-refinement">
+
+/* NASRICT professional visual refinement, certificate and responsive web */
+:root{--ink:#142b43;--mut:#586b7d;--bg:#edf1f5;--card:#fff;--line:#d7e0e8;--teal:#145b66;--amber:#a77a2c;--ok:#24734c;color-scheme:light}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e9eef3 0,#f4f6f8 240px);color:#172d43;letter-spacing:.005em}
+header{background:linear-gradient(115deg,#102b46,#173e5b 68%,#24596a);padding:18px clamp(16px,3vw,34px);box-shadow:0 5px 22px #102b4622;border-bottom:3px solid #b58b43}
+.brand img{width:58px;height:58px;border:1px solid #d8c18c;border-radius:12px;box-shadow:0 3px 12px #0002}
+.brand-copy strong,.brand-copy b{letter-spacing:.06em}
+nav{gap:6px;flex-wrap:wrap}
+nav button{color:#e3edf4;padding:9px 14px;border:1px solid transparent;border-radius:7px;font-weight:600;transition:.18s ease}
+nav button:hover{background:#ffffff18;border-color:#ffffff35}
+nav button[aria-selected=true]{background:#fff;color:#15344f;box-shadow:0 2px 8px #0002}
+main{max-width:1220px;padding:clamp(14px,2.4vw,30px)}
+.card{border:1px solid #d9e1e8;border-radius:12px;padding:clamp(16px,2vw,24px);box-shadow:0 5px 18px #19334d0a;margin-bottom:18px}
+h2{font-size:1.25rem;font-weight:750;color:#183650;letter-spacing:-.02em}
+.stats .card{border-top:3px solid #b58b43}.stats b{font-size:2.1rem;color:#173b58}
+.grid{gap:15px}
+label{font-weight:650;color:#43596d;font-size:.9rem;margin-bottom:6px}
+input,select,textarea{border:1px solid #cbd6df;border-radius:8px;background:#fff;padding:11px 12px;color:#172d43;box-shadow:inset 0 1px 2px #142b4308}
+input:focus,select:focus,textarea:focus{border-color:#347a87;box-shadow:0 0 0 3px #347a871c;outline:0}
+button.p{background:linear-gradient(135deg,#145b66,#1d7180);border-radius:8px;padding:11px 18px;box-shadow:0 3px 8px #145b6626;font-weight:700}
+button.s{border-radius:8px;background:#fff;border-color:#cbd6df;font-weight:650}
+button.p:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button.s:hover{background:#f3f7f9}
+/* Official A4 portrait certificate */
+.certificate{width:100%;max-width:190mm;margin:0 auto;background:#fff;color:#172d43;border:6px double #b58b43;border-radius:4px;padding:16px;box-shadow:0 12px 34px #142b4320;font-family:Arial,"Segoe UI",sans-serif}
+.certificate:before{inset:5px;border:1px solid #d9c28d}
+.cert-top{padding:2px 92px 12px}
+.cert-emblem{width:68px;height:68px}
+.cert-republic{font-size:15px;letter-spacing:.8px;color:#173b58;font-weight:900}
+.cert-title{font-size:clamp(20px,2.2vw,26px);color:#173b58;letter-spacing:.15px}
+.cert-subtitle{background:#173b58;border-bottom:3px solid #b58b43;border-radius:2px;padding:7px 20px;font-size:14px;letter-spacing:.04em}
+.cert-holo{width:74px;height:74px;border-radius:8px;border:2px solid #c3b17d;box-shadow:inset 0 0 0 3px #fff8}
+.cert-grid{grid-template-columns:minmax(0,1fr) 126px;gap:10px;align-items:start}
+.cert-details{border:1px solid #aebdca;border-radius:7px;background:#fff}
+.cert-row{grid-template-columns:minmax(105px,36%) minmax(0,64%);border-bottom:1px solid #dce3e9}
+.cert-label{background:#f0f3f6;color:#314b61;padding:7px 8px;font-size:10px}
+.cert-label small{font-size:8px;color:#64788a}
+.cert-value{padding:7px 9px;font-size:11px;color:#1d3449;line-height:1.3}
+.cert-photos{display:flex;flex-direction:column;gap:9px;width:126px;max-width:126px}
+.cert-photo-wrap{width:100%;min-width:0;border:1px solid #d6dee5;border-radius:6px;padding:4px;background:#f8fafb}
+.cert-photo-caption{text-align:center;font-size:8px!important;font-weight:800;color:#415a70;line-height:1.2;margin:0 0 4px;overflow-wrap:anywhere}
+.cert-photo{display:block;width:100%!important;height:112px!important;max-width:100%;object-fit:cover;border:1px solid #c4a45e;border-radius:4px;background:#edf1f5}
+.cert-photo.cert-person{object-fit:contain!important;background:#f2f4f6}
+.cert-photo.cert-building{object-fit:cover!important}
+.cert-side{grid-column:1/-1;background:#f4f7fa;color:#183650;border:1px solid #c6d2dc;border-top:3px solid #b58b43;border-radius:7px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.cert-code-title{grid-column:1/-1;font-size:12px;color:#173b58;letter-spacing:.5px}
+.cert-security{margin:0;background:linear-gradient(110deg,#f4df9f,#fff8e5,#e6c77d);border:1px solid #c7a451;border-radius:5px;padding:10px 8px;font-size:22px;line-height:1.2;color:#142f4b;letter-spacing:.04em}
+.cert-plate{grid-column:1/-1;gap:4px;margin:0}
+.cert-plate div{font-size:11px;padding:7px 3px;background:#e7edf3;color:#173b58;border:1px solid #d3dce4}
+.cert-plate small{font-size:8px}
+.cert-location{grid-column:1/-1;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:9px;border-color:#c6d2dc}
+.cert-qr{width:82px;height:82px}
+.cert-location strong{font-size:11px;color:#40596e}
+.cert-location span{font-size:19px;font-weight:900;line-height:1.25;color:#102f4e;letter-spacing:.04em}
+.cert-sign{font-size:15px;line-height:1.35;font-weight:900;color:#173b58}
+.cert-sign small{font-size:11px;font-weight:650}
+.cert-seal{width:78px;height:78px;font-size:10px}
+.cert-barcode{justify-self:stretch;max-width:none;width:100%;padding:6px 8px;background:#fff;border:1px solid #d4dde5;border-radius:5px;font-size:11px}
+.cert-bars{height:42px;width:100%;max-width:220px;margin:0 auto 5px;background:repeating-linear-gradient(90deg,#101820 0 3px,transparent 3px 5px,#101820 5px 7px,transparent 7px 10px,#101820 10px 14px,transparent 14px 17px)}
+.cert-barcode-label{font-size:10px;letter-spacing:.8px;color:#304b62;font-weight:800}
+.cert-barcode-code{font-size:17px;line-height:1.25;letter-spacing:.05em;color:#102f4e;margin-top:4px}
+.cert-barcode-meta{font-size:9px;color:#607487}
+.cert-bottom{align-items:end;margin-top:14px;padding-top:10px;border-top:1px solid #d5dee6}
+.cert-legal-notice{font-size:9px;line-height:1.35;color:#536779;border-top:1px solid #d7e0e7;margin-top:10px;padding-top:7px}
+.cert-legal-heading{font-size:10px;font-weight:900;color:#173b58;letter-spacing:.04em}
+@page{size:A4 portrait;margin:7mm}
+@media print{
+ @page{size:A4 portrait;margin:7mm}
+ #letter .certificate{width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;padding:12px!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+ #letter .cert-grid{grid-template-columns:minmax(0,1fr) 112px!important;gap:7px!important}
+ #letter .cert-photos{width:112px!important;max-width:112px!important}
+ #letter .cert-photo{height:105px!important}
+ #letter .cert-side{grid-column:1/-1!important}
+ #letter .cert-sign{font-size:14px!important}
+ #letter .cert-location span{font-size:17px!important}
+ #letter .cert-security{font-size:20px!important}
+ #letter .cert-barcode-code{font-size:16px!important}
+}
+@media(max-width:680px){
+ header{padding:13px 14px}.brand{min-width:0}.brand img{width:48px;height:48px}
+ nav{width:100%;margin:8px 0 0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+ nav button{white-space:nowrap;font-size:.88rem;padding:9px 11px}
+ main{padding:12px}.card{padding:15px;border-radius:10px}
+ .cert-grid{grid-template-columns:minmax(0,1fr) 104px;gap:7px}
+ .cert-photos{width:104px;max-width:104px}
+ .cert-photo{height:96px!important}
+ .cert-label{font-size:9px;padding:6px}.cert-value{font-size:10px;padding:6px}
+ .cert-side{grid-template-columns:1fr 1fr;padding:8px}
+ .cert-location span{font-size:16px}
+}
+@media(max-width:420px){.cert-top{padding-left:4px;padding-right:4px}.cert-holo{position:relative;right:auto;top:auto;margin:0 auto 7px}.cert-grid{grid-template-columns:minmax(0,1fr) 92px}.cert-photos{width:92px;max-width:92px}.cert-photo{height:88px!important}.cert-row{grid-template-columns:minmax(82px,38%) minmax(0,62%)}.cert-location{grid-template-columns:72px minmax(0,1fr)}.cert-qr{width:68px;height:68px}}
+
+</style>
 </head>
 <body>
 <header>
@@ -827,7 +983,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   </div>
 
   <div class="card hide" id="gps-card" aria-hidden="true">
-    <h2>2. GPS (Plus Code)</h2>
+    <h2>GPS gudaha ah (lama muujiyo foomka)</h2>
     <p style="margin-top:0;color:var(--mut)">Marka aad furto qaybta diiwaangelinta ama riixdo <b>Foom cusub</b>, GPS-ku si otomaatig ah ayuu u raadinayaa goobtaada hadda. Wuxuu soo qabanayaa cabbir cusub, kadibna marka aad kaydiso wuxuu xaqiijinayaa goobtii ugu dambaysay. Fadlan joog dhulka ama dhismaha agtiisa, Location-kana u oggolow browser-ka.</p>
     <div id="loc-banner"></div>
     <div class="grid" style="margin:10px 0">
@@ -849,7 +1005,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
   </div>
 
   <div class="card">
-    <h2>2. Nooca Hantida iyo Cabbirka</h2>
+    <h2>2. Nooca Dhismaha / Dhulka iyo Cabbirka</h2>
     <div class="grid">
       <div><label for="f-kind">Qaybta diiwaangelinta</label>
         <select id="f-kind">
@@ -872,7 +1028,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 
 
   <div class="card">
-    <h2>4. Macluumaadka qofka</h2>
+    <h2>3. Macluumaadka qofka</h2>
     <div class="grid">
       <div><label for="f-role">Qofka aad la hadlayso waa</label>
         <select id="f-role"><option value="milkiile">Milkiile (iska leh)</option><option value="deggane">Deggane / Kireyste</option><option value="wakiil">Wakiil</option><option value="waqaf_dowlad">Waqaf / Dowlad</option><option value="kale">Kale</option></select></div>
@@ -898,12 +1054,11 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
     <div id="p-msg"></div>
     <div class="msg warn">Xogta shakhsiga ah waa la ururiyaa kaliya marka loo baahdo. Magaca hooyada iyo dhalashada looma baahna diiwaangelinta caadiga ah.</div>
     <div id="reg-msg"></div>
-    <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
   </div>
 
   <div class="card">
-    <h2>5. Sawirrada</h2>
-    <p style="margin-top:0;color:var(--mut)">Labada sawir waa loo baahan yahay. Riix <b>Kamarada</b> si aad sawir u qaado, ama <b>Galeri</b> si aad uga dooratid telefoonka.</p>
+    <h2>4. Sawirrada</h2>
+    <p style="margin-top:0;color:var(--mut)">Kadib macluumaadka qofka, geli sawirka qofka iyo sawirka dhismaha ama dhulka. Labada sawir waa loo baahan yahay. Riix <b>Kamarada</b> ama <b>Galeri</b>.</p>
     <div class="grid">
       <div class="phb"><label>Sawirka milkiilaha</label>
         <div class="row"><button class="p" type="button" data-cam="owner">📷 Kamarada</button><button class="s" type="button" data-pick="owner">🖼 Galeri</button></div>
@@ -917,6 +1072,9 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
         <img id="pv-building" class="pv hide" alt="Sawirka hantida"><div class="st" id="st-building">Weli sawir lama gelin.</div></div>
     </div>
     <div id="ph-msg"></div>
+    <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
+    <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
+    <p class="st">Marka aad riixdo Kaydi, diiwaanka waxaa isla markiiba lagu kaydinayaa browser-kan. GPS-ka telefoonka waa khasab; haddii Location la diido, kaydintu ma soconayso.</p>
   </div>
 </section>
 
@@ -1878,6 +2036,7 @@ function openLetter(id){
     ['Code-ka Dhismaha','Building Code',h.id||'—'],
     ['MAGACA','Full Name',owner],
     ['Qaybta Diiwaanka','Record Type',h.recordType==='dhul'?'Dhul':'Dhisme'],
+    ['Gobol','Region',h.gobol||'—'],
     ['Nooca Dhisme/Dhul','Building/Land Type',houseType],
     ['Balac × Dherer','Width × Length',(h.width&&h.length)?`${h.width} m × ${h.length} m`:'—'],
     ['Bedka','Area',h.area?`${h.area} m²`:'—'],
@@ -1935,7 +2094,7 @@ function openLetter(id){
       </div>
     </div>
     <div class="cert-bottom">
-      <div class="cert-sign"><div class="cert-sign-line"></div>Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
+      <div class="cert-sign">Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
       <div class="cert-seal">${certBranding.seal?`<img src="${certBranding.seal}" alt="Shaabadda hay'adda">`:'<div class="seal-fallback" aria-hidden="true"></div>'}</div>
     </div>
 
@@ -1998,3 +2157,88 @@ renderDash();
 </script>
 </body>
 </html>
+
+<style>
+
+/* Reference certificate layout: match the supplied official portrait sample */
+@page{size:A4 portrait;margin:7mm}
+#letter .certificate{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:283mm!important;height:auto!important;max-height:none!important;
+  aspect-ratio:210/297!important;box-sizing:border-box!important;
+  padding:12px!important;border:7px double #d4a323!important;border-radius:12px!important;
+  background:#fff!important;color:#102348!important;overflow:hidden!important;
+  box-shadow:none!important;display:flex!important;flex-direction:column!important;
+}
+#letter .certificate:before{inset:6px!important;border:1px solid #d9b34d!important}
+#letter .cert-top{position:relative!important;text-align:center!important;padding:3px 8px 8px!important;flex:0 0 auto!important}
+#letter .cert-emblem{display:block!important;width:76px!important;height:76px!important;object-fit:contain!important;margin:0 auto 2px!important}
+#letter .cert-holo{position:absolute!important;right:6px!important;top:5px!important;width:62px!important;height:62px!important}
+#letter .cert-republic{font-size:15px!important;font-weight:900!important;letter-spacing:.3px!important}
+#letter .cert-title{font-size:21px!important;line-height:1.12!important;margin:6px 0 7px!important;font-weight:900!important}
+#letter .cert-subtitle{display:block!important;width:62%!important;margin:0 auto!important;padding:5px 8px!important;background:#172d54!important;color:#fff!important;border-bottom:3px solid #d5a321!important;font-size:14px!important;font-weight:900!important}
+#letter .cert-grid{
+ display:grid!important;grid-template-columns:minmax(0,2.05fr) minmax(150px,.9fr)!important;
+ grid-template-rows:auto auto!important;grid-template-areas:"details photos" "side photos"!important;
+ gap:9px 12px!important;align-items:start!important;flex:1 1 auto!important;margin-top:8px!important;
+}
+#letter .cert-details{grid-area:details!important;width:100%!important;min-width:0!important;border:1px solid #8da2c1!important;border-radius:12px!important;background:#f8fbff!important}
+#letter .cert-row{display:grid!important;grid-template-columns:minmax(0,45%) minmax(0,55%)!important;min-height:26px!important;border-bottom:1px solid #c5d0df!important}
+#letter .cert-label{font-size:10px!important;font-weight:900!important;padding:4px 6px!important;background:#e8eef7!important;line-height:1.2!important}
+#letter .cert-label small{font-size:7px!important;font-weight:500!important;margin-left:4px!important}
+#letter .cert-value{font-size:11px!important;font-weight:900!important;padding:4px 6px!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+#letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;gap:7px!important;width:100%!important;max-width:none!important;min-width:0!important}
+#letter .cert-photo-wrap{width:100%!important;border:1.5px solid #d4a323!important;border-radius:10px!important;overflow:hidden!important}
+#letter .cert-photo-caption{font-size:10px!important;padding:5px 3px!important;background:#172d54!important;color:#fff!important}
+#letter .cert-photo{width:100%!important;height:118px!important;max-height:none!important;display:block!important}
+#letter .cert-photo.cert-person{object-fit:cover!important;object-position:center top!important;padding:0!important}
+#letter .cert-photo.cert-building{object-fit:cover!important}
+#letter .cert-building-barcode{display:block!important;width:100%!important;max-width:none!important;margin:5px 0 0!important;padding:5px!important;background:#fff!important;text-align:center!important}
+#letter .cert-building-barcode .cert-bars{display:block!important;width:90%!important;height:24px!important;margin:auto!important;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 12px,transparent 12px 14px)!important}
+#letter .cert-building-barcode .cert-barcode-label{font-size:8px!important;font-weight:900!important}
+#letter .cert-building-barcode .cert-barcode-code{font-size:12px!important;font-weight:900!important;white-space:normal!important}
+#letter .cert-building-barcode .cert-barcode-meta{font-size:7px!important}
+#letter .cert-side{grid-area:side!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important}
+#letter .cert-code-title{font-size:14px!important;padding:5px!important;background:#172d54!important;color:#fff!important;border:2px solid #d5a323!important;border-radius:12px 12px 0 0!important;text-align:center!important}
+#letter .cert-security{font-size:23px!important;line-height:1.1!important;padding:8px!important;margin:0!important;border:2px solid #d5a323!important;border-radius:18px!important;background:linear-gradient(110deg,#ffe28b,#fff0b2,#c99520)!important;color:#102348!important}
+#letter .cert-plate{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;margin:5px 0 7px!important}
+#letter .cert-plate>div{font-size:12px!important;padding:5px 2px!important;border:1px solid #9eacc0!important;border-radius:6px!important;background:#f7f9fc!important}
+#letter .cert-plate small{display:block!important;font-size:8px!important}
+#letter .cert-location{display:grid!important;grid-template-columns:82px minmax(0,1fr)!important;gap:8px!important;align-items:center!important;padding:7px!important;border:1.5px solid #d5a323!important;border-radius:10px!important;background:#fff!important}
+#letter .cert-qr{width:80px!important;height:80px!important}
+#letter .cert-location strong{font-size:13px!important}
+#letter .cert-location .cert-plus-code-value{display:block!important;font-size:19px!important;font-weight:900!important;overflow-wrap:anywhere!important;background:#fff0b5!important;border:1px solid #d5a323!important;border-radius:8px!important;padding:8px 5px!important;margin-top:5px!important}
+#letter .cert-bottom{display:flex!important;justify-content:flex-end!important;align-items:flex-end!important;gap:8px!important;min-height:54px!important;margin-top:6px!important;padding-right:4px!important}
+#letter .cert-sign{font-size:12px!important;line-height:1.3!important;font-weight:900!important;text-align:left!important;max-width:48%!important}
+#letter .cert-sign small{font-size:9px!important}
+#letter .cert-sign-line,#letter .cert-seal{display:none!important}
+#letter .cert-legal-notice{flex:0 0 auto!important;margin-top:8px!important;padding:8px 10px!important;border:1.5px solid #d5a323!important;border-radius:14px!important;background:linear-gradient(110deg,#fff2c3,#fff9df,#ffe9a1)!important;color:#101c35!important;text-align:center!important}
+#letter .cert-legal-notice .cert-legal-heading{display:none!important}
+#letter .cert-legal-notice p{font-size:14px!important;line-height:1.25!important;font-weight:900!important;margin:0!important}
+@media print{
+ @page{size:A4 portrait;margin:7mm}
+ #letter .certificate{width:100%!important;min-height:283mm!important;height:auto!important;aspect-ratio:210/297!important;overflow:hidden!important}
+}
+@media(max-width:650px){
+ #letter .certificate{aspect-ratio:auto!important;min-height:0!important;padding:8px!important}
+ #letter .cert-grid{grid-template-columns:minmax(0,1.5fr) minmax(105px,.8fr)!important;grid-template-areas:"details photos" "side photos"!important;gap:6px!important}
+ #letter .cert-emblem{width:54px!important;height:54px!important}
+ #letter .cert-holo{width:42px!important;height:42px!important}
+ #letter .cert-title{font-size:14px!important}
+ #letter .cert-republic{font-size:10px!important}
+ #letter .cert-subtitle{font-size:10px!important;width:70%!important}
+ #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
+ #letter .cert-label{font-size:8px!important}
+ #letter .cert-label small{display:block!important;margin:1px 0 0!important}
+ #letter .cert-value{font-size:8px!important}
+ #letter .cert-photo{height:90px!important}
+ #letter .cert-qr{width:52px!important;height:52px!important}
+ #letter .cert-location{grid-template-columns:52px minmax(0,1fr)!important;padding:4px!important;gap:4px!important}
+ #letter .cert-location .cert-plus-code-value{font-size:12px!important;padding:5px 3px!important}
+ #letter .cert-security{font-size:15px!important}
+ #letter .cert-plate>div{font-size:9px!important}
+ #letter .cert-plate small{font-size:6px!important}
+ #letter .cert-legal-notice p{font-size:10px!important}
+}
+
+</style>
