@@ -1,0 +1,17 @@
+NASRICT Professional Web + Mobile PWA Update
+
+Included files:
+- index.html: GitHub Pages/static website start page.
+- nasrict-interface.html: root alias for the NASRICT interface.
+- public/nasrict-interface.html: Render/Laravel interface file.
+- manifest.webmanifest, sw.js, icon-192.png, icon-512.png: installable PWA support.
+- Matching public/ copies for the Render public web root.
+
+Deploy without deleting existing project files:
+1. Replace the existing repository root index.html with this ZIP's index.html.
+2. Add/replace nasrict-interface.html, manifest.webmanifest, sw.js, icon-192.png and icon-512.png at repository root if using GitHub Pages.
+3. In the existing Render public/ folder, add/replace nasrict-interface.html, manifest.webmanifest, sw.js, icon-192.png and icon-512.png.
+4. Keep public/index.php, routes, Dockerfile, start.sh, Laravel files and database configuration unchanged.
+5. The app data still uses browser localStorage in this version. This UI update does not create shared database storage or authentication.
+6. Dashboard map uses OpenStreetMap and plots available GPS coordinates from the current browser's records. Internet is required for map tiles.
+7. For iPhone, open the site in Safari, use Share, then Add to Home Screen. On supported Android browsers, use the Install App prompt.
