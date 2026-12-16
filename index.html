@@ -739,6 +739,20 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 }
 
 
+/* NASRICT GIS service overview, matching the existing interface */
+.nas-gis-overview{min-width:0}
+.nas-gis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.nas-gis-grid article{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:9px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.nas-gis-grid article>span{grid-row:1/4;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--teal) 12%,var(--card));color:var(--teal);font-size:19px;font-weight:900}
+.nas-gis-grid article b{font-size:.91rem;line-height:1.25}
+.nas-gis-grid article small{margin-top:4px;color:var(--mut);font-size:.78rem;line-height:1.4}
+.nas-gis-grid article em{margin-top:7px;color:#8b6a1d;font-style:normal;font-size:.7rem;font-weight:800}
+.nas-gps-disclosure{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px;border:1px solid #d7b65c;border-radius:9px;background:#fff9e9;color:#243650}
+.nas-gps-disclosure input{width:18px;min-width:18px;height:18px;margin:2px 0 0;accent-color:#18365c}
+.nas-gps-disclosure label{font-size:.88rem;line-height:1.45}
+.nas-gps-disclosure strong{display:block;margin-bottom:3px}
+@media(max-width:650px){.nas-gis-grid{grid-template-columns:1fr}.nas-gis-grid article{padding:10px}}
+
 /* NASRICT UPDATE: A4 Portrait certificate and compact mobile form */
 #letter .certificate{width:100%;max-width:100%;min-height:0;padding:22px;border:10px double #b88a2a;border-radius:12px;background:linear-gradient(135deg,#fff 0%,#fffdf6 100%)}
 #letter .cert-top{padding:8px 110px 16px}
@@ -1570,10 +1584,18 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
   </div>
   <div class="stats nas-stats" id="stats"></div>
   <div class="nas-dashboard-grid">
-    <section class="card nas-map-card" aria-labelledby="nas-map-title">
-      <div class="nas-card-heading"><div><h2 id="nas-map-title"><span class="nas-heading-icon">⌖</span> Khariidadda diiwaanka</h2><p>Goobaha GPS ee ku jira diiwaannada</p></div><label class="nas-map-filter">Degmo <select id="map-district-filter"><option value="">Dhammaan</option></select></label></div>
-      <div id="house-map" role="application" aria-label="Khariidadda goobaha diiwaangashan"></div>
-      <div class="nas-map-legend"><span><i class="nas-map-dot"></i> Goob la diiwaangeliyey</span><b id="map-total">0 goobood oo GPS leh</b></div>
+    <section class="card nas-map-card nas-gis-overview" aria-labelledby="nas-map-title">
+      <div class="nas-card-heading"><div><h2 id="nas-map-title"><span class="nas-heading-icon">⌖</span> NASRICT GIS &amp; Adeegyada Goobta</h2><p>Goobta hantida waxaa lagu kaydiyaa diiwaanka gudaha, mana soo bandhigno coordinates-ka bogga guud.</p></div><span class="tag">GPS gudaha ah</span></div>
+      <div class="nas-gis-grid">
+        <article><span>⌖</span><b>Diiwaanka GIS</b><small>Property GPS, Plus Code, saxnaanta cabbirka iyo waqtiga la qabtay.</small><em>Kaydinta goobta hantida</em></article>
+        <article><span>▦</span><b>Dowlad &amp; Qorshayn</b><small>Aqoonsiga hantida iyo xogta qorshaynta adeegyada iyo dakhliga dowladda.</small><em>Isku-xir rasmi ah ayaa loo baahan yahay</em></article>
+        <article><span>▣</span><b>Delivery &amp; Logistics</b><small>Code-ka dhismaha iyo cinwaanka la wadaago si badeecad loo gaarsiiyo.</small><em>API / oggolaansho ayaa loo baahan yahay</em></article>
+        <article><span>✚</span><b>Caafimaad &amp; Ambalaas</b><small>Helidda goobta gurmadka marka codsi degdeg ah la sameeyo.</small><em>Isku-xir gurmad ayaa loo baahan yahay</em></article>
+        <article><span>♨</span><b>Dab-damis</b><small>Taageeridda helitaanka goobta dabka iyo dhismaha ay khusayso.</small><em>Isku-xir gurmad ayaa loo baahan yahay</em></article>
+        <article><span>⚑</span><b>Amni &amp; SOS</b><small>Codsi gurmad oo gaar ah, leh rukhsad iyo diiwaan gelin gelitaanka xogta.</small><em>Ma aha adeeg firfircoon weli</em></article>
+        <article><span>⇄</span><b>Ganacsi Caalami ah</b><small>Taageeridda aqoonsiga cinwaannada Soomaaliya ee shirkadaha logistics-ka.</small><em>Heshiisyo iyo API ayaa loo baahan yahay</em></article>
+      </div>
+      <div class="msg warn" style="margin-top:12px">Khariidadaha leh goobaha saxda ah looma soo bandhigo bogga guud. Adeegsiga hay'adaha kale wuxuu u baahan yahay server dhexe, rukhsado kala heer ah, heshiisyo adeeg iyo audit log. Noocan browser-ka ah wali ma laha ilaalintaas.</div>
     </section>
     <aside class="card nas-quick-card">
       <div class="nas-card-heading"><div><h2><span class="nas-heading-icon gold">↯</span> Hawlaha degdegga ah</h2><p>Hel qaybta aad u baahan tahay</p></div></div>
@@ -1602,7 +1624,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 
   <div class="card hide" id="gps-card" aria-hidden="true">
     <h2>GPS gudaha ah (lama muujiyo foomka)</h2>
-    <p style="margin-top:0;color:var(--mut)">Marka aad furto qaybta diiwaangelinta ama riixdo <b>Foom cusub</b>, GPS-ku si otomaatig ah ayuu u raadinayaa goobtaada hadda. Wuxuu soo qabanayaa cabbir cusub, kadibna marka aad kaydiso wuxuu xaqiijinayaa goobtii ugu dambaysay. Fadlan joog dhulka ama dhismaha agtiisa, Location-kana u oggolow browser-ka.</p>
+    <p style="margin-top:0;color:var(--mut)">GPS-ka hantida waxaa la qabtaa marka diiwaanka la kaydinayo, iyadoo browser-ku oggolaansho Location weydiinayo. Fadlan joog goobta dhabta ah ee dhulka ama dhismaha.</p>
     <div id="loc-banner"></div>
     <div class="grid" style="margin:10px 0">
       <div><label for="f-lat">Latitude (waad sixi kartaa)</label><input id="f-lat" type="number" step="any" inputmode="decimal" placeholder="2.026699"></div>
@@ -1637,10 +1659,20 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
       </div>
       <div><label for="f-width">Balaca (mitir)</label><input id="f-width" type="number" min="0.1" step="0.01" inputmode="decimal" placeholder="Tusaale: 12"></div>
       <div><label for="f-length">Dhererka (mitir)</label><input id="f-length" type="number" min="0.1" step="0.01" inputmode="decimal" placeholder="Tusaale: 20"></div>
-      <div><label for="f-area">Bedka guud (m²), si otomaatig ah</label><input id="f-area" type="text" readonly placeholder="Balac × Dherer"></div>
+      <div><label for="f-area">Bedka qiyaasta (m²), si otomaatig ah</label><input id="f-area" type="text" readonly placeholder="Balac × Dherer"></div>
       <div id="floors-wrap" class="hide"><label for="f-floors">Tirada dabaqyada</label><input id="f-floors" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Tusaale: 3"></div>
     </div>
-    <p class="st">Geli balaca iyo dhererka dhulka ama dhismaha. Haddii nooca hantidu yahay Dabaq, geli tirada dabaqyada.</p>
+    <p class="st">Geli ballaca iyo dhererka. Bedka halkan lagu xisaabiyo waa qiyaas ku salaysan Ballac × Dherer; dhul aan leydi ahayn wuxuu u baahan yahay cabbir xuduudeed GIS/survey oo gaar ah. Haddii uu yahay dabaq, geli tirada dabaqyada.</p>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+      <h3 style="margin:0 0 6px">Xuduudaha hantida <small class="ui-en">Property Boundaries, optional</small></h3>
+      <p class="st" style="margin:0 0 10px">Qor waxa ku xeeran hantida, tusaale waddo, guri ama dhul kale. Qaybtani waa ikhtiyaari, waana tilmaamo qoraal ah ee ma aha xuduud GIS oo la cabbiray.</p>
+      <div class="grid">
+        <div><label for="f-bound-n">Waqooyi <small class="ui-en">North</small></label><input id="f-bound-n" maxlength="120" placeholder="Tusaale: Waddo"></div>
+        <div><label for="f-bound-s">Koonfur <small class="ui-en">South</small></label><input id="f-bound-s" maxlength="120" placeholder="Tusaale: Guri kale"></div>
+        <div><label for="f-bound-e">Bari <small class="ui-en">East</small></label><input id="f-bound-e" maxlength="120" placeholder="Tusaale: Dhul kale"></div>
+        <div><label for="f-bound-w">Galbeed <small class="ui-en">West</small></label><input id="f-bound-w" maxlength="120" placeholder="Tusaale: Waddo"></div>
+      </div>
+    </div>
   </div>
 
 
@@ -1690,9 +1722,19 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
         <img id="pv-building" class="pv hide" alt="Sawirka hantida"><div class="st" id="st-building">Weli sawir lama gelin.</div></div>
     </div>
     <div id="ph-msg"></div>
+    <div class="nas-gps-disclosure">
+      <input id="f-gps-ack" type="checkbox" aria-describedby="gps-data-notice">
+      <label for="f-gps-ack" id="gps-data-notice"><strong>Ogeysiis ku saabsan xogta goobta</strong>
+        Marka diiwaanka la kaydiyo, goobta hantida (GPS) waxaa loo kaydinayaa aqoonsiga cinwaanka, GIS, qorshaynta adeegyada, gaarsiinta badeecadaha iyo codsiyada gurmadka. Coordinates-ka saxda ah laguma muujiyo foomka, liiska ama shahaadada. Shahaadadu waxay muujin kartaa Plus Code, qofka haystana isagaa go'aansanaya inuu la wadaago. Waxaan xaqiijinayaa in qofka ay xogtu khusayso la wargeliyey, ama ay jirto awood sharci oo oggolaanaysa ururinta goobta hantida.
+      </label>
+    </div>
+    <label id="gps-refresh-wrap" class="nas-gps-disclosure hide" style="background:#f3f7fb;border-color:var(--line)">
+      <input id="f-gps-refresh" type="checkbox">
+      <span><strong>Dib u cabbir goobta hantida</strong> Calaamadee oo keliya marka aad joogto goobta dhabta ah ee dhulka/dhismaha. Haddii aanad dib u cabbirayn, GPS-kii hore ayaa la ilaalinayaa.</span>
+    </label>
     <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
     <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
-    <p class="st">Marka aad riixdo Kaydi, diiwaanka waxaa isla markiiba lagu kaydinayaa browser-kan. GPS-ka telefoonka waa khasab; haddii Location la diido, kaydintu ma soconayso.</p>
+    <p class="st">Goobta hantida waxaa la qaadayaa marka diiwaanka cusub la kaydinayo, kaddib oggolaanshaha Location ee browser-ka. Noocan hadda xogta wuxuu ku kaydiyaa browser-kan; kayd dhexe iyo wadaag hay’adeed wali lama xirin.</p>
   </div>
 </section>
 
@@ -1853,6 +1895,17 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <div class="admin-cards" id="admin-stats"></div>
   </div>
   <div class="card">
+    <h2>GIS, Gurmad &amp; Isku-xirka Hay'adaha</h2>
+    <p class="st">Diiwaanka wuxuu kaydiyaa Property GPS, Plus Code, GPS accuracy, waqtiga qabashada iyo xogta cabbirka hantida.</p>
+    <div class="msg warn">Noocan hadda waa browser-only. Ma jiro database dhexe, API shaqaynaya, login server ama rukhsado dhab ah oo u kala xaddidaya booliska, ambalaaska, dab-damiska iyo shirkadaha delivery-ga. Xadka hadda loo adeegsado hubinta gobolka waa qiyaas (bounding box), mana aha xuduud maamul oo GIS rasmi ah. Dhul aan leydi ahayn wuxuu u baahan yahay geesaha (polygon) oo survey lagu cabbiro. Ha siin hay'ad kale xogta GPS-ka ilaa server, authentication, permissions iyo audit log la hawlgeliyo.</div>
+    <ul class="chk">
+      <li>Government GIS: qorshayn iyo aqoonsiga hantida.</li>
+      <li>Delivery &amp; Logistics: cinwaan iyo Plus Code uu milkiiluhu la wadaago.</li>
+      <li>Ambalaas, dab-damis iyo SOS: isku-xir gurmad oo leh oggolaansho iyo hab-raac rasmi ah.</li>
+      <li>Shirkadaha caalamiga ah: API xaddidan oo cinwaan/gaarsiin ah, ee aan siin xogta shakhsiga oo dhan.</li>
+    </ul>
+  </div>
+  <div class="card">
     <h2>Kaydinta iyo soo celinta xogta</h2>
     <p class="st">Backup-ku wuxuu soo dejinayaa diiwaannada, goobaha, users-ka iyo dejinta shahaadada ee browser-kan.</p>
     <div class="row">
@@ -1880,11 +1933,9 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===== Xogta tusaalaha — ku beddel API-ga dhabta ah (/api/houses) ===== */
-const DEFAULT_GEO = {
-  "Waabari":{region:"Banaadir",code:"WB",w:{"Oktoobar":{code:"OK",l:{"Xalane":"XG","Horseed":"HR"}},"Kacaan":{code:"KC",l:{"Jabuuti":"JB"}}}},
-  "Hodan":{region:"Banaadir",code:"HD",w:{"Siinay":{code:"SN",l:{"Libiga":"LB","Tawakal":"TW"}}}},
-  "Yaaqshiid":{region:"Banaadir",code:"YQ",w:{"Horseed":{code:"HS",l:{"Maxamud Xarbi":"MX"}}}}
-};
+// Liiska goobaha waxaa lagu daraa oo keliya marka xog rasmi ah la xaqiijiyey la helo.
+// Xogtii tusaalaha ahayd waa laga saaray si aanay dadka u marin habaabin.
+const DEFAULT_GEO = {};
 const DEFAULT_REGIONS=[
   "Awdal","Bakool","Banaadir","Bari","Bay","Galgaduud","Gedo",
   "Hiiraan","Jubbada Dhexe","Jubbada Hoose","Mudug","Nugaal",
@@ -1896,6 +1947,18 @@ let REGIONS=DEFAULT_REGIONS.slice();
 try{
   const savedGeo=JSON.parse(localStorage.getItem('nasrict_geo_data')||'null');
   if(savedGeo&&savedGeo.geo&&savedGeo.regions){GEO=savedGeo.geo;REGIONS=savedGeo.regions}
+}catch(e){}
+// Ka saar xogtii tijaabada ee maanta la soo geliyey (20 degmo, 87 waax,
+// 343 ama 344 laan). Gobollada kale waa la ilaalinayaa.
+try{
+  const banaadirEntries=Object.entries(GEO).filter(([,d])=>String(d.region||'Banaadir').trim().toLowerCase()==='banaadir');
+  const testWards=banaadirEntries.reduce((n,[,d])=>n+Object.keys(d.w||{}).length,0);
+  const testBranches=banaadirEntries.reduce((n,[,d])=>n+Object.values(d.w||{}).reduce((m,w)=>m+Object.keys(w.l||{}).length,0),0);
+  const isKnownTestImport=banaadirEntries.length===20&&testWards===87&&(testBranches===343||testBranches===344);
+  if(isKnownTestImport){
+    banaadirEntries.forEach(([name])=>delete GEO[name]);
+    localStorage.setItem('nasrict_geo_data',JSON.stringify({geo:GEO,regions:REGIONS}));
+  }
 }catch(e){}
 Object.values(GEO).forEach(d=>{if(!d.region)d.region='Banaadir';if(!d.w)d.w={}});
 const persistGeo=()=>{try{localStorage.setItem('nasrict_geo_data',JSON.stringify({geo:GEO,regions:REGIONS}));return true}catch(e){return false}};
@@ -1934,7 +1997,6 @@ mainNavButtons.forEach(b=>b.onclick=()=>{
   mainNavButtons.forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
   ['dash','reg','list','geo','users','admin'].forEach(id=>$(id).hidden=id!==b.dataset.t);
   document.body.dataset.activeTab=b.dataset.t;
-  if(b.dataset.t==='reg'&&!editingId)askLocation();
   if(b.dataset.t==='dash')renderDash();
   if(b.dataset.t==='list')renderList();
   if(b.dataset.t==='geo')renderGeoManager();
@@ -1948,7 +2010,6 @@ $('dashboard-search-btn').addEventListener('click',()=>{
   $('q-q').value=term;openNasTab('list');renderList();
 });
 $('dashboard-search').addEventListener('keydown',e=>{if(e.key==='Enter')$('dashboard-search-btn').click()});
-$('map-district-filter').addEventListener('change',renderHouseMap);
 
 let nasrictMap=null, nasrictMarkers=null;
 function renderHouseMap(){
@@ -2710,7 +2771,7 @@ function renderGeoTree(){
     const districtMatch=!term||[dn,d.code,d.region].some(v=>geoFoldName(v).includes(term));
     return [dn,d,wards,districtMatch];
   }).filter(([dn,d,wards,districtMatch])=>districtMatch||wards.length);
-  if(!entries.length){root.innerHTML='<div class="msg">Wax natiijo ah lama helin. Hubi magaca ama code-ka aad raadisay.</div>';return}
+  if(!entries.length){root.innerHTML=`<div class="msg">${term?'Wax natiijo ah lama helin. Hubi magaca ama code-ka aad raadisay.':'Weli lama gelin xog rasmi ah oo degmooyin, waaxyo iyo laamo ah. Ku dar xog la xaqiijiyey marka ay diyaar noqoto.'}</div>`;return}
   root.innerHTML=entries.map(([dn,d,wards])=>`
     <div class="geo-tree-item">
       <div class="geo-tree-head"><b>${esc(d.region||'Banaadir')} / ${esc(dn)}</b><span class="tag">Code: ${esc(d.code)}</span>
@@ -2986,7 +3047,7 @@ function resetRegistrationForm(notice=''){
   $('property-photo-label').textContent='Sawirka dhismaha';
   $('pv-building').alt='Sawirka dhismaha';
   $('f-role').value='milkiile';roleUI();
-  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-width','f-length','f-area','f-floors'].forEach(id=>$(id).value='');syncFloorsField();
+  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-width','f-length','f-area','f-floors','f-bound-n','f-bound-s','f-bound-e','f-bound-w'].forEach(id=>$(id).value='');$('f-gps-ack').checked=false;$('f-gps-refresh').checked=false;$('gps-refresh-wrap').classList.add('hide');syncFloorsField();
   $('f-phone-code').value='+252';$('f2-phone-code').value='+252';
   $('ll').textContent='—';$('pc').textContent='—';$('maps').classList.add('hide');$('gps-msg').innerHTML='';
   $('loc-banner').innerHTML='';
@@ -2997,8 +3058,6 @@ function resetRegistrationForm(notice=''){
   $('p-msg').innerHTML='';$('ph-msg').innerHTML='';
   $('reg-msg').innerHTML=notice?`<div class="msg">${notice}</div>`:'';
   plate();
-  // Foom cusub: si otomaatig ah u soo qaad goob cusub haddii qaybta diiwaangelintu furan tahay.
-  if(!$('reg').hidden)window.setTimeout(()=>{if(!editingId)askLocation()},150);
 }
 
 
@@ -3018,7 +3077,7 @@ const getPos=()=>new Promise((resolve,reject)=>{
   try{
     watchId=navigator.geolocation.watchPosition(
       p=>{
-        const candidate={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};
+        const candidate={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),capturedAt:new Date(p.timestamp||Date.now()).toISOString()};
         if(!best||candidate.acc<best.acc)best=candidate;
         if(candidate.acc<=30&&!goodTimer)goodTimer=setTimeout(finish,3000);
       },
@@ -3049,22 +3108,30 @@ $('btn-save').onclick=async()=>{
   if(!photos.owner&&!(existingEdit&&existingEdit.photos&&existingEdit.photos.owner))return bad('Ku dar sawirka milkiilaha.');
   if(!photos.building&&!(existingEdit&&existingEdit.photos&&existingEdit.photos.building))return bad('Ku dar sawirka dhismaha.');
   const pp=collectPeople();if(pp.err)return bad(pp.err);
-  // GPS: goobta aad hadda taagan tahay
-  btn.disabled=true;$('reg-msg').innerHTML='<div class="msg">Waa la qaadayaa GPS-ka goobtaada hadda…</div>';
+  if(!$('f-gps-ack').checked)return bad('Fadlan xaqiiji in qofka ay xogtu khusayso la wargeliyey, ama jirto awood sharci oo oggolaanaysa kaydinta goobta hantida.');
+  // GPS-ka hantida: diiwaan cusub waa la cabbiraa marka la kaydinayo. Wax-ka-beddelku wuxuu ilaalinayaa goobtii hore ilaa dib-u-cabbir si cad loo doorto.
+  btn.disabled=true;$('reg-msg').innerHTML='<div class="msg">Waxaa la xaqiijinayaa goobta hantida…</div>';
   let g=null,note='';
-  try{g=await getPos()}catch(e){
-    btn.disabled=false;
-    locUI(locKind(e));
-    return bad('Kaydinta waa la joojiyay. Si diiwaanka loo kaydiyo waa khasab in Location/GPS laga furo telefoonka, browser-kana loo oggolaado goobta. Daar Location, kadib mar kale riix Kaydi.');
+  const keepExistingGps=!!(existingEdit&&!$('f-gps-refresh').checked&&Number.isFinite(Number(existingEdit.lat))&&Number.isFinite(Number(existingEdit.lng)));
+  if(keepExistingGps){
+    g={lat:Number(existingEdit.lat),lng:Number(existingEdit.lng),acc:existingEdit.acc||null,manual:true,retained:true,capturedAt:(existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||existingEdit.updatedAt||null};
+  }else{
+    try{g=await getPos()}catch(e){
+      btn.disabled=false;
+      locUI(locKind(e));
+      return bad('Goobta lama qaban. Fadlan joog goobta hantida, furo Location, kadibna mar kale riix Kaydi. Browser-ku waa inuu oggolaadaa Location.');
+    }
   }
-  if(!g.manual&&g.acc&&g.acc>100){btn.disabled=false;setGps(g);return bad(`GPS-ku si fiican uma qabsan (±${g.acc} m). Coordinates iyo Plus Code waa la muujiyey, laakiin diiwaanka lama kaydin. Soo bax meel furan oo mar kale isku day, ama si gacanta ah u sax coordinates-ka.`)}
-  if(!inSelectedRegion(g)){btn.disabled=false;return bad($('f-r').value==='Banaadir'?'Goobtan Banaadir kuma jirto. Hubi GPS-ka.':'Coordinates-ku kama muuqdaan xadka qiyaasta guud ee Soomaaliya. Hubi GPS-ka.') }
+  if(!g.retained&&!g.manual&&g.acc&&g.acc>100){btn.disabled=false;return bad(`GPS-ku ma helin saxnaan ku filan (±${g.acc} m). U dhaqaaq meel bannaan oo mar kale isku day.`)}
+  if(!inSelectedRegion(g)){btn.disabled=false;return bad($('f-r').value==='Banaadir'?'Goobtan kuma jirto xadka qiyaasta Banaadir. Hubi goobta hantida.':'Coordinates-ku kama muuqdaan xadka qiyaasta Soomaaliya. Hubi goobta hantida.') }
   setGps(g);locUI('granted');
   const code=c.d+c.w+c.l,near=houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015).map(h=>h.id);
   const newId=`${code}-${pad(daris)}-${pad(no)}`;
   const newHouse={...(existingEdit||{}),id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
-    gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,people:pp.list,
-    lat:g.lat,lng:g.lng,acc:g.acc||null,pc:encode(g.lat,g.lng),status:existingEdit?'submitted':'submitted',
+    gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,floorArea:($('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'&&Number($('f-floors').value)>0&&Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)*Number($('f-floors').value)).toFixed(2)):null,boundaries:{north:$('f-bound-n').value.trim(),south:$('f-bound-s').value.trim(),east:$('f-bound-e').value.trim(),west:$('f-bound-w').value.trim()},people:pp.list,
+    lat:g.lat,lng:g.lng,acc:g.acc||null,pc:encode(g.lat,g.lng),
+    gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy'),quality:g.acc==null?'unknown':g.acc<=10?'high':g.acc<=30?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
+    status:existingEdit?'submitted':'submitted',
     photos:{owner:photos.owner||(existingEdit&&existingEdit.photos&&existingEdit.photos.owner),building:photos.building||(existingEdit&&existingEdit.photos&&existingEdit.photos.building)},
     date:existingEdit?existingEdit.date:new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString()};
   const previousHouses=houses.slice();
@@ -3075,10 +3142,11 @@ $('btn-save').onclick=async()=>{
   }else houses.push(newHouse);
   btn.disabled=false;
   if(!persist()){houses=previousHouses;return bad('Kaydka browser-ka waa buuxay, xogta lama kaydin.')}
-  const h=newHouse,pc=h.pc;
+  const h=newHouse;
   editingId=null;
   $('btn-save').textContent='Kaydi diiwaanka';$('btn-cancel-edit').classList.add('hide');
-  $('reg-msg').innerHTML=`<div class="msg good">Waa la kaydiyay: <b>${esc(h.id)}</b> (${esc(h.full)}).<br>GPS-ka goobtaada: Lat/Lng <b>${g.lat}, ${g.lng}</b> → Plus Code <b class="pc" style="font-size:1.1rem">${esc(pc)}</b>${g.acc?` (±${g.acc} m)`:''}${esc(note)}. Hubinta waxaa sameeya hubiyaha.</div>`+
+  $('gps-refresh-wrap').classList.add('hide');$('f-gps-refresh').checked=false;$('f-gps-ack').checked=false;
+  $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) waa la kaydiyey. Xogta goobta hantida waxay ku jirtaa diiwaanka gudaha; coordinates-ka saxda ah laguma muujinayo bogga guud ama fariintan. Xogta GIS-ka waxaa weli u baahan xaqiijin maamul.</div>`+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
   const successHtml=$('reg-msg').innerHTML;resetRegistrationForm();$('reg-msg').innerHTML=successHtml;renderDash();renderList()};
 
@@ -3235,9 +3303,9 @@ function renderDash(){
 /* ===== Liiska + hubinta ===== */
 fill($('q-d'),Object.keys(GEO));$('q-d').insertAdjacentHTML('afterbegin','<option value="">Dhammaan</option>');$('q-d').value='';
 ['q-d','q-s','q-q'].forEach(i=>$(i).oninput=renderList);
-const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar</th><th>Degmo / Waax / Laan</th><th>Nooca</th><th>Masuul</th><th>Plus Code</th><th>Xaalad</th>${act?'<th>Hawlgal</th>':''}</tr></thead><tbody>`+
+const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar</th><th>Degmo / Waax / Laan</th><th>Nooca</th><th>Masuul</th><th>Xogta goobta</th><th>Xaalad</th>${act?'<th>Hawlgal</th>':''}</tr></thead><tbody>`+
   rows.map(h=>`<tr><td><b>${esc(h.id)}</b></td><td>${pad(h.no)}</td><td>${esc(h.degmo)} / ${esc(h.waax)} / ${esc(h.laan)}</td><td>${esc(h.cat)}</td><td>${esc((h.people&&h.people[0]&&h.people[0].name)||'—')} (${esc(ROLE[(h.people&&h.people[0]&&h.people[0].role)]||'—')})${h.people&&h.people.length>1?' +'+(h.people.length-1):''}</td>
-  <td><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(h.lat+','+h.lng)}">${esc(h.pc)}</a></td>
+  <td><span class="tag">GPS gudaha ayaa kaydsan</span></td>
   <td><span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span></td>${act?`<td><div class="user-actions">
     <button class="s" type="button" data-preview-house="${esc(h.id)}">Preview / Fur</button>
     <button class="s" type="button" data-edit-house="${esc(h.id)}">Edit</button>
@@ -3254,6 +3322,7 @@ function checks(h){const c=h.laanCode+'-'+pad(h.daris)+'-'+pad(h.no);
   return[[h.id===c&&houses.filter(x=>x.id===h.id).length===1,'House ID ma ku celcelin, wuxuuna la jaan qaadaa cinwaanka'],
    [!!(h.degmo&&h.waax&&h.laan&&h.daris),'Degmo, waax, laan iyo daris waa is waafaqaan'],
    [h.pc===encode(h.lat,h.lng)&&inSomalia({lat:h.lat,lng:h.lng}),'GPS iyo Plus Code waa is waafaqaan, wuxuuna ku jiraa xadka guud ee Soomaaliya'],
+   [!!(h.gpsMeta&&h.gpsMeta.accuracyMeters!=null&&h.gpsMeta.accuracyMeters<=30),'Saxnaanta GPS-ka waa 30 mitir ama ka fiican; haddii kale dib u cabbir / hubi'],
    [!!h.cat,'Nooca dhismaha waa la doortay'],[h.people.length>0&&h.people.every(p=>p.role&&p.name),'Milkiile/deggane/wakiil si cad ayaa loo qeexay'],
    [!!(h.photos.building&&h.photos.owner),'Sawirka dhismaha iyo kan milkiilaha ayaa ku xiran House ID']]}
 
@@ -3286,7 +3355,7 @@ function editHouse(id){
   const inferredKind=h.recordType||(String(h.cat||'').toLowerCase().includes('dhul')?'dhul':'dhisme');
   $('f-kind').value=inferredKind;
   updatePropertyOptions(inferredKind,h.cat||'');
-  $('f-width').value=h.width||'';$('f-length').value=h.length||'';$('f-area').value=h.area?(h.area+' m²'):'';$('f-floors').value=h.floors||'';syncFloorsField();updateArea();
+  $('f-width').value=h.width||'';$('f-length').value=h.length||'';$('f-area').value=h.area?(h.area+' m²'):'';$('f-floors').value=h.floors||'';const bounds=h.boundaries||{};$('f-bound-n').value=bounds.north||'';$('f-bound-s').value=bounds.south||'';$('f-bound-e').value=bounds.east||'';$('f-bound-w').value=bounds.west||'';syncFloorsField();updateArea();
   KIND.building=inferredKind==='dhul'?'dhulka':'dhismaha';
   $('property-photo-label').textContent=inferredKind==='dhul'?'Sawirka dhulka':'Sawirka dhismaha';
   $('pv-building').alt=inferredKind==='dhul'?'Sawirka dhulka':'Sawirka dhismaha';
@@ -3307,8 +3376,10 @@ function editHouse(id){
   if(h.photos&&h.photos.owner)setPhoto('owner',h.photos.owner);
   if(h.photos&&h.photos.building)setPhoto('building',h.photos.building);
   $('f-pc').value=h.pc||'';
-  setGps({lat:Number(h.lat),lng:Number(h.lng),acc:h.acc||null,manual:true});
-  $('gps-msg').innerHTML='<div class="msg warn">Waxaad wax ka beddelaysaa diiwaan hore. Hubi coordinates-ka, sawirrada iyo xogta ka hor cusboonaysiinta.</div>';
+  $('f-gps-refresh').checked=false;
+  $('gps-refresh-wrap').classList.remove('hide');
+  if(Number.isFinite(Number(h.lat))&&Number.isFinite(Number(h.lng)))setGps({lat:Number(h.lat),lng:Number(h.lng),acc:h.acc||null,manual:true,retained:true,capturedAt:(h.gpsMeta&&h.gpsMeta.capturedAt)||h.updatedAt||null});
+  $('gps-msg').innerHTML='<div class="msg warn">Diiwaan hore ayaa la saxayaa. GPS-kii hantida waa la ilaalinayaa; dib u cabbir oo keliya marka aad joogto goobta dhabta ah.</div>';
   $('reg-msg').innerHTML='<div class="msg warn">Habka wax-ka-beddelka waa furan yahay. Riix “Cusboonaysii diiwaanka” markaad dhamayso.</div>';
   $('btn-save').textContent='Cusboonaysii diiwaanka';
   $('btn-cancel-edit').classList.remove('hide');
@@ -3325,18 +3396,27 @@ function openLetter(id){
   const roleName=ROLE[person.role]||'—';
   const houseType=h.cat||'—';
   const issued=h.date||new Date().toISOString().slice(0,10);
-  const mapUrl=`https://www.google.com/maps?q=${encodeURIComponent(h.lat+','+h.lng)}`;
+  const qrPayload=`NASRICT|PROPERTY-REGISTRY|CODE:${h.id||''}|ISSUED:${issued}`;
   const security=(h.id||'').replace(/-/g,'-').toUpperCase();
   const plateParts=[h.laanCode.slice(0,2),h.laanCode.slice(2,4),h.laanCode.slice(4),pad(h.daris),pad(h.no)];
   const labels=['Degmo','Waax','Laanta','Daris','Dhismaha'];
+  const fmtMeasure=v=>Number(v)>0?`${Number(v).toLocaleString('en-US',{maximumFractionDigits:2})} m`:'—';
+  const dimensions=`${fmtMeasure(h.width)} × ${fmtMeasure(h.length)}`;
+  const areaText=Number(h.area)>0?`${Number(h.area).toLocaleString('en-US',{maximumFractionDigits:2})} m²`:'—';
   const details=[
     ['Code-ka Dhismaha','Building Code',h.id||'—'],
     ['MAGACA','Full Name',owner],
     ['Qaybta Diiwaanka','Record Type',h.recordType==='dhul'?'Dhul':'Dhisme'],
     ['Nooca Dhisme/Dhul','Building/Land Type',houseType],
+    ['Gobol','Region',h.gobol||'—'],
     ['Degmo','District',h.degmo||'—'],
     ['Waax','Sub District',h.waax||'—'],
     ['Laanta','Branch',h.laan||'—'],
+    ['Daris / Lambarka','Block / Building No',`${h.daris??'—'} / ${h.no??'—'}`],
+    [h.recordType==='dhul'?'Cabbirka dhulka':'Cabbirka dhismaha','Width × Length',dimensions],
+    [h.recordType==='dhul'?'Bedka dhulka (qiyaas)':'Bedka salka dhismaha (qiyaas)','Calculated Area',areaText],
+    ...(Number(h.floors)>0?[[ 'Tirada dabaqyada','Number of Floors',String(h.floors) ]]:[]),
+    ...(Number(h.floorArea)>0?[[ 'Bedka dabaqyada (qiyaas)','Estimated Total Floor Area',`${Number(h.floorArea).toLocaleString('en-US',{maximumFractionDigits:2})} m²` ]]:[]),
     ['Qofka ku xiran','Relationship',roleName],
     ['Mobileka','Mobile No',person.phone||'—'],
     ['Taariikhda la bixiyay','Date of Issue',issued]
@@ -3381,12 +3461,12 @@ function openLetter(id){
         <div class="cert-security">${esc(security)}</div>
         <div class="cert-plate">${plateParts.map((v,i)=>`<div>${esc(v)}<small>${labels[i]}</small></div>`).join('')}</div>
         <div class="cert-location">
-          <div class="cert-qr" id="cert-qr" aria-label="QR code khariidadda"></div>
+          <div class="cert-qr" id="cert-qr" aria-label="QR code aqoonsiga diiwaanka"></div>
           <div>
             <strong>📍 PLUS CODE</strong><span class="cert-plus-code-value">${esc(h.pc||'—')}</span>
           </div>
         </div>
-        <div style="font-size:10px;text-align:center;margin-top:8px">Xogta goobta waa in lagu xaqiijiyaa khariidadda rasmiga ah.</div>
+        <div style="font-size:10px;text-align:center;margin-top:8px">QR-kan wuxuu xambaarsan yahay aqoonsiga diiwaanka, mana muujinayo coordinates-ka GPS.</div>
       </div>
     </div>
 
@@ -3406,7 +3486,7 @@ function openLetter(id){
   if(window.QRCode){
     const qrBox=$('cert-qr');
     qrBox.innerHTML='';
-    new QRCode(qrBox,{text:mapUrl,width:240,height:240,colorDark:'#10233f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+    new QRCode(qrBox,{text:qrPayload,width:240,height:240,colorDark:'#10233f',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   }else{
     $('cert-qr').textContent='QR code lama diyaarin. Isticmaal link-ga Khariidadda.';
   }
