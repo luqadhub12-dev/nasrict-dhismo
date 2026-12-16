@@ -1716,18 +1716,18 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
   </div>
 
   <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
-    <h2>Excel Import, Gobolka Banaadir</h2>
-    <p class="st">Hal mar ku soo geli dhammaan degmooyinka, waaxyaha, laamaha iyo codes-kooda adigoo adeegsanaya hal fayl Excel ah (.xlsx).</p>
+    <h2>Excel / CSV Import, Gobolka Banaadir</h2>
+    <p class="st">Hal mar dooro hal ama dhowr fayl oo Excel (.xlsx) ama CSV ah. Xogta dhammaan faylasha waa la isku geeynayaa ka hor inta aan Banaadir la cusboonaysiin.</p>
     <div class="nas-csv-box">
       <h3>1. Soo geli xogta Gobolka Banaadir</h3>
-      <label for="m-banaadir-excel-file">Faylka Excel ee Banaadir (.xlsx)</label>
-      <input id="m-banaadir-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <label for="m-banaadir-excel-file">Dooro faylasha Banaadir (.xlsx ama .csv), hal ama dhowr</label>
+      <input id="m-banaadir-excel-file" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       <div class="row" style="margin-top:9px">
-        <button class="p" id="m-banaadir-excel-upload" type="button">Upload Gobolka Banaadir</button>
+        <button class="p" id="m-banaadir-excel-upload" type="button">Upload Faylasha Banaadir</button>
         <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
       </div>
     </div>
-    <div class="msg warn" style="margin-top:10px">Qaabka Excel-ka: Gobol | Degmo | Degmo Code | Waax | Waax Code | Laan | Laan Code. Saf kasta wuxuu matalaa waax ama laan ka tirsan degmada. Gobolka haddii la qoro waa inuu noqdaa Banaadir. Codes-ku waa 2 xaraf ama lambar.</div>
+    <div class="msg warn" style="margin-top:10px">Qaabka xogta: Gobol | Degmo | Degmo Code | Waax | Waax Code | Laan | Laan Code. Waxaa la aqbalayaa .xlsx iyo .csv. Saf kasta wuxuu matalaa waax ama laan ka tirsan degmada. Gobolka haddii la qoro waa inuu noqdaa Banaadir. Codes-ku waa 2 xaraf ama lambar.</div>
     <div class="msg warn" style="margin-top:8px">Digniin: Upload-ku wuxuu beddelayaa liiska goobaha ee Gobolka Banaadir oo keliya. Gobollada kale lama taabanayo, diiwaannada dhulka/dhismayaasha lama tirtirayo. Hubi inaad haysato Backup ka hor intaadan sii wadin.</div>
     <div id="m-banaadir-excel-msg" aria-live="polite"></div>
   </div>
@@ -2282,6 +2282,9 @@ async function xlsxUnzip(file){
   }
   return {files,decoder};
 }
+function xlsxElementsByLocalName(root,name){
+  return Array.from(root.getElementsByTagName('*')).filter(el=>el.localName===name);
+}
 function xlsxXml(bytes,decoder){
   if(!bytes)throw new Error('Qayb muhiim ah oo Excel-ka ka mid ah ayaa maqan.');
   const xml=new DOMParser().parseFromString(decoder.decode(bytes),'application/xml');
@@ -2296,8 +2299,8 @@ async function readBanaadirXlsx(file){
   const relBytes=files.get('xl/_rels/workbook.xml.rels');
   const relDoc=relBytes?xlsxXml(relBytes,decoder):null;
   const rels=new Map();
-  if(relDoc)Array.from(relDoc.getElementsByTagName('Relationship')).forEach(r=>rels.set(r.getAttribute('Id'),r.getAttribute('Target')));
-  const sheets=Array.from(wb.getElementsByTagName('sheet'));
+  if(relDoc)Array.from(xlsxElementsByLocalName(relDoc,'Relationship')).forEach(r=>rels.set(r.getAttribute('Id'),r.getAttribute('Target')));
+  const sheets=Array.from(xlsxElementsByLocalName(wb,'sheet'));
   if(!sheets.length)throw new Error('Excel-ka kuma jiro sheet xog leh.');
   const selected=sheets.find(sh=>geoHeaderKey(sh.getAttribute('name'))==='banaadir')||sheets[0];
   const rid=selected.getAttribute('r:id')||selected.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
@@ -2307,16 +2310,16 @@ async function readBanaadirXlsx(file){
   let shared=[];
   if(files.has('xl/sharedStrings.xml')){
     const ss=xlsxXml(files.get('xl/sharedStrings.xml'),decoder);
-    shared=Array.from(ss.getElementsByTagName('si')).map(si=>Array.from(si.getElementsByTagName('t')).map(t=>t.textContent||'').join(''));
+    shared=Array.from(xlsxElementsByLocalName(ss,'si')).map(si=>Array.from(xlsxElementsByLocalName(si,'t')).map(t=>t.textContent||'').join(''));
   }
   const rows=[];
-  Array.from(sheet.getElementsByTagName('row')).forEach(rowEl=>{
+  Array.from(xlsxElementsByLocalName(sheet,'row')).forEach(rowEl=>{
     const row=[];
     Array.from(rowEl.children).filter(el=>el.localName==='c').forEach(cell=>{
       const idx=xlsxColIndex(cell.getAttribute('r'));const type=cell.getAttribute('t');let value='';
-      if(type==='inlineStr')value=Array.from(cell.getElementsByTagName('t')).map(t=>t.textContent||'').join('');
+      if(type==='inlineStr')value=Array.from(xlsxElementsByLocalName(cell,'t')).map(t=>t.textContent||'').join('');
       else{
-        const v=cell.getElementsByTagName('v')[0];value=v?(v.textContent||''):'';
+        const v=xlsxElementsByLocalName(cell,'v')[0];value=v?(v.textContent||''):'';
         if(type==='s')value=shared[Number(value)]??'';
         else if(type==='b')value=value==='1'?'TRUE':'FALSE';
       }
@@ -2373,25 +2376,44 @@ function banaadirHeaderValue(row,aliases){
   const found=entries.find(([key])=>wanted.includes(geoHeaderKey(key)));
   return found?String(found[1]??'').trim():'';
 }
+
+function parseBanaadirCsv(text){
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+    else if(ch==='"')quoted=true;
+    else if(ch===','){row.push(field);field='';}
+    else if(ch==='\n'){row.push(field.replace(/\r$/,''));rows.push(row);row=[];field='';}
+    else field+=ch;
+  }
+  if(field.length||row.length){row.push(field.replace(/\r$/,''));rows.push(row);}
+  return rows;
+}
+
 async function importBanaadirExcel(){
-  const input=$('m-banaadir-excel-file'),file=input&&input.files&&input.files[0];
-  if(!file)return banaadirExcelResult('Fadlan marka hore dooro fayl Excel ah.',true);
-  if(!/\.xlsx$/i.test(file.name))return banaadirExcelResult('Fadlan soo geli Excel .xlsx ah. Faylka .xls hore lama taageero.',true);
-  let rows;
+  const input=$('m-banaadir-excel-file'),files=Array.from(input&&input.files?input.files:[]);
+  if(!files.length)return banaadirExcelResult('Fadlan marka hore dooro ugu yaraan hal fayl.',true);
+  const rows=[];
   try{
-    const matrix=await readBanaadirXlsx(file);
-    const headerIndex=matrix.slice(0,12).findIndex(line=>{
-      const keys=(line||[]).map(geoHeaderKey);
-      const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
-      const hasDistrictCode=keys.some(k=>['degmocode','koodhkadegmada','koodhdegmo','districtcode'].includes(k));
-      return hasDistrict&&hasDistrictCode;
-    });
-    if(headerIndex<0)throw new Error('Lama helin safka cinwaannada. Ugu yaraan ku qor Degmo iyo Degmo Code safka cinwaanka.');
-    const headers=matrix[headerIndex].map(v=>String(v||'').trim());
-    rows=matrix.slice(headerIndex+1).map(line=>{
-      const item={};headers.forEach((h,index)=>{if(h)item[h]=line[index]??''});return item;
-    }).filter(item=>Object.values(item).some(v=>String(v??'').trim()!==''));
-  }catch(error){return banaadirExcelResult(`Excel-ka lama akhrin karin: ${esc(error.message||'Fayl khaldan.')}`,true)}
+    for(const file of files){
+      if(!/\.(xlsx|csv)$/i.test(file.name))throw new Error(`Faylka "${file.name}" lama aqbalo. Isticmaal .XLSX ama .CSV.`);
+      const matrix=/\.csv$/i.test(file.name)?parseBanaadirCsv(await file.text()):await readBanaadirXlsx(file);
+      const headerIndex=matrix.slice(0,12).findIndex(line=>{
+        const keys=(line||[]).map(geoHeaderKey);
+        const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
+        const hasDistrictCode=keys.some(k=>['degmocode','koodhkadegmada','koodhdegmo','districtcode'].includes(k));
+        return hasDistrict&&hasDistrictCode;
+      });
+      if(headerIndex<0)throw new Error(`Faylka "${file.name}": lama helin cinwaannada Degmo iyo Degmo Code.`);
+      const headers=matrix[headerIndex].map(v=>String(v||'').trim());
+      const fileRows=matrix.slice(headerIndex+1).map(line=>{
+        const item={};headers.forEach((h,index)=>{if(h)item[h]=line[index]??''});return item;
+      }).filter(item=>Object.values(item).some(v=>String(v??'').trim()!==''));
+      if(!fileRows.length)throw new Error(`Faylka "${file.name}" xog ma leh.`);
+      rows.push(...fileRows);
+    }
+  }catch(error){return banaadirExcelResult(`Faylasha lama wada akhrin karin: ${esc(error.message||'Fayl khaldan.')}`,true)}
   if(!rows||!rows.length)return banaadirExcelResult('Sheet-ka Banaadir wax xog ah kuma jirto.',true);
 
   const districts={},issues=[];
@@ -2496,7 +2518,7 @@ async function importBanaadirExcel(){
   refreshGeoManager();
   input.value='';
   const totalWards=districtList.reduce((n,d)=>n+Object.keys(d.w).length,0);
-  banaadirExcelResult(`<b>Excel-ka Gobolka Banaadir waa la soo geliyey.</b> ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan ayaa la kaydiyey. Xogtii hore ee Banaadir waa la beddelay; gobollada kale waa la ilaaliyey.`);
+  banaadirExcelResult(`<b>Xogta Gobolka Banaadir waa la soo geliyey.</b> ${files.length} fayl ayaa la isku daray, ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan ayaa la kaydiyey. Xogtii hore ee Banaadir waa la beddelay; gobollada kale waa la ilaaliyey.`);
 }
 
 const geoMsg=(m,isWarning=false)=>$('m-geo-msg').innerHTML=m?`<div class="msg ${isWarning?'warn':''}">${m}</div>`:'';
