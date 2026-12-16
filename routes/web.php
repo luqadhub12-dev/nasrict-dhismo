@@ -1,21 +1,19 @@
 
 <?php
 
-use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Response;
 
-return Application::configure(basePath: dirname(__DIR__))
-    ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/dhismo.php',
-        commands: __DIR__.'/../routes/console.php',
-        health: '/up',
-    )
-    ->withMiddleware(function (Middleware $middleware): void {
-        // Render HTTPS proxy
-        $middleware->trustProxies(at: '*');
-    })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })->create();
+Route::get('/', function () {
+    $file = public_path('nasrict-interface.html');
+    abort_unless(is_file($file), 404, 'Nasrict interface file is missing.');
+    return Response::file($file, [
+        'Content-Type' => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate',
+    ]);
+});
+
+Route::get('/health', fn () => response()->json([
+    'status' => 'ok',
+    'app' => 'Nasrict-Dhismo',
+]));
