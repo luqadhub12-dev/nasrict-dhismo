@@ -1721,7 +1721,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <div class="nas-csv-box">
       <h3>1. Soo geli xogta Gobolka Banaadir</h3>
       <label for="m-banaadir-excel-file">Faylka Excel ee Banaadir (.xlsx)</label>
-      <input id="m-banaadir-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <input id="m-banaadir-excel-file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       <div class="row" style="margin-top:9px">
         <button class="p" id="m-banaadir-excel-upload" type="button">Upload Gobolka Banaadir</button>
         <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
@@ -2376,13 +2376,27 @@ function banaadirHeaderValue(row,aliases){
   const found=entries.find(([key])=>wanted.includes(geoHeaderKey(key)));
   return found?String(found[1]??'').trim():'';
 }
+\nfunction parseBanaadirCsv(text){
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}
+    else if(ch==='"')quoted=true;
+    else if(ch===','){row.push(field);field='';}
+    else if(ch==='\\n'){row.push(field.replace(/\\r$/,''));rows.push(row);row=[];field='';}
+    else field+=ch;
+  }
+  if(field.length||row.length){row.push(field.replace(/\\r$/,''));rows.push(row);}
+  return rows;
+}
+
 async function importBanaadirExcel(){
   const input=$('m-banaadir-excel-file'),file=input&&input.files&&input.files[0];
   if(!file)return banaadirExcelResult('Fadlan marka hore dooro fayl Excel ah.',true);
-  if(!/\.xlsx$/i.test(file.name))return banaadirExcelResult('Fadlan soo geli Excel .xlsx ah. Faylka .xls hore lama taageero.',true);
+  if(!/\.(xlsx|csv)$/i.test(file.name))return banaadirExcelResult('Fadlan soo geli fayl .CSV ama .XLSX ah.',true);
   let rows;
   try{
-    const matrix=await readBanaadirXlsx(file);
+    const matrix=/\.csv$/i.test(file.name)?parseBanaadirCsv(await file.text()):await readBanaadirXlsx(file);
     const headerIndex=matrix.slice(0,12).findIndex(line=>{
       const keys=(line||[]).map(geoHeaderKey);
       const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
