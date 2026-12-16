@@ -1620,6 +1620,18 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
       <div><label for="f-no">Lambarka dhismaha (1–999)</label><input id="f-no" type="number" min="1" max="999"></div>
     </div>
     <p id="no-hint" style="margin:8px 0 0;color:var(--mut);font-size:.9rem"></p>
+    <div id="gps-edit-panel" class="nas-gps-edit-panel hide" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <strong>GPS Coordinates-ka, qaybta wax-ka-beddelka</strong>
+        <span class="tag">Edit only</span>
+      </div>
+      <p class="st" style="margin:0 0 10px">Latitude iyo Longitude waxay halkan ka muuqanayaan oo keliya marka diiwaan hore la edit-gareeyo. Isbeddelka aad samayso wuxuu cusboonaysiinayaa goobta GIS iyo Plus Code markaad kaydiso.</p>
+      <div class="grid">
+        <div><label for="f-edit-lat">Latitude</label><input id="f-edit-lat" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="2.026699"></div>
+        <div><label for="f-edit-lng">Longitude</label><input id="f-edit-lng" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="45.321372"></div>
+      </div>
+      <p id="gps-edit-meta" class="st" style="margin-bottom:0">Saxnaanta GPS-ka iyo waqtiga cabbirka ayaa halkan lagu muujinayaa.</p>
+    </div>
   </div>
 
   <div class="card hide" id="gps-card" aria-hidden="true">
@@ -3047,7 +3059,7 @@ function resetRegistrationForm(notice=''){
   $('property-photo-label').textContent='Sawirka dhismaha';
   $('pv-building').alt='Sawirka dhismaha';
   $('f-role').value='milkiile';roleUI();
-  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-width','f-length','f-area','f-floors','f-bound-n','f-bound-s','f-bound-e','f-bound-w'].forEach(id=>$(id).value='');$('f-gps-ack').checked=false;$('f-gps-refresh').checked=false;$('gps-refresh-wrap').classList.add('hide');syncFloorsField();
+  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-edit-lat','f-edit-lng','f-width','f-length','f-area','f-floors','f-bound-n','f-bound-s','f-bound-e','f-bound-w'].forEach(id=>$(id).value='');$('gps-edit-panel').classList.add('hide');$('gps-edit-meta').textContent='Saxnaanta GPS-ka iyo waqtiga cabbirka ayaa halkan lagu muujinayaa.';$('f-gps-ack').checked=false;$('f-gps-refresh').checked=false;$('gps-refresh-wrap').classList.add('hide');syncFloorsField();
   $('f-phone-code').value='+252';$('f2-phone-code').value='+252';
   $('ll').textContent='—';$('pc').textContent='—';$('maps').classList.add('hide');$('gps-msg').innerHTML='';
   $('loc-banner').innerHTML='';
@@ -3112,10 +3124,19 @@ $('btn-save').onclick=async()=>{
   // GPS-ka hantida: diiwaan cusub waa la cabbiraa marka la kaydinayo. Wax-ka-beddelku wuxuu ilaalinayaa goobtii hore ilaa dib-u-cabbir si cad loo doorto.
   btn.disabled=true;$('reg-msg').innerHTML='<div class="msg">Waxaa la xaqiijinayaa goobta hantida…</div>';
   let g=null,note='';
-  const keepExistingGps=!!(existingEdit&&!$('f-gps-refresh').checked&&Number.isFinite(Number(existingEdit.lat))&&Number.isFinite(Number(existingEdit.lng)));
-  if(keepExistingGps){
+  const editLatText=existingEdit?$('f-edit-lat').value.trim():'';
+  const editLngText=existingEdit?$('f-edit-lng').value.trim():'';
+  const hasExistingCoordinates=!!(existingEdit&&existingEdit.lat!=null&&existingEdit.lng!=null&&Number.isFinite(Number(existingEdit.lat))&&Number.isFinite(Number(existingEdit.lng)));
+  const editCoordinatesChanged=!!(hasExistingCoordinates&&(editLatText===''||editLngText===''||Number(editLatText)!==Number(existingEdit.lat)||Number(editLngText)!==Number(existingEdit.lng)));
+  if(existingEdit&&editCoordinatesChanged&&!$('f-gps-refresh').checked){
+    const editLat=Number(editLatText),editLng=Number(editLngText);
+    if(!Number.isFinite(editLat)||!Number.isFinite(editLng)||editLat < -90||editLat > 90||editLng < -180||editLng > 180){btn.disabled=false;return bad('Latitude ama Longitude sax ma aha. Hubi labada coordinate.');}
+    g={lat:+editLat.toFixed(6),lng:+editLng.toFixed(6),acc:null,manual:true,editedCoordinates:true,capturedAt:new Date().toISOString()};
+  }
+  const keepExistingGps=!!(existingEdit&&!editCoordinatesChanged&&!$('f-gps-refresh').checked&&Number.isFinite(Number(existingEdit.lat))&&Number.isFinite(Number(existingEdit.lng)));
+  if(!g&&keepExistingGps){
     g={lat:Number(existingEdit.lat),lng:Number(existingEdit.lng),acc:existingEdit.acc||null,manual:true,retained:true,capturedAt:(existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||existingEdit.updatedAt||null};
-  }else{
+  }else if(!g){
     try{g=await getPos()}catch(e){
       btn.disabled=false;
       locUI(locKind(e));
@@ -3130,7 +3151,7 @@ $('btn-save').onclick=async()=>{
   const newHouse={...(existingEdit||{}),id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
     gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,floorArea:($('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'&&Number($('f-floors').value)>0&&Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)*Number($('f-floors').value)).toFixed(2)):null,boundaries:{north:$('f-bound-n').value.trim(),south:$('f-bound-s').value.trim(),east:$('f-bound-e').value.trim(),west:$('f-bound-w').value.trim()},people:pp.list,
     lat:g.lat,lng:g.lng,acc:g.acc||null,pc:encode(g.lat,g.lng),
-    gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy'),quality:g.acc==null?'unknown':g.acc<=10?'high':g.acc<=30?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
+    gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.editedCoordinates?'manual-coordinate-edit':(g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy')),quality:g.acc==null?'unknown':g.acc<=10?'high':g.acc<=30?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
     status:existingEdit?'submitted':'submitted',
     photos:{owner:photos.owner||(existingEdit&&existingEdit.photos&&existingEdit.photos.owner),building:photos.building||(existingEdit&&existingEdit.photos&&existingEdit.photos.building)},
     date:existingEdit?existingEdit.date:new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString()};
@@ -3376,6 +3397,11 @@ function editHouse(id){
   if(h.photos&&h.photos.owner)setPhoto('owner',h.photos.owner);
   if(h.photos&&h.photos.building)setPhoto('building',h.photos.building);
   $('f-pc').value=h.pc||'';
+  $('f-edit-lat').value=h.lat!=null&&Number.isFinite(Number(h.lat))?Number(h.lat).toFixed(6):'';
+  $('f-edit-lng').value=h.lng!=null&&Number.isFinite(Number(h.lng))?Number(h.lng).toFixed(6):'';
+  $('gps-edit-panel').classList.remove('hide');
+  const gpsMeta=h.gpsMeta||{};
+  $('gps-edit-meta').textContent=`GPS accuracy: ${gpsMeta.accuracyMeters!=null?'±'+gpsMeta.accuracyMeters+' m':'lama hayo'} · Taariikhda cabbirka: ${gpsMeta.capturedAt?new Date(gpsMeta.capturedAt).toLocaleString():'lama hayo'} · Coordinate System: ${gpsMeta.coordinateSystem||'WGS84'}. Haddii aad beddesho coordinates-ka gacanta, saxnaantu waxay u baahan doontaa dib-u-xaqiijin.`;
   $('f-gps-refresh').checked=false;
   $('gps-refresh-wrap').classList.remove('hide');
   if(Number.isFinite(Number(h.lat))&&Number.isFinite(Number(h.lng)))setGps({lat:Number(h.lat),lng:Number(h.lng),acc:h.acc||null,manual:true,retained:true,capturedAt:(h.gpsMeta&&h.gpsMeta.capturedAt)||h.updatedAt||null});
