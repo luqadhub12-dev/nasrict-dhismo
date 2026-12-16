@@ -1,17 +1,36 @@
 <?php
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Response;
 
-Route::get('/', function () {
-    $file = public_path('nasrict-interface.html');
-    abort_unless(is_file($file), 404, 'Nasrict interface file is missing.');
-    return Response::file($file, [
-        'Content-Type' => 'text/html; charset=UTF-8',
-        'Cache-Control' => 'no-store, no-cache, must-revalidate',
-    ]);
-});
+return [
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'ok',
-    'app' => 'Nasrict-Dhismo',
-]));
+    'name' => env('APP_NAME', 'Nasrict-Dhismo'),
+
+    'env' => env('APP_ENV', 'production'),
+
+    'debug' => (bool) env('APP_DEBUG', false),
+
+    'url' => env('APP_URL', 'http://localhost'),
+
+    'timezone' => 'Africa/Mogadishu',
+
+    'locale' => 'so',
+
+    'fallback_locale' => 'en',
+
+    'faker_locale' => 'en_US',
+
+    'cipher' => 'AES-256-CBC',
+
+    'key' => env('APP_KEY'),
+
+    'previous_keys' => [
+        ...array_filter(
+            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
+        ),
+    ],
+
+    'maintenance' => [
+        'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
+        'store' => env('APP_MAINTENANCE_STORE', 'database'),
+    ],
+
+];
