@@ -1540,6 +1540,177 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 @media(max-width:365px){.nas-navigation button{font-size:7px}.nas-navigation{gap:1px}.nas-topbar-kicker{display:none}.nas-top-search{max-width:175px}}
 
 </style>
+
+<style>
+.geo-auto-note{display:block;margin-top:5px;color:var(--mut);font-size:.78rem;line-height:1.35}
+.geo-autocomplete-host{position:relative;min-width:0}
+.geo-autocomplete-panel{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:1000;max-height:270px;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--card);box-shadow:0 12px 30px rgba(10,25,50,.20)}
+.geo-autocomplete-panel[hidden]{display:none!important}
+.geo-autocomplete-option{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name code" "meta code";align-items:center;gap:2px 10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.geo-autocomplete-option:hover,.geo-autocomplete-option:focus{background:color-mix(in srgb,var(--teal) 12%,var(--card));outline:2px solid color-mix(in srgb,var(--teal) 45%,transparent)}
+.geo-autocomplete-name{grid-area:name;font-weight:800;overflow-wrap:anywhere}
+.geo-autocomplete-meta{grid-area:meta;color:var(--mut);font-size:.78rem;overflow-wrap:anywhere}
+.geo-autocomplete-code{grid-area:code;align-self:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:.9rem;letter-spacing:.04em}
+#m-w-code[readonly],#m-b-code[readonly]{background:color-mix(in srgb,var(--teal) 9%,var(--card));font-weight:800;cursor:default}
+</style>
+<style id="geo-delete-management-improvements">
+.geo-manage-list-card{border:1px solid var(--line);box-shadow:0 8px 28px rgba(10,25,50,.06)}
+.geo-manage-list-card>h2{display:flex;align-items:center;gap:8px}
+.geo-tree-item{padding:13px!important;margin:12px 0!important;border-radius:12px!important}
+.geo-tree-head{gap:9px!important}
+.geo-tree-ward{padding:12px!important;margin:12px 0 0 12px!important;border-left-width:4px!important}
+.geo-tree-branches{align-items:center!important}
+.geo-branch{display:flex!important;justify-content:space-between!important;gap:12px!important;min-width:min(100%,270px)!important;padding:7px 9px!important;border-radius:10px!important;background:var(--card)!important}
+.geo-branch small{display:block!important;color:var(--mut)!important;font-size:.72rem!important;margin-top:2px!important}
+.geo-delete-branch{border-radius:8px!important;padding:6px 9px!important;font-size:.76rem!important;white-space:nowrap!important}
+.geo-tree-head .danger{padding:7px 10px!important;border-radius:8px!important}
+#geo #m-geo-filter{max-width:560px!important;margin:5px 0 8px!important}
+@media(max-width:560px){.geo-branch{min-width:100%!important}.geo-tree-head{align-items:flex-start!important}.geo-tree-head .danger{margin-left:auto!important}}
+</style>
+<style id="nasrict-reference-certificate-and-bilingual-ui">
+/* Somali + English interface typography. Certificate internals are intentionally excluded. */
+.ui-en{display:block!important;font-size:.70em!important;line-height:1.16!important;font-weight:600!important;letter-spacing:0!important;color:var(--mut,#65758a)!important;margin-top:2px!important;opacity:.9}
+.nas-navigation button>span:not(.nas-nav-icon){display:flex!important;flex-direction:column!important;align-items:flex-start!important;line-height:1.15!important}
+.nas-navigation button .ui-en{font-size:10px!important;color:#c4d4e5!important;margin-top:2px!important}
+.nas-topbar-title .ui-en{font-size:10px!important}
+.nas-dash-intro h1 .ui-en{font-size:12px!important;color:#66758a!important}
+.nas-card-heading h2 .ui-en,.card>h2 .ui-en{font-size:.62em!important}
+label .ui-en{font-size:.78em!important}
+button .ui-en{font-size:.70em!important}
+.nas-quick-link b .ui-en{font-size:10px!important}
+.nas-quick-link small .ui-en{font-size:9px!important}
+.nas-local-state .ui-en{font-size:9px!important}
+
+/* Certificate follows the supplied A4 portrait reference exactly in structure.
+   It scales proportionally on phones. No certificate labels, content or fields are changed here. */
+#letter{width:100%!important;max-width:100%!important;margin:0 auto!important;overflow:visible!important;touch-action:pan-y pinch-zoom!important}
+#letter .certificate{
+  --cert-navy:#10264d;--cert-gold:#d5a321;
+  container-type:inline-size!important;position:relative!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:0!important;
+  width:100%!important;max-width:900px!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:210 / 297!important;overflow:hidden!important;
+  margin:0 auto!important;padding:1.55%!important;
+  border:clamp(4px,.72cqw,8px) double #d4a323!important;border-radius:14px!important;
+  background:#fff!important;color:#102348!important;box-shadow:0 3px 14px #0c244522!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+#letter .certificate:before{content:""!important;position:absolute!important;inset:.65%!important;border:1px solid #d9b34d!important;pointer-events:none!important;border-radius:8px!important}
+#letter .cert-top{
+  position:relative!important;flex:0 0 18.5%!important;min-height:0!important;height:18.5%!important;
+  box-sizing:border-box!important;text-align:center!important;padding:.5% 9% 0!important;margin:0!important;
+}
+#letter .cert-emblem{display:block!important;width:9.5%!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;margin:0 auto .2%!important}
+#letter .cert-holo{position:absolute!important;right:2%!important;top:3%!important;width:9.6%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;border-radius:16px!important}
+#letter .cert-republic{font-size:clamp(8px,1.5cqw,14px)!important;line-height:1.15!important;font-weight:900!important;letter-spacing:.15px!important;margin:.2% auto .65%!important;white-space:nowrap!important}
+#letter .cert-title{font-size:clamp(11px,3.55cqw,32px)!important;line-height:1.08!important;letter-spacing:0!important;font-weight:900!important;margin:.2% auto .5%!important;white-space:nowrap!important;overflow-wrap:normal!important}
+#letter .cert-subtitle{display:block!important;width:62%!important;margin:.3% auto 0!important;padding:.55% 1%!important;background:#172d54!important;color:#fff!important;border-bottom:3px solid #d5a321!important;font-size:clamp(8px,1.75cqw,16px)!important;line-height:1.12!important;font-weight:900!important;white-space:nowrap!important}
+#letter .cert-grid{
+  flex:0 0 57%!important;height:57%!important;min-height:0!important;max-height:57%!important;
+  display:grid!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;
+  grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important;
+  gap:2% 2.5%!important;align-items:stretch!important;width:94%!important;min-width:0!important;
+  margin:0 auto!important;padding:0!important;
+}
+#letter .cert-details{grid-area:details!important;display:flex!important;flex-direction:column!important;align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;overflow:hidden!important;border:1px solid #8da2c1!important;border-radius:12px!important;background:#f8fbff!important}
+#letter .cert-row{display:grid!important;grid-template-columns:minmax(0,45%) minmax(0,55%)!important;flex:1 1 0!important;min-height:0!important;height:auto!important;align-items:center!important;border-bottom:1px solid #c5d0df!important;break-inside:avoid!important}
+#letter .cert-row:last-child{border-bottom:0!important}
+#letter .cert-label{min-width:0!important;height:100%!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:0 .28em!important;padding:.24em .45em!important;background:#e8eef7!important;color:#111d38!important;font-size:clamp(7px,1.14cqw,11px)!important;line-height:1.08!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#letter .cert-label small{display:inline!important;margin:0!important;font-size:.72em!important;line-height:1.05!important;font-weight:500!important;white-space:normal!important}
+#letter .cert-value{min-width:0!important;height:100%!important;display:flex!important;align-items:center!important;padding:.24em .45em!important;color:#101b37!important;font-size:clamp(7.5px,1.2cqw,12px)!important;line-height:1.1!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;align-self:stretch!important;gap:1.2%!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:0!important}
+#letter .cert-photo-wrap{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-width:0!important;min-height:0!important;width:100%!important;margin:0!important;border:1.6px solid #d4a323!important;border-radius:11px!important;overflow:hidden!important;background:#fff!important}
+#letter .cert-photo-caption{display:block!important;flex:0 0 auto!important;width:100%!important;padding:.42em .15em!important;background:#172d54!important;color:#fff!important;font-size:clamp(7px,1.1cqw,11px)!important;line-height:1.1!important;text-align:center!important;font-weight:900!important;white-space:nowrap!important;letter-spacing:0!important}
+#letter .cert-photo{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#e7ebf0!important}
+#letter .cert-photo.cert-person{object-fit:cover!important;object-position:center 16%!important;padding:0!important}
+#letter .cert-photo.cert-building{object-fit:cover!important;object-position:center center!important;padding:0!important}
+#letter .cert-photos>div.cert-photo-wrap>div.cert-photo{display:grid!important;place-items:center!important;text-align:center!important;padding:4px!important;font-size:clamp(7px,1cqw,10px)!important;line-height:1.1!important}
+#letter .cert-building-barcode{display:flex!important;flex:0 0 18%!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:100%!important;margin:0!important;padding:1% 1.5%!important;text-align:center!important;background:#fff!important;border:0!important;overflow:hidden!important}
+#letter .cert-building-barcode .cert-bars{display:block!important;width:91%!important;height:clamp(14px,3.1cqw,30px)!important;max-width:100%!important;margin:0 auto 2px!important;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 12px,transparent 12px 14px)!important}
+#letter .cert-building-barcode .cert-barcode-label{font-size:clamp(6px,.9cqw,9px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:.3px!important;margin-top:1px!important}
+#letter .cert-building-barcode .cert-barcode-code{font-size:clamp(8px,1.35cqw,13px)!important;line-height:1.1!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;white-space:nowrap!important;overflow-wrap:normal!important;margin-top:1px!important}
+#letter .cert-building-barcode .cert-barcode-meta{font-size:clamp(6px,.78cqw,8px)!important;line-height:1.1!important;margin-top:1px!important}
+#letter .cert-bottom{display:flex!important;flex:0 0 14%!important;justify-content:center!important;align-items:center!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;text-align:center!important;gap:0!important}
+#letter .cert-sign{max-width:100%!important;font-size:clamp(8px,1.25cqw,12px)!important;line-height:1.22!important;font-weight:900!important;text-align:center!important;color:#102348!important}
+#letter .cert-sign small{font-size:.82em!important}
+#letter .cert-sign-line,#letter .cert-seal{display:none!important}
+#letter .cert-side{grid-area:side!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:1.2%!important;background:#10254a!important;border:2px solid #d5a321!important;border-radius:17px!important;overflow:hidden!important;color:#fff!important;text-align:center!important}
+#letter .cert-code-title{display:block!important;flex:0 0 8%!important;padding:.5em .3em!important;margin:0!important;background:#172d54!important;color:#fff!important;border:0!important;border-bottom:1px solid #d5a321!important;border-radius:0!important;font-size:clamp(8px,1.55cqw,15px)!important;line-height:1.1!important;font-weight:900!important}
+#letter .cert-security{display:flex!important;align-items:center!important;justify-content:center!important;width:92%!important;flex:0 0 16%!important;min-height:0!important;margin:1.4% auto!important;padding:.25em .2em!important;border:2px solid #f1d06d!important;border-radius:999px!important;background:linear-gradient(105deg,#ffe28b,#fff0b2,#c99520)!important;color:#102348!important;font-size:clamp(14px,3.1cqw,29px)!important;line-height:1.05!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important}
+#letter .cert-plate{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1%!important;width:92%!important;flex:0 0 14%!important;min-height:0!important;margin:0 auto 1.5%!important}
+#letter .cert-plate>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;padding:.35em .05em!important;border:1px solid #aab7c9!important;border-radius:7px!important;background:#f7f9fc!important;color:#111b35!important;font-size:clamp(7px,1.2cqw,11px)!important;line-height:1.05!important;font-weight:900!important;overflow-wrap:anywhere!important}
+#letter .cert-plate small{display:block!important;margin-top:2px!important;font-size:.68em!important;line-height:1.05!important;font-weight:600!important}
+#letter .cert-location{display:grid!important;grid-template-columns:minmax(0,31%) minmax(0,69%)!important;align-items:center!important;gap:2%!important;width:92%!important;flex:0 0 42%!important;min-height:0!important;margin:0 auto!important;padding:1.7%!important;border:2px solid #d5a321!important;border-radius:12px!important;background:#fff!important;color:#102348!important;overflow:hidden!important}
+#letter .cert-qr{display:grid!important;place-items:center!important;width:100%!important;aspect-ratio:1!important;height:auto!important;min-width:0!important;overflow:hidden!important;background:#fff!important}
+#letter .cert-qr img,#letter .cert-qr canvas{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+#letter .cert-location strong{display:block!important;margin:0 0 .35em!important;text-align:left!important;font-size:clamp(8px,1.6cqw,15px)!important;line-height:1.1!important;font-weight:900!important;white-space:nowrap!important}
+#letter .cert-location .cert-plus-code-value{display:block!important;width:100%!important;margin-top:3%!important;padding:.5em .15em!important;border:1px solid #d5a321!important;border-radius:9px!important;background:#fff0b5!important;color:#102e59!important;font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(12px,2.55cqw,24px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important}
+#letter .cert-side>div[style]{width:92%!important;flex:0 0 9%!important;margin:1% auto 0!important;font-size:clamp(6px,.95cqw,9px)!important;line-height:1.14!important;text-align:center!important;color:#fff!important}
+#letter .cert-legal-notice{display:flex!important;flex:0 0 14.5%!important;flex-direction:column!important;justify-content:center!important;min-height:0!important;box-sizing:border-box!important;width:100%!important;margin:0!important;padding:1% 1.4%!important;border:1.5px solid #d5a321!important;border-radius:14px!important;background:linear-gradient(110deg,#fff2c3,#fff9df,#ffe9a1)!important;color:#101c35!important;text-align:center!important;overflow:hidden!important}
+#letter .cert-legal-heading{display:none!important}
+#letter .cert-legal-notice p{margin:0!important;font-size:clamp(8px,1.43cqw,13px)!important;line-height:1.18!important;font-weight:900!important;text-align:center!important;color:#101c35!important}
+#letter .cert-actions{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin:10px auto!important;max-width:900px!important}
+
+/* Phones retain the same certificate composition and aspect ratio, scaled to the screen width. */
+@media(max-width:760px){
+  #letter{overflow:visible!important;width:100%!important;padding:0!important}
+  #letter .certificate{width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:210 / 297!important;height:auto!important;min-height:0!important;padding:1.25%!important;border-width:4px!important;border-radius:9px!important;gap:0!important}
+  #letter .cert-top{flex-basis:18.5%!important;height:18.5%!important;padding:.5% 9% 0!important}
+  #letter .cert-grid{flex-basis:57%!important;height:57%!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important;gap:2% 2.2%!important;width:95%!important}
+  #letter .cert-details{grid-area:details!important}
+  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;gap:1.2%!important}
+  #letter .cert-photo-wrap{flex:1 1 0!important;min-height:0!important}
+  #letter .cert-photo{height:0!important;min-height:0!important;flex:1 1 0!important}
+  #letter .cert-side{grid-area:side!important;padding:1%!important}
+  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
+  #letter .cert-label{font-size:clamp(6px,2cqw,9px)!important;padding:.20em .3em!important}
+  #letter .cert-label small{font-size:.68em!important}
+  #letter .cert-value{font-size:clamp(6.5px,2.1cqw,9.5px)!important;padding:.20em .3em!important}
+  #letter .cert-photo-caption{font-size:clamp(6px,1.8cqw,8px)!important}
+  #letter .cert-building-barcode{flex-basis:18%!important}
+  #letter .cert-building-barcode .cert-bars{height:clamp(11px,4cqw,17px)!important;width:91%!important}
+  #letter .cert-building-barcode .cert-barcode-label{font-size:clamp(5.5px,1.5cqw,7px)!important}
+  #letter .cert-building-barcode .cert-barcode-code{font-size:clamp(7px,1.9cqw,9px)!important}
+  #letter .cert-building-barcode .cert-barcode-meta{font-size:clamp(5px,1.35cqw,6.5px)!important}
+  #letter .cert-sign{font-size:clamp(6.5px,2.2cqw,9px)!important}
+  #letter .cert-code-title{font-size:clamp(6.5px,2cqw,9px)!important}
+  #letter .cert-security{font-size:clamp(10px,3.2cqw,15px)!important}
+  #letter .cert-plate>div{font-size:clamp(5.5px,1.8cqw,8px)!important}
+  #letter .cert-location{grid-template-columns:minmax(0,31%) minmax(0,69%)!important}
+  #letter .cert-location strong{font-size:clamp(6px,2cqw,9px)!important}
+  #letter .cert-location .cert-plus-code-value{font-size:clamp(9px,3cqw,14px)!important}
+  #letter .cert-side>div[style]{font-size:clamp(5px,1.55cqw,7px)!important}
+  #letter .cert-legal-notice{flex-basis:14.5%!important;padding:.7% 1.1%!important}
+  #letter .cert-legal-notice p{font-size:clamp(6.5px,2.05cqw,9.5px)!important;line-height:1.14!important}
+}
+@media print{
+  @page{size:A4 portrait;margin:3mm}
+  body{background:#fff!important}
+  body *{visibility:hidden!important}
+  #letter,#letter *{visibility:visible!important}
+  #letter{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  #letter .certificate{width:204mm!important;height:288.5mm!important;min-height:288.5mm!important;max-height:288.5mm!important;max-width:none!important;aspect-ratio:210 / 297!important;padding:3.1mm!important;border-width:1.5mm!important;border-radius:2mm!important;gap:0!important;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+  #letter .cert-top{flex-basis:18.5%!important;height:18.5%!important}
+  #letter .cert-grid{flex-basis:57%!important;height:57%!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important}
+  #letter .cert-details{grid-area:details!important}
+  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important}
+  #letter .cert-side{grid-area:side!important}
+  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
+  #letter .cert-label{font-size:9pt!important}
+  #letter .cert-value{font-size:9.5pt!important}
+  #letter .cert-photo{min-height:0!important;height:0!important}
+  #letter .cert-legal-notice{flex-basis:14.5%!important}
+  #letter .cert-legal-notice p{font-size:10pt!important}
+  #letter .cert-actions,#letter .noprint{display:none!important}
+}
+</style>
+<style id="nasrict-private-gps-barcode-refinements">
+/* Keep the original certificate layout, but use a real generated Code 128 SVG instead of decorative stripes. */
+#letter .cert-building-barcode .cert-bars{display:block!important;width:91%!important;height:clamp(14px,3.1cqw,30px)!important;max-width:100%!important;margin:0 auto 2px!important;background:none!important;overflow:visible!important}
+.nas-dashboard-actions{grid-template-columns:1fr!important}
+.nas-dashboard-actions .nas-quick-card{width:100%!important}
+</style>
 </head>
 <body>
 <div class="nas-app-shell">
@@ -1569,7 +1740,6 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
       </div>
       <div class="nas-topbar-right">
         <label class="nas-top-search" for="dashboard-search"><span aria-hidden="true">⌕</span><input id="dashboard-search" type="search" placeholder="Raadi code-ka dhismaha" autocomplete="off"><button type="button" id="dashboard-search-btn">Raadi</button></label>
-        <span class="nas-local-state" title="Kaydinta hadda ee browser-kan"><span class="nas-status-dot"></span> Kaydka qalabkan</span>
         <div class="nas-user-chip"><span class="nas-user-avatar">A</span><span><b>Maamulka</b><small>NASRICT</small></span></div>
         <button id="pwa-install" class="nas-install-button" type="button" hidden>Ku rakib App-ka</button>
       </div>
@@ -1583,20 +1753,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <button class="nas-primary-action" type="button" data-open-tab="reg"><span>＋</span> Diiwaan cusub</button>
   </div>
   <div class="stats nas-stats" id="stats"></div>
-  <div class="nas-dashboard-grid">
-    <section class="card nas-map-card nas-gis-overview" aria-labelledby="nas-map-title">
-      <div class="nas-card-heading"><div><h2 id="nas-map-title"><span class="nas-heading-icon">⌖</span> NASRICT GIS &amp; Adeegyada Goobta</h2><p>Goobta hantida waxaa lagu kaydiyaa diiwaanka gudaha, mana soo bandhigno coordinates-ka bogga guud.</p></div><span class="tag">GPS gudaha ah</span></div>
-      <div class="nas-gis-grid">
-        <article><span>⌖</span><b>Diiwaanka GIS</b><small>Property GPS, Plus Code, saxnaanta cabbirka iyo waqtiga la qabtay.</small><em>Kaydinta goobta hantida</em></article>
-        <article><span>▦</span><b>Dowlad &amp; Qorshayn</b><small>Aqoonsiga hantida iyo xogta qorshaynta adeegyada iyo dakhliga dowladda.</small><em>Isku-xir rasmi ah ayaa loo baahan yahay</em></article>
-        <article><span>▣</span><b>Delivery &amp; Logistics</b><small>Code-ka dhismaha iyo cinwaanka la wadaago si badeecad loo gaarsiiyo.</small><em>API / oggolaansho ayaa loo baahan yahay</em></article>
-        <article><span>✚</span><b>Caafimaad &amp; Ambalaas</b><small>Helidda goobta gurmadka marka codsi degdeg ah la sameeyo.</small><em>Isku-xir gurmad ayaa loo baahan yahay</em></article>
-        <article><span>♨</span><b>Dab-damis</b><small>Taageeridda helitaanka goobta dabka iyo dhismaha ay khusayso.</small><em>Isku-xir gurmad ayaa loo baahan yahay</em></article>
-        <article><span>⚑</span><b>Amni &amp; SOS</b><small>Codsi gurmad oo gaar ah, leh rukhsad iyo diiwaan gelin gelitaanka xogta.</small><em>Ma aha adeeg firfircoon weli</em></article>
-        <article><span>⇄</span><b>Ganacsi Caalami ah</b><small>Taageeridda aqoonsiga cinwaannada Soomaaliya ee shirkadaha logistics-ka.</small><em>Heshiisyo iyo API ayaa loo baahan yahay</em></article>
-      </div>
-      <div class="msg warn" style="margin-top:12px">Khariidadaha leh goobaha saxda ah looma soo bandhigo bogga guud. Adeegsiga hay'adaha kale wuxuu u baahan yahay server dhexe, rukhsado kala heer ah, heshiisyo adeeg iyo audit log. Noocan browser-ka ah wali ma laha ilaalintaas.</div>
-    </section>
+  <div class="nas-dashboard-grid nas-dashboard-actions">
     <aside class="card nas-quick-card">
       <div class="nas-card-heading"><div><h2><span class="nas-heading-icon gold">↯</span> Hawlaha degdegga ah</h2><p>Hel qaybta aad u baahan tahay</p></div></div>
       <button type="button" data-open-tab="reg" class="nas-quick-link featured"><span class="nas-quick-symbol">＋</span><span><b>Diiwaan cusub</b><small>Diiwaangeli dhisme ama dhul</small></span><strong>›</strong></button>
@@ -1630,6 +1787,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
         <div><label for="f-edit-lat">Latitude</label><input id="f-edit-lat" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="2.026699"></div>
         <div><label for="f-edit-lng">Longitude</label><input id="f-edit-lng" type="number" step="any" inputmode="decimal" autocomplete="off" placeholder="45.321372"></div>
       </div>
+      <p style="margin:10px 0 4px"><a id="edit-gps-map-link" class="s hide" target="_blank" rel="noopener">Fur goobta GPS-ka ee Google Maps</a></p>
       <p id="gps-edit-meta" class="st" style="margin-bottom:0">Saxnaanta GPS-ka iyo waqtiga cabbirka ayaa halkan lagu muujinayaa.</p>
     </div>
   </div>
@@ -1734,17 +1892,12 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
         <img id="pv-building" class="pv hide" alt="Sawirka hantida"><div class="st" id="st-building">Weli sawir lama gelin.</div></div>
     </div>
     <div id="ph-msg"></div>
-    <div class="nas-gps-disclosure" aria-label="Xaqiijinta xogta goobta">
-      <input id="f-gps-ack" type="checkbox" aria-describedby="gps-data-notice">
-      <label for="f-gps-ack" id="gps-data-notice">Waxaan xaqiijinayaa in qofka ay xogtu khusayso la wargeliyey in goobta hantida (GPS) la kaydinayo, ama ay jirto awood sharci oo oggolaanaysa kaydinta.</label>
-    </div>
     <label id="gps-refresh-wrap" class="nas-gps-disclosure hide" style="background:#f3f7fb;border-color:var(--line)">
       <input id="f-gps-refresh" type="checkbox">
       <span><strong>Dib u cabbir goobta hantida</strong> Calaamadee oo keliya marka aad joogto goobta dhabta ah ee dhulka/dhismaha. Haddii aanad dib u cabbirayn, GPS-kii hore ayaa la ilaalinayaa.</span>
     </label>
     <div class="divider" style="height:1px;background:var(--line);margin:16px 0"></div>
     <div class="row"><button class="p" id="btn-save" type="button">Kaydi diiwaanka</button><button class="s" id="btn-new-record" type="button">Foom cusub / Nadiifi</button><button class="s hide" id="btn-cancel-edit" type="button">Jooji wax-ka-beddelka</button></div>
-    <p class="st">Goobta hantida waxaa la qaadayaa marka diiwaanka cusub la kaydinayo, kaddib oggolaanshaha Location ee browser-ka. Noocan hadda xogta wuxuu ku kaydiyaa browser-kan; kayd dhexe iyo wadaag hay’adeed wali lama xirin.</p>
   </div>
 </section>
 
@@ -1764,7 +1917,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
   <div class="card">
     <h2>Maamulka Goobaha</h2>
     <p class="st">Halkan waxaad ku dari kartaa gobollo, degmooyin, waaxyo iyo laamo. Xogta cusub waxay ka muuqan doontaa foomka diiwaangelinta.</p>
-    <div class="msg warn">Fiiro gaar ah: koodh kasta waa inuu noqdaa laba xaraf ama lambar. Tusaale: WB, OK, XG. Xogta goobaha iyo shaabadda waxaa lagu kaydiyaa browser-kan, sidaas darteed qalab kale si toos ah ugama muuqanayaan ilaa backend dhexe lagu xiro.</div>
+    <div class="msg warn">Fiiro gaar ah: koodh kasta waa inuu noqdaa laba xaraf ama lambar. Tusaale: WB, OK, XG.</div>
   </div>
 
   <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
@@ -1861,8 +2014,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 <section id="users" hidden>
   <div class="card">
     <h2>Users, Maamulka Isticmaalayaasha</h2>
-    <p class="st">Ku qor xogta shaqaalaha, username-kooda iyo doorkooda. Qaybtan hadda waxay ku kaydsan tahay browser-kan oo keliya, mana aha login ama xaqiijin amni oo server ah.</p>
-    <div class="msg warn">Ha gelin password ama xog sir ah halkan. Si users-ku ugu shaqeeyaan qalabyo kala duwan, waxaa loo baahan yahay Laravel Authentication iyo database dhexe.</div>
+    <p class="st">Ku dar oo maamul xogta shaqaalaha, username-kooda iyo doorkooda.</p>
   </div>
   <div class="card">
     <h2 id="u-form-title">Ku dar isticmaale cusub</h2>
@@ -1901,23 +2053,11 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
   <div class="card">
     <h2>Admin Dashboard</h2>
     <p class="st">Guudmarka iyo kaydinta xogta nidaamka Nasrict-Dhismo.</p>
-    <div class="msg warn">Boggan Admin waa maamulka muuqaalka browser-ka. Ma aha xannibaad amni. Ha u adeegsan xogta rasmiga ah ilaa Laravel login, permissions iyo database server lagu xiro.</div>
     <div class="admin-cards" id="admin-stats"></div>
   </div>
   <div class="card">
-    <h2>GIS, Gurmad &amp; Isku-xirka Hay'adaha</h2>
-    <p class="st">Diiwaanka wuxuu kaydiyaa Property GPS, Plus Code, GPS accuracy, waqtiga qabashada iyo xogta cabbirka hantida.</p>
-    <div class="msg warn">Noocan hadda waa browser-only. Ma jiro database dhexe, API shaqaynaya, login server ama rukhsado dhab ah oo u kala xaddidaya booliska, ambalaaska, dab-damiska iyo shirkadaha delivery-ga. Xadka hadda loo adeegsado hubinta gobolka waa qiyaas (bounding box), mana aha xuduud maamul oo GIS rasmi ah. Dhul aan leydi ahayn wuxuu u baahan yahay geesaha (polygon) oo survey lagu cabbiro. Ha siin hay'ad kale xogta GPS-ka ilaa server, authentication, permissions iyo audit log la hawlgeliyo.</div>
-    <ul class="chk">
-      <li>Government GIS: qorshayn iyo aqoonsiga hantida.</li>
-      <li>Delivery &amp; Logistics: cinwaan iyo Plus Code uu milkiiluhu la wadaago.</li>
-      <li>Ambalaas, dab-damis iyo SOS: isku-xir gurmad oo leh oggolaansho iyo hab-raac rasmi ah.</li>
-      <li>Shirkadaha caalamiga ah: API xaddidan oo cinwaan/gaarsiin ah, ee aan siin xogta shakhsiga oo dhan.</li>
-    </ul>
-  </div>
-  <div class="card">
     <h2>Kaydinta iyo soo celinta xogta</h2>
-    <p class="st">Backup-ku wuxuu soo dejinayaa diiwaannada, goobaha, users-ka iyo dejinta shahaadada ee browser-kan.</p>
+    <p class="st">Samee nuqul kayd ah ama soo celi xogta diiwaanka.</p>
     <div class="row">
       <button class="p" id="admin-backup" type="button">Soo dejiso Backup JSON</button>
       <label class="s" for="admin-restore-file" style="cursor:pointer">Soo geli Backup</label>
@@ -2841,11 +2981,20 @@ plate();
 
 /* ===== GPS -> Plus Code ===== */
 let manualGpsInput=false;
+function updateEditGpsMapLink(lat,lng){
+  const a=$('edit-gps-map-link');if(!a)return;
+  const la=Number(lat),lo=Number(lng);
+  if(Number.isFinite(la)&&Number.isFinite(lo)&&la>=-90&&la<=90&&lo>=-180&&lo<=180){
+    a.href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+    a.classList.remove('hide');
+  }else{a.removeAttribute('href');a.classList.add('hide')}
+}
 function setGps(g){gps=g;$('f-lat').value=g.lat;$('f-lng').value=g.lng;manualGpsInput=!!g.manual;$('ll').textContent=`${g.lat}, ${g.lng}`;const ok=inSelectedRegion(g);
-  $('pc').textContent=encode(g.lat,g.lng);$('maps').href=`https://www.google.com/maps?q=${g.lat},${g.lng}`;$('maps').classList.remove('hide');
+  $('pc').textContent=encode(g.lat,g.lng);$('maps').href=`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;$('maps').classList.remove('hide');updateEditGpsMapLink(g.lat,g.lng);
   const near=houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015);
   $('gps-msg').innerHTML=(ok?'':'<div class="msg bad">Goobtani kuma jirto xadka la filayo ee gobolka/dalka. Hubi GPS-ka.</div>')+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(h=>esc(h.id)).join(', ')}. Hubi inaadan isku celcelin.</div>`:'')}
+['f-edit-lat','f-edit-lng'].forEach(id=>$(id).addEventListener('input',()=>updateEditGpsMapLink($('f-edit-lat').value,$('f-edit-lng').value)));
 /* ===== Location: codso ogolaansho + hage mobile ===== */
 function locUI(kind){const b=$('loc-banner');
   const m={
@@ -3057,7 +3206,7 @@ function resetRegistrationForm(notice=''){
   $('property-photo-label').textContent='Sawirka dhismaha';
   $('pv-building').alt='Sawirka dhismaha';
   $('f-role').value='milkiile';roleUI();
-  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-edit-lat','f-edit-lng','f-width','f-length','f-area','f-floors','f-bound-n','f-bound-s','f-bound-e','f-bound-w'].forEach(id=>$(id).value='');$('gps-edit-panel').classList.add('hide');$('gps-edit-meta').textContent='Saxnaanta GPS-ka iyo waqtiga cabbirka ayaa halkan lagu muujinayaa.';$('f-gps-ack').checked=false;$('f-gps-refresh').checked=false;$('gps-refresh-wrap').classList.add('hide');syncFloorsField();
+  ['f-name','f-phone','f-id','f-org','f-proof','f-other','f2-name','f2-phone','f2-id','f-pc','f-lat','f-lng','f-edit-lat','f-edit-lng','f-width','f-length','f-area','f-floors','f-bound-n','f-bound-s','f-bound-e','f-bound-w'].forEach(id=>$(id).value='');$('gps-edit-panel').classList.add('hide');$('gps-edit-meta').textContent='Saxnaanta GPS-ka iyo waqtiga cabbirka ayaa halkan lagu muujinayaa.';$('f-gps-refresh').checked=false;$('gps-refresh-wrap').classList.add('hide');syncFloorsField();
   $('f-phone-code').value='+252';$('f2-phone-code').value='+252';
   $('ll').textContent='—';$('pc').textContent='—';$('maps').classList.add('hide');$('gps-msg').innerHTML='';
   $('loc-banner').innerHTML='';
@@ -3149,7 +3298,6 @@ $('btn-save').onclick=async()=>{
   if(!photos.owner&&!(existingEdit&&existingEdit.photos&&existingEdit.photos.owner))return bad('Ku dar sawirka milkiilaha.');
   if(!photos.building&&!(existingEdit&&existingEdit.photos&&existingEdit.photos.building))return bad('Ku dar sawirka dhismaha.');
   const pp=collectPeople();if(pp.err)return bad(pp.err);
-  if(!$('f-gps-ack').checked)return bad('Fadlan xaqiiji in qofka ay xogtu khusayso la wargeliyey, ama jirto awood sharci oo oggolaanaysa kaydinta goobta hantida.');
   // GPS-ka hantida: diiwaan cusub waa la cabbiraa marka la kaydinayo. Wax-ka-beddelku wuxuu ilaalinayaa goobtii hore ilaa dib-u-cabbir si cad loo doorto.
   btn.disabled=true;$('reg-msg').innerHTML='<div class="msg">Waxaa la xaqiijinayaa goobta hantida…</div>';
   let g=null,note='';
@@ -3195,8 +3343,8 @@ $('btn-save').onclick=async()=>{
   const h=newHouse;
   editingId=null;
   $('btn-save').textContent='Kaydi diiwaanka';$('btn-cancel-edit').classList.add('hide');
-  $('gps-refresh-wrap').classList.add('hide');$('f-gps-refresh').checked=false;$('f-gps-ack').checked=false;
-  $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) waa la kaydiyey. Xogta goobta hantida waxay ku jirtaa diiwaanka gudaha; coordinates-ka saxda ah laguma muujinayo bogga guud ama fariintan. Xogta GIS-ka waxaa weli u baahan xaqiijin maamul.</div>`+
+  $('gps-refresh-wrap').classList.add('hide');$('f-gps-refresh').checked=false;
+  $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) si guul leh ayaa loo kaydiyey.</div>`+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
   const successHtml=$('reg-msg').innerHTML;resetRegistrationForm();$('reg-msg').innerHTML=successHtml;renderDash();renderList()};
 
@@ -3441,6 +3589,33 @@ function editHouse(id){
   document.querySelector('nav button[data-t="reg"]').click();
   window.scrollTo({top:0,behavior:'smooth'});
 }
+/* ===== Barcode Code 128: aqoonsi macno leh oo la scan-gareyn karo ===== */
+const NASRICT_CODE128_PATTERNS=["BaBbBb","BbBaBb","BbBbBa","AbAbBc","AbAcBb","AcAbBb","AbBbAc","AbBcAb","AcBbAb","BbAbAc","BbAcAb","BcAbAb","AaBbCb","AbBaCb","AbBbCa","AaCbBb","AbCaBb","AbCbBa","BbCbAa","BbAaCb","BbAbCa","BaCbAb","BbCaAb","CaBaCa","CaAbBb","CbAaBb","CbAbBa","CaBbAb","CbBaAb","CbBbAa","BaBaBc","BaBcBa","BcBaBa","AaAcBc","AcAaBc","AcAcBa","AaBcAc","AcBaAc","AcBcAa","BaAcAc","BcAaAc","BcAcAa","AaBaCc","AaBcCa","AcBaCa","AaCaBc","AaCcBa","AcCaBa","CaCaBa","BaAcCa","BcAaCa","BaCaAc","BaCcAa","BaCaCa","CaAaBc","CaAcBa","CcAaBa","CaBaAc","CaBcAa","CcBaAa","CaDaAa","BbAdAa","DcAaAa","AaAbBd","AaAdBb","AbAaBd","AbAdBa","AdAaBb","AdAbBa","AaBbAd","AaBdAb","AbBaAd","AbBdAa","AdBaAb","AdBbAa","BdAbAa","BbAaAd","DaCaAa","BdAaAb","AcDaAa","AaAbDb","AbAaDb","AbAbDa","AaDbAb","AbDaAb","AbDbAa","DaAbAb","DbAaAb","DbAbAa","BaBaDa","BaDaBa","DaBaBa","AaAaDc","AaAcDa","AcAaDa","AaDaAc","AaDcAa","DaAaAc","DaAcAa","AaCaDa","AaDaCa","CaAaDa","DaAaCa","BaAdAb","BaAbAd","BaAbCb","BcCaAaB"];
+function renderNasrictBarcode(svg,value){
+  if(!svg)return;
+  const text=String(value||'').trim();
+  if(!text||Array.from(text).some(ch=>ch.charCodeAt(0)<32||ch.charCodeAt(0)>127)){svg.innerHTML='';return}
+  const codes=[104];
+  for(let i=0;i<text.length;i++)codes.push(text.charCodeAt(i)-32);
+  let checksum=104;for(let i=1;i<codes.length;i++)checksum+=i*codes[i];
+  codes.push(checksum%103,106);
+  const module=1.25,barHeight=34,quiet=10;let x=quiet;const rects=[];
+  for(const code of codes){
+    const pattern=NASRICT_CODE128_PATTERNS[code];if(!pattern)continue;
+    for(const ch of pattern){
+      const width=(ch.toUpperCase().charCodeAt(0)-(ch===ch.toUpperCase()?64:96))*module;
+      if(ch===ch.toUpperCase())rects.push(`<rect x="${x.toFixed(2)}" y="0" width="${width.toFixed(2)}" height="${barHeight}" fill="#111"/>`);
+      x+=width;
+    }
+  }
+  const total=x+quiet;
+  svg.setAttribute('viewBox',`0 0 ${total.toFixed(2)} 38`);
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`Code 128 barcode: ${text}`);
+  svg.innerHTML=`<rect x="0" y="0" width="${total.toFixed(2)}" height="38" fill="#fff"/>${rects.join('')}`;
+}
+
 function openLetter(id){
   const h=houses.find(x=>x.id===id);
   if(!h)return;
@@ -3501,10 +3676,10 @@ function openLetter(id){
           ${h.photos&&h.photos.building?`<img class="cert-photo cert-building" src="${h.photos.building}" alt="${h.recordType==='dhul'?'Sawirka dhulka':'Sawirka dhismaha'}">`:'<div class="cert-photo cert-building" style="display:grid;place-items:center;color:#607080">Sawirka dhismaha lama hayo</div>'}
         </div>
         <div class="cert-barcode cert-building-barcode">
-            <div class="cert-bars" aria-label="Barcode-ka aqoonsiga dhismaha"></div>
-            <div class="cert-barcode-label">CODE-KA DHISMAHA</div>
-            <div class="cert-barcode-code">${esc(h.id||'')}</div>
-            <div class="cert-barcode-meta">Aqoonsiga diiwaanka rasmiga ah</div>
+            <svg class="cert-bars" id="cert-barcode-svg" aria-label="Barcode-ka aqoonsiga NASRICT"></svg>
+            <div class="cert-barcode-label">AQOONSIGA NASRICT</div>
+            <div class="cert-barcode-code">${esc(`NASRICT:${h.id||''}`)}</div>
+            <div class="cert-barcode-meta">Diiwaanka hantida · ${esc(issued)}</div>
         </div>
         <div class="cert-bottom">
           <div class="cert-sign">Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
@@ -3538,6 +3713,7 @@ function openLetter(id){
     ${all&&h.status!=='verified'?'<button class="p" id="approve" type="button">Ansixi diiwaanka</button>':''}
   </div>
   <div class="noprint st">Shahaadadani waxay ku salaysan tahay diiwaanka rasmiga ah. Hubi xogta iyo Plus Code ka hor daabacaadda.</div>`;
+  renderNasrictBarcode($('cert-barcode-svg'),`NASRICT:${h.id||''}`);
   if(window.QRCode){
     const qrBox=$('cert-qr');
     qrBox.innerHTML='';
@@ -3583,18 +3759,7 @@ function openLetter(id){
 renderDash();
 </script>
 
-<style>
-.geo-auto-note{display:block;margin-top:5px;color:var(--mut);font-size:.78rem;line-height:1.35}
-.geo-autocomplete-host{position:relative;min-width:0}
-.geo-autocomplete-panel{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:1000;max-height:270px;overflow:auto;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--card);box-shadow:0 12px 30px rgba(10,25,50,.20)}
-.geo-autocomplete-panel[hidden]{display:none!important}
-.geo-autocomplete-option{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name code" "meta code";align-items:center;gap:2px 10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
-.geo-autocomplete-option:hover,.geo-autocomplete-option:focus{background:color-mix(in srgb,var(--teal) 12%,var(--card));outline:2px solid color-mix(in srgb,var(--teal) 45%,transparent)}
-.geo-autocomplete-name{grid-area:name;font-weight:800;overflow-wrap:anywhere}
-.geo-autocomplete-meta{grid-area:meta;color:var(--mut);font-size:.78rem;overflow-wrap:anywhere}
-.geo-autocomplete-code{grid-area:code;align-self:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:.9rem;letter-spacing:.04em}
-#m-w-code[readonly],#m-b-code[readonly]{background:color-mix(in srgb,var(--teal) 9%,var(--card));font-weight:800;cursor:default}
-</style>
+
 
 <script id="nasrict-bilingual-ui">
 (() => {
@@ -3734,160 +3899,12 @@ renderDash();
 })();
 </script>
 
+
+
+
+
+
+
+
 </body>
 </html>
-
-
-<style id="geo-delete-management-improvements">
-.geo-manage-list-card{border:1px solid var(--line);box-shadow:0 8px 28px rgba(10,25,50,.06)}
-.geo-manage-list-card>h2{display:flex;align-items:center;gap:8px}
-.geo-tree-item{padding:13px!important;margin:12px 0!important;border-radius:12px!important}
-.geo-tree-head{gap:9px!important}
-.geo-tree-ward{padding:12px!important;margin:12px 0 0 12px!important;border-left-width:4px!important}
-.geo-tree-branches{align-items:center!important}
-.geo-branch{display:flex!important;justify-content:space-between!important;gap:12px!important;min-width:min(100%,270px)!important;padding:7px 9px!important;border-radius:10px!important;background:var(--card)!important}
-.geo-branch small{display:block!important;color:var(--mut)!important;font-size:.72rem!important;margin-top:2px!important}
-.geo-delete-branch{border-radius:8px!important;padding:6px 9px!important;font-size:.76rem!important;white-space:nowrap!important}
-.geo-tree-head .danger{padding:7px 10px!important;border-radius:8px!important}
-#geo #m-geo-filter{max-width:560px!important;margin:5px 0 8px!important}
-@media(max-width:560px){.geo-branch{min-width:100%!important}.geo-tree-head{align-items:flex-start!important}.geo-tree-head .danger{margin-left:auto!important}}
-</style>
-
-<style id="nasrict-reference-certificate-and-bilingual-ui">
-/* Somali + English interface typography. Certificate internals are intentionally excluded. */
-.ui-en{display:block!important;font-size:.70em!important;line-height:1.16!important;font-weight:600!important;letter-spacing:0!important;color:var(--mut,#65758a)!important;margin-top:2px!important;opacity:.9}
-.nas-navigation button>span:not(.nas-nav-icon){display:flex!important;flex-direction:column!important;align-items:flex-start!important;line-height:1.15!important}
-.nas-navigation button .ui-en{font-size:10px!important;color:#c4d4e5!important;margin-top:2px!important}
-.nas-topbar-title .ui-en{font-size:10px!important}
-.nas-dash-intro h1 .ui-en{font-size:12px!important;color:#66758a!important}
-.nas-card-heading h2 .ui-en,.card>h2 .ui-en{font-size:.62em!important}
-label .ui-en{font-size:.78em!important}
-button .ui-en{font-size:.70em!important}
-.nas-quick-link b .ui-en{font-size:10px!important}
-.nas-quick-link small .ui-en{font-size:9px!important}
-.nas-local-state .ui-en{font-size:9px!important}
-
-/* Certificate follows the supplied A4 portrait reference exactly in structure.
-   It scales proportionally on phones. No certificate labels, content or fields are changed here. */
-#letter{width:100%!important;max-width:100%!important;margin:0 auto!important;overflow:visible!important;touch-action:pan-y pinch-zoom!important}
-#letter .certificate{
-  --cert-navy:#10264d;--cert-gold:#d5a321;
-  container-type:inline-size!important;position:relative!important;box-sizing:border-box!important;
-  display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:0!important;
-  width:100%!important;max-width:900px!important;min-width:0!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
-  aspect-ratio:210 / 297!important;overflow:hidden!important;
-  margin:0 auto!important;padding:1.55%!important;
-  border:clamp(4px,.72cqw,8px) double #d4a323!important;border-radius:14px!important;
-  background:#fff!important;color:#102348!important;box-shadow:0 3px 14px #0c244522!important;
-  font-family:Arial,Helvetica,sans-serif!important;
-}
-#letter .certificate:before{content:""!important;position:absolute!important;inset:.65%!important;border:1px solid #d9b34d!important;pointer-events:none!important;border-radius:8px!important}
-#letter .cert-top{
-  position:relative!important;flex:0 0 18.5%!important;min-height:0!important;height:18.5%!important;
-  box-sizing:border-box!important;text-align:center!important;padding:.5% 9% 0!important;margin:0!important;
-}
-#letter .cert-emblem{display:block!important;width:9.5%!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;margin:0 auto .2%!important}
-#letter .cert-holo{position:absolute!important;right:2%!important;top:3%!important;width:9.6%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;border-radius:16px!important}
-#letter .cert-republic{font-size:clamp(8px,1.5cqw,14px)!important;line-height:1.15!important;font-weight:900!important;letter-spacing:.15px!important;margin:.2% auto .65%!important;white-space:nowrap!important}
-#letter .cert-title{font-size:clamp(11px,3.55cqw,32px)!important;line-height:1.08!important;letter-spacing:0!important;font-weight:900!important;margin:.2% auto .5%!important;white-space:nowrap!important;overflow-wrap:normal!important}
-#letter .cert-subtitle{display:block!important;width:62%!important;margin:.3% auto 0!important;padding:.55% 1%!important;background:#172d54!important;color:#fff!important;border-bottom:3px solid #d5a321!important;font-size:clamp(8px,1.75cqw,16px)!important;line-height:1.12!important;font-weight:900!important;white-space:nowrap!important}
-#letter .cert-grid{
-  flex:0 0 57%!important;height:57%!important;min-height:0!important;max-height:57%!important;
-  display:grid!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;
-  grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important;
-  gap:2% 2.5%!important;align-items:stretch!important;width:94%!important;min-width:0!important;
-  margin:0 auto!important;padding:0!important;
-}
-#letter .cert-details{grid-area:details!important;display:flex!important;flex-direction:column!important;align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;overflow:hidden!important;border:1px solid #8da2c1!important;border-radius:12px!important;background:#f8fbff!important}
-#letter .cert-row{display:grid!important;grid-template-columns:minmax(0,45%) minmax(0,55%)!important;flex:1 1 0!important;min-height:0!important;height:auto!important;align-items:center!important;border-bottom:1px solid #c5d0df!important;break-inside:avoid!important}
-#letter .cert-row:last-child{border-bottom:0!important}
-#letter .cert-label{min-width:0!important;height:100%!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:0 .28em!important;padding:.24em .45em!important;background:#e8eef7!important;color:#111d38!important;font-size:clamp(7px,1.14cqw,11px)!important;line-height:1.08!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
-#letter .cert-label small{display:inline!important;margin:0!important;font-size:.72em!important;line-height:1.05!important;font-weight:500!important;white-space:normal!important}
-#letter .cert-value{min-width:0!important;height:100%!important;display:flex!important;align-items:center!important;padding:.24em .45em!important;color:#101b37!important;font-size:clamp(7.5px,1.2cqw,12px)!important;line-height:1.1!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
-#letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;align-self:stretch!important;gap:1.2%!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:0!important}
-#letter .cert-photo-wrap{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-width:0!important;min-height:0!important;width:100%!important;margin:0!important;border:1.6px solid #d4a323!important;border-radius:11px!important;overflow:hidden!important;background:#fff!important}
-#letter .cert-photo-caption{display:block!important;flex:0 0 auto!important;width:100%!important;padding:.42em .15em!important;background:#172d54!important;color:#fff!important;font-size:clamp(7px,1.1cqw,11px)!important;line-height:1.1!important;text-align:center!important;font-weight:900!important;white-space:nowrap!important;letter-spacing:0!important}
-#letter .cert-photo{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#e7ebf0!important}
-#letter .cert-photo.cert-person{object-fit:cover!important;object-position:center 16%!important;padding:0!important}
-#letter .cert-photo.cert-building{object-fit:cover!important;object-position:center center!important;padding:0!important}
-#letter .cert-photos>div.cert-photo-wrap>div.cert-photo{display:grid!important;place-items:center!important;text-align:center!important;padding:4px!important;font-size:clamp(7px,1cqw,10px)!important;line-height:1.1!important}
-#letter .cert-building-barcode{display:flex!important;flex:0 0 18%!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:100%!important;margin:0!important;padding:1% 1.5%!important;text-align:center!important;background:#fff!important;border:0!important;overflow:hidden!important}
-#letter .cert-building-barcode .cert-bars{display:block!important;width:91%!important;height:clamp(14px,3.1cqw,30px)!important;max-width:100%!important;margin:0 auto 2px!important;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 4px,#111 4px 5px,transparent 5px 8px,#111 8px 12px,transparent 12px 14px)!important}
-#letter .cert-building-barcode .cert-barcode-label{font-size:clamp(6px,.9cqw,9px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:.3px!important;margin-top:1px!important}
-#letter .cert-building-barcode .cert-barcode-code{font-size:clamp(8px,1.35cqw,13px)!important;line-height:1.1!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;white-space:nowrap!important;overflow-wrap:normal!important;margin-top:1px!important}
-#letter .cert-building-barcode .cert-barcode-meta{font-size:clamp(6px,.78cqw,8px)!important;line-height:1.1!important;margin-top:1px!important}
-#letter .cert-bottom{display:flex!important;flex:0 0 14%!important;justify-content:center!important;align-items:center!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;text-align:center!important;gap:0!important}
-#letter .cert-sign{max-width:100%!important;font-size:clamp(8px,1.25cqw,12px)!important;line-height:1.22!important;font-weight:900!important;text-align:center!important;color:#102348!important}
-#letter .cert-sign small{font-size:.82em!important}
-#letter .cert-sign-line,#letter .cert-seal{display:none!important}
-#letter .cert-side{grid-area:side!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;align-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;margin:0!important;padding:1.2%!important;background:#10254a!important;border:2px solid #d5a321!important;border-radius:17px!important;overflow:hidden!important;color:#fff!important;text-align:center!important}
-#letter .cert-code-title{display:block!important;flex:0 0 8%!important;padding:.5em .3em!important;margin:0!important;background:#172d54!important;color:#fff!important;border:0!important;border-bottom:1px solid #d5a321!important;border-radius:0!important;font-size:clamp(8px,1.55cqw,15px)!important;line-height:1.1!important;font-weight:900!important}
-#letter .cert-security{display:flex!important;align-items:center!important;justify-content:center!important;width:92%!important;flex:0 0 16%!important;min-height:0!important;margin:1.4% auto!important;padding:.25em .2em!important;border:2px solid #f1d06d!important;border-radius:999px!important;background:linear-gradient(105deg,#ffe28b,#fff0b2,#c99520)!important;color:#102348!important;font-size:clamp(14px,3.1cqw,29px)!important;line-height:1.05!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important}
-#letter .cert-plate{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1%!important;width:92%!important;flex:0 0 14%!important;min-height:0!important;margin:0 auto 1.5%!important}
-#letter .cert-plate>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;padding:.35em .05em!important;border:1px solid #aab7c9!important;border-radius:7px!important;background:#f7f9fc!important;color:#111b35!important;font-size:clamp(7px,1.2cqw,11px)!important;line-height:1.05!important;font-weight:900!important;overflow-wrap:anywhere!important}
-#letter .cert-plate small{display:block!important;margin-top:2px!important;font-size:.68em!important;line-height:1.05!important;font-weight:600!important}
-#letter .cert-location{display:grid!important;grid-template-columns:minmax(0,31%) minmax(0,69%)!important;align-items:center!important;gap:2%!important;width:92%!important;flex:0 0 42%!important;min-height:0!important;margin:0 auto!important;padding:1.7%!important;border:2px solid #d5a321!important;border-radius:12px!important;background:#fff!important;color:#102348!important;overflow:hidden!important}
-#letter .cert-qr{display:grid!important;place-items:center!important;width:100%!important;aspect-ratio:1!important;height:auto!important;min-width:0!important;overflow:hidden!important;background:#fff!important}
-#letter .cert-qr img,#letter .cert-qr canvas{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
-#letter .cert-location strong{display:block!important;margin:0 0 .35em!important;text-align:left!important;font-size:clamp(8px,1.6cqw,15px)!important;line-height:1.1!important;font-weight:900!important;white-space:nowrap!important}
-#letter .cert-location .cert-plus-code-value{display:block!important;width:100%!important;margin-top:3%!important;padding:.5em .15em!important;border:1px solid #d5a321!important;border-radius:9px!important;background:#fff0b5!important;color:#102e59!important;font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(12px,2.55cqw,24px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important}
-#letter .cert-side>div[style]{width:92%!important;flex:0 0 9%!important;margin:1% auto 0!important;font-size:clamp(6px,.95cqw,9px)!important;line-height:1.14!important;text-align:center!important;color:#fff!important}
-#letter .cert-legal-notice{display:flex!important;flex:0 0 14.5%!important;flex-direction:column!important;justify-content:center!important;min-height:0!important;box-sizing:border-box!important;width:100%!important;margin:0!important;padding:1% 1.4%!important;border:1.5px solid #d5a321!important;border-radius:14px!important;background:linear-gradient(110deg,#fff2c3,#fff9df,#ffe9a1)!important;color:#101c35!important;text-align:center!important;overflow:hidden!important}
-#letter .cert-legal-heading{display:none!important}
-#letter .cert-legal-notice p{margin:0!important;font-size:clamp(8px,1.43cqw,13px)!important;line-height:1.18!important;font-weight:900!important;text-align:center!important;color:#101c35!important}
-#letter .cert-actions{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin:10px auto!important;max-width:900px!important}
-
-/* Phones retain the same certificate composition and aspect ratio, scaled to the screen width. */
-@media(max-width:760px){
-  #letter{overflow:visible!important;width:100%!important;padding:0!important}
-  #letter .certificate{width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:210 / 297!important;height:auto!important;min-height:0!important;padding:1.25%!important;border-width:4px!important;border-radius:9px!important;gap:0!important}
-  #letter .cert-top{flex-basis:18.5%!important;height:18.5%!important;padding:.5% 9% 0!important}
-  #letter .cert-grid{flex-basis:57%!important;height:57%!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important;gap:2% 2.2%!important;width:95%!important}
-  #letter .cert-details{grid-area:details!important}
-  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;gap:1.2%!important}
-  #letter .cert-photo-wrap{flex:1 1 0!important;min-height:0!important}
-  #letter .cert-photo{height:0!important;min-height:0!important;flex:1 1 0!important}
-  #letter .cert-side{grid-area:side!important;padding:1%!important}
-  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
-  #letter .cert-label{font-size:clamp(6px,2cqw,9px)!important;padding:.20em .3em!important}
-  #letter .cert-label small{font-size:.68em!important}
-  #letter .cert-value{font-size:clamp(6.5px,2.1cqw,9.5px)!important;padding:.20em .3em!important}
-  #letter .cert-photo-caption{font-size:clamp(6px,1.8cqw,8px)!important}
-  #letter .cert-building-barcode{flex-basis:18%!important}
-  #letter .cert-building-barcode .cert-bars{height:clamp(11px,4cqw,17px)!important;width:91%!important}
-  #letter .cert-building-barcode .cert-barcode-label{font-size:clamp(5.5px,1.5cqw,7px)!important}
-  #letter .cert-building-barcode .cert-barcode-code{font-size:clamp(7px,1.9cqw,9px)!important}
-  #letter .cert-building-barcode .cert-barcode-meta{font-size:clamp(5px,1.35cqw,6.5px)!important}
-  #letter .cert-sign{font-size:clamp(6.5px,2.2cqw,9px)!important}
-  #letter .cert-code-title{font-size:clamp(6.5px,2cqw,9px)!important}
-  #letter .cert-security{font-size:clamp(10px,3.2cqw,15px)!important}
-  #letter .cert-plate>div{font-size:clamp(5.5px,1.8cqw,8px)!important}
-  #letter .cert-location{grid-template-columns:minmax(0,31%) minmax(0,69%)!important}
-  #letter .cert-location strong{font-size:clamp(6px,2cqw,9px)!important}
-  #letter .cert-location .cert-plus-code-value{font-size:clamp(9px,3cqw,14px)!important}
-  #letter .cert-side>div[style]{font-size:clamp(5px,1.55cqw,7px)!important}
-  #letter .cert-legal-notice{flex-basis:14.5%!important;padding:.7% 1.1%!important}
-  #letter .cert-legal-notice p{font-size:clamp(6.5px,2.05cqw,9.5px)!important;line-height:1.14!important}
-}
-@media print{
-  @page{size:A4 portrait;margin:3mm}
-  body{background:#fff!important}
-  body *{visibility:hidden!important}
-  #letter,#letter *{visibility:visible!important}
-  #letter{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
-  #letter .certificate{width:204mm!important;height:288.5mm!important;min-height:288.5mm!important;max-height:288.5mm!important;max-width:none!important;aspect-ratio:210 / 297!important;padding:3.1mm!important;border-width:1.5mm!important;border-radius:2mm!important;gap:0!important;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-  #letter .cert-top{flex-basis:18.5%!important;height:18.5%!important}
-  #letter .cert-grid{flex-basis:57%!important;height:57%!important;grid-template-columns:minmax(0,2.28fr) minmax(0,1fr)!important;grid-template-rows:43% 55%!important;grid-template-areas:"details photos" "side photos"!important}
-  #letter .cert-details{grid-area:details!important}
-  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important}
-  #letter .cert-side{grid-area:side!important}
-  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
-  #letter .cert-label{font-size:9pt!important}
-  #letter .cert-value{font-size:9.5pt!important}
-  #letter .cert-photo{min-height:0!important;height:0!important}
-  #letter .cert-legal-notice{flex-basis:14.5%!important}
-  #letter .cert-legal-notice p{font-size:10pt!important}
-  #letter .cert-actions,#letter .noprint{display:none!important}
-}
-</style>
