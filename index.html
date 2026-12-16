@@ -1717,11 +1717,11 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 
   <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
     <h2>Excel Import, Gobolka Banaadir</h2>
-    <p class="st">Hal mar ku soo geli dhammaan degmooyinka, waaxyaha, laamaha iyo codes-kooda adigoo adeegsanaya hal fayl Excel ah (.xlsx ama .xls).</p>
+    <p class="st">Hal mar ku soo geli dhammaan degmooyinka, waaxyaha, laamaha iyo codes-kooda adigoo adeegsanaya hal fayl Excel ah (.xlsx).</p>
     <div class="nas-csv-box">
       <h3>1. Soo geli xogta Gobolka Banaadir</h3>
-      <label for="m-banaadir-excel-file">Faylka Excel ee Banaadir (.xlsx, .xls)</label>
-      <input id="m-banaadir-excel-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      <label for="m-banaadir-excel-file">Faylka Excel ee Banaadir (.xlsx)</label>
+      <input id="m-banaadir-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       <div class="row" style="margin-top:9px">
         <button class="p" id="m-banaadir-excel-upload" type="button">Upload Gobolka Banaadir</button>
         <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
@@ -1878,7 +1878,6 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 /* ===== Xogta tusaalaha — ku beddel API-ga dhabta ah (/api/houses) ===== */
 const DEFAULT_GEO = {
@@ -2233,24 +2232,141 @@ function banaadirExcelResult(message,bad=false){
   const box=$('m-banaadir-excel-msg');
   if(box)box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
 }
+/* XLSX reader/writer built into NASRICT. No external CDN is required. */
+function xlsxColIndex(ref){
+  const letters=String(ref||'').match(/^[A-Z]+/i);
+  if(!letters)return 0;
+  let n=0;for(const ch of letters[0].toUpperCase())n=n*26+ch.charCodeAt(0)-64;
+  return n-1;
+}
+function xlsxNormPath(path){
+  const parts=[];
+  String(path||'').replace(/\\/g,'/').split('/').forEach(part=>{
+    if(!part||part==='.')return;
+    if(part==='..')parts.pop();else parts.push(part);
+  });
+  return parts.join('/');
+}
+async function xlsxUnzip(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+    if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+  }
+  if(eocd<0)throw new Error('Faylku ma aha Excel XLSX sax ah (ZIP directory lama helin).');
+  const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);
+  const decoder=new TextDecoder('utf-8');
+  const files=new Map();let pos=centralOffset;
+  for(let i=0;i<count;i++){
+    if(view.getUint32(pos,true)!==0x02014b50)throw new Error('Qaab-dhismeedka XLSX wuu khaldan yahay.');
+    const method=view.getUint16(pos+10,true),compressedSize=view.getUint32(pos+20,true);
+    const nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true);
+    const localOffset=view.getUint32(pos+42,true);
+    const name=decoder.decode(bytes.slice(pos+46,pos+46+nameLen));
+    pos+=46+nameLen+extraLen+commentLen;
+    if(view.getUint32(localOffset,true)!==0x04034b50)throw new Error('XLSX entry lama akhrin karin: '+name);
+    const localNameLen=view.getUint16(localOffset+26,true),localExtraLen=view.getUint16(localOffset+28,true);
+    const dataStart=localOffset+30+localNameLen+localExtraLen;
+    const compressed=bytes.slice(dataStart,dataStart+compressedSize);
+    let content;
+    if(method===0)content=compressed;
+    else if(method===8){
+      if(typeof DecompressionStream==='undefined')throw new Error('Browser-kan ma taageerayo furista XLSX. Ku isticmaal Chrome ama Edge cusub.');
+      try{
+        const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        content=new Uint8Array(await new Response(stream).arrayBuffer());
+      }catch(e){throw new Error('XLSX lama furin. Faylka dib uga kaydi Excel, kadib mar kale soo geli.');}
+    }else throw new Error('Habka ZIP ee Excel-ka lama taageero: '+method);
+    files.set(name,content);
+  }
+  return {files,decoder};
+}
+function xlsxXml(bytes,decoder){
+  if(!bytes)throw new Error('Qayb muhiim ah oo Excel-ka ka mid ah ayaa maqan.');
+  const xml=new DOMParser().parseFromString(decoder.decode(bytes),'application/xml');
+  if(xml.querySelector('parsererror'))throw new Error('XML-ka gudaha Excel-ka wuu dhaawacmay.');
+  return xml;
+}
+async function readBanaadirXlsx(file){
+  const {files,decoder}=await xlsxUnzip(file);
+  const wbBytes=files.get('xl/workbook.xml');
+  if(!wbBytes)throw new Error('Excel-kan ma laha workbook.xml sax ah. Hubi inuu yahay .xlsx.');
+  const wb=xlsxXml(wbBytes,decoder);
+  const relBytes=files.get('xl/_rels/workbook.xml.rels');
+  const relDoc=relBytes?xlsxXml(relBytes,decoder):null;
+  const rels=new Map();
+  if(relDoc)Array.from(relDoc.getElementsByTagName('Relationship')).forEach(r=>rels.set(r.getAttribute('Id'),r.getAttribute('Target')));
+  const sheets=Array.from(wb.getElementsByTagName('sheet'));
+  if(!sheets.length)throw new Error('Excel-ka kuma jiro sheet xog leh.');
+  const selected=sheets.find(sh=>geoHeaderKey(sh.getAttribute('name'))==='banaadir')||sheets[0];
+  const rid=selected.getAttribute('r:id')||selected.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  const target=rels.get(rid)||'worksheets/sheet1.xml';
+  const sheetPath=xlsxNormPath(target.startsWith('/')?target.slice(1):'xl/'+target);
+  const sheet=xlsxXml(files.get(sheetPath),decoder);
+  let shared=[];
+  if(files.has('xl/sharedStrings.xml')){
+    const ss=xlsxXml(files.get('xl/sharedStrings.xml'),decoder);
+    shared=Array.from(ss.getElementsByTagName('si')).map(si=>Array.from(si.getElementsByTagName('t')).map(t=>t.textContent||'').join(''));
+  }
+  const rows=[];
+  Array.from(sheet.getElementsByTagName('row')).forEach(rowEl=>{
+    const row=[];
+    Array.from(rowEl.children).filter(el=>el.localName==='c').forEach(cell=>{
+      const idx=xlsxColIndex(cell.getAttribute('r'));const type=cell.getAttribute('t');let value='';
+      if(type==='inlineStr')value=Array.from(cell.getElementsByTagName('t')).map(t=>t.textContent||'').join('');
+      else{
+        const v=cell.getElementsByTagName('v')[0];value=v?(v.textContent||''):'';
+        if(type==='s')value=shared[Number(value)]??'';
+        else if(type==='b')value=value==='1'?'TRUE':'FALSE';
+      }
+      row[idx]=value;
+    });
+    rows.push(row.map(v=>v??''));
+  });
+  return rows;
+}
+function zipCrc32(data){
+  let crc=-1;
+  for(let i=0;i<data.length;i++){
+    crc^=data[i];for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);
+  }
+  return (crc^-1)>>>0;
+}
+function makeStoredZip(entries){
+  const encoder=new TextEncoder(),locals=[],centrals=[];let offset=0;
+  const put16=(v)=>{const a=new Uint8Array(2);new DataView(a.buffer).setUint16(0,v,true);return a};
+  const put32=(v)=>{const a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,v>>>0,true);return a};
+  const join=parts=>{const size=parts.reduce((n,p)=>n+p.length,0),out=new Uint8Array(size);let at=0;parts.forEach(p=>{out.set(p,at);at+=p.length});return out};
+  entries.forEach(([name,content])=>{
+    const nm=encoder.encode(name),data=encoder.encode(content),crc=zipCrc32(data);
+    const local=join([put32(0x04034b50),put16(20),put16(0),put16(0),put16(0),put16(0),put32(crc),put32(data.length),put32(data.length),put16(nm.length),put16(0),nm,data]);
+    locals.push(local);
+    const central=join([put32(0x02014b50),put16(20),put16(20),put16(0),put16(0),put16(0),put16(0),put32(crc),put32(data.length),put32(data.length),put16(nm.length),put16(0),put16(0),put16(0),put16(0),put32(0),put32(offset),nm]);
+    centrals.push(central);offset+=local.length;
+  });
+  const centralBytes=join(centrals),localBytes=join(locals);
+  const end=join([put32(0x06054b50),put16(0),put16(0),put16(entries.length),put16(entries.length),put32(centralBytes.length),put32(localBytes.length),put16(0)]);
+  return join([localBytes,centralBytes,end]);
+}
 function downloadBanaadirExcelTemplate(){
-  if(!window.XLSX)return banaadirExcelResult('Excel library-ga lama soo dejin. Hubi internet-ka kadib dib u fur bogga.',true);
+  const escXml=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
   const headers=['Gobol','Degmo','Degmo Code','Waax','Waax Code','Laan','Laan Code'];
-  const ws=XLSX.utils.aoa_to_sheet([headers]);
-  ws['!cols']=[{wch:18},{wch:24},{wch:14},{wch:25},{wch:14},{wch:25},{wch:14}];
-  const guide=XLSX.utils.aoa_to_sheet([
-    ['Tilmaamaha buuxinta Excel-ka'],
-    ['Hal saf geli waax kasta ama laan kasta. Ku celi magaca degmada iyo code-keeda saf kasta oo degmadaas ka tirsan.'],
-    ['Haddii waax aysan laamo lahayn, buuxi Degmo, Degmo Code, Waax, Waax Code, labada column ee laanta bannaan uga tag.'],
-    ['Haddii degmo aysan wali lahayn waaxyo, buuxi Gobol, Degmo, Degmo Code, inta kale bannaan uga tag.'],
-    ['Gobolku waa Banaadir. Codes kasta waa inuu noqdaa laba xaraf ama lambar, tusaale WB ama 01.'],
-    ['Magacyada column-ka ee sheet-ka Banaadir ha beddelin.']
-  ]);
-  guide['!cols']=[{wch:120}];
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'Banaadir');
-  XLSX.utils.book_append_sheet(wb,guide,'Tilmaamaha');
-  XLSX.writeFile(wb,'NASRICT-BANAADIR-IMPORT-TEMPLATE.xlsx');
+  const headerCells=headers.map((v,i)=>`<c r="${String.fromCharCode(65+i)}1" t="inlineStr"><is><t>${escXml(v)}</t></is></c>`).join('');
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1">${headerCells}</row></sheetData></worksheet>`;
+  const workbook='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Banaadir" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
+  const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>';
+  const zip=makeStoredZip([['[Content_Types].xml',types],['_rels/.rels',rootRels],['xl/workbook.xml',workbook],['xl/_rels/workbook.xml.rels',wbRels],['xl/worksheets/sheet1.xml',sheet]]);
+  const url=URL.createObjectURL(new Blob([zip],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download='NASRICT-BANAADIR-IMPORT-TEMPLATE.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function cleanBanaadirImportCode(value){
+  let code=String(value??'').trim();
+  // Excel may convert a two-digit numeric code such as 01 into the number 1.
+  if(/^\d$/.test(code))code=code.padStart(2,'0');
+  return cleanCode(code);
 }
 function banaadirHeaderValue(row,aliases){
   const entries=Object.entries(row||{}),wanted=aliases.map(geoHeaderKey);
@@ -2260,16 +2376,10 @@ function banaadirHeaderValue(row,aliases){
 async function importBanaadirExcel(){
   const input=$('m-banaadir-excel-file'),file=input&&input.files&&input.files[0];
   if(!file)return banaadirExcelResult('Fadlan marka hore dooro fayl Excel ah.',true);
-  if(!/\.(xlsx|xls)$/i.test(file.name))return banaadirExcelResult('Faylka la doortay ma aha Excel .xlsx ama .xls.',true);
-  if(!window.XLSX)return banaadirExcelResult('Excel library-ga lama soo dejin. Hubi internet-ka oo dib u fur bogga.',true);
+  if(!/\.xlsx$/i.test(file.name))return banaadirExcelResult('Fadlan soo geli Excel .xlsx ah. Faylka .xls hore lama taageero.',true);
   let rows;
   try{
-    const buffer=await file.arrayBuffer();
-    const workbook=XLSX.read(buffer,{type:'array',cellDates:false});
-    const sheetName=workbook.SheetNames.find(n=>geoHeaderKey(n)==='banaadir')||workbook.SheetNames[0];
-    if(!sheetName)throw new Error('Workbook-ka Excel-ka kuma jiro sheet xog leh.');
-    const sheet=workbook.Sheets[sheetName];
-    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+    const matrix=await readBanaadirXlsx(file);
     const headerIndex=matrix.slice(0,12).findIndex(line=>{
       const keys=(line||[]).map(geoHeaderKey);
       const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
@@ -2292,11 +2402,11 @@ async function importBanaadirExcel(){
     const row=rows[i],line=i+2;
     let region=banaadirHeaderValue(row,['Gobol','Gobolka','Region']);
     let district=banaadirHeaderValue(row,['Degmo','Degmada','Magaca Degmada','District','District Name']);
-    let districtCode=cleanCode(banaadirHeaderValue(row,['Degmo Code','Koodhka Degmada','Koodh Degmo','District Code','DistrictCode']));
+    let districtCode=cleanBanaadirImportCode(banaadirHeaderValue(row,['Degmo Code','Koodhka Degmada','Koodh Degmo','District Code','DistrictCode']));
     let ward=banaadirHeaderValue(row,['Waax','Waaxda','Magaca Waaxda','Ward','Ward Name']);
-    let wardCode=cleanCode(banaadirHeaderValue(row,['Waax Code','Koodhka Waaxda','Koodh Waax','Ward Code','WardCode']));
+    let wardCode=cleanBanaadirImportCode(banaadirHeaderValue(row,['Waax Code','Koodhka Waaxda','Koodh Waax','Ward Code','WardCode']));
     const branch=banaadirHeaderValue(row,['Laan','Laanta','Magaca Laanta','Branch','Branch Name']);
-    const branchCode=cleanCode(banaadirHeaderValue(row,['Laan Code','Koodhka Laanta','Koodh Laan','Branch Code','BranchCode']));
+    const branchCode=cleanBanaadirImportCode(banaadirHeaderValue(row,['Laan Code','Koodhka Laanta','Koodh Laan','Branch Code','BranchCode']));
     if(!district&&!districtCode&&!ward&&!wardCode&&!branch&&!branchCode)continue;
     // Excel files often use merged cells. Carry district/ward labels down when later rows omit them.
     region=region||previousRegion||'Banaadir';
