@@ -1715,45 +1715,21 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
     <div class="msg warn">Fiiro gaar ah: koodh kasta waa inuu noqdaa laba xaraf ama lambar. Tusaale: WB, OK, XG. Xogta goobaha iyo shaabadda waxaa lagu kaydiyaa browser-kan, sidaas darteed qalab kale si toos ah ugama muuqanayaan ilaa backend dhexe lagu xiro.</div>
   </div>
 
-  <div class="card nas-csv-import-card" id="nas-banaadir-import-card">
-    <h2>CSV Import, Gobolka Banaadir (Degmooyin, Waaxyo iyo Laamo)</h2>
-    <p class="st">Hal CSV ayaa lagu soo gelinayaa dhammaan xogta Banaadir. Import-ku wuxuu beddelayaa xogta goobaha Banaadir ee hadda jirta, gobollada kale ma taabanayo.</p>
-    <div class="msg warn">MUHIIM: Hubi inaad haysato Backup JSON. Xogta Banaadir ee hore waa la beddelayaa. Diiwaannada guryaha lama tirtirayo, laakiin haddii magacyada ama codes-ka goobaha la beddelo waxaa dhici karta in diiwaannadii hore aysan la jaanqaadin.</div>
-    <label for="m-csv-banaadir-file">Dooro CSV-ga Banaadir (.csv)</label>
-    <input id="m-csv-banaadir-file" type="file" accept=".csv,text/csv">
-    <div class="row" style="margin-top:9px;gap:8px;flex-wrap:wrap">
-      <button class="p" id="m-csv-banaadir-upload" type="button">Hubi oo Upload garee Banaadir</button>
-      <button class="s" id="m-csv-banaadir-template" type="button">Soo dejiso Template</button>
-    </div>
-    <div class="msg" style="margin-top:10px">Columns: Gobol, Degmo, Degmo Code, Waax, Waax Code, Laan, Laan Code. Degmo Code, Waax Code iyo Laan Code waa inay noqdaan laba xaraf ama lambar. Haddii waax ama laan aan la hayn, bannaan ka tag.</div>
-    <div id="m-csv-banaadir-msg" aria-live="polite"></div>
-  </div>
-
-  <div class="card nas-csv-import-card">
-    <h2>CSV Import, Degmooyin iyo Waaxyo</h2>
-    <p class="st">Halkan ku soo geli faylasha CSV-ga ee degmooyinka iyo waaxyaha. Koodhadhka, diiwaangaliyaha iyo taariikhda waa la akhrinayaa. Xogta hore ee laamaha lama tirtirayo.</p>
-    <div class="grid">
-      <div class="nas-csv-box">
-        <h3>1. Soo geli Degmooyinka</h3>
-        <label for="m-csv-district-file">Faylka Degmooyinka (.csv)</label>
-        <input id="m-csv-district-file" type="file" accept=".csv,text/csv">
-        <div class="row" style="margin-top:9px">
-          <button class="p" id="m-csv-district-upload" type="button">Upload Degmooyinka</button>
-          <button class="s" id="m-csv-district-template" type="button">Soo dejiso template</button>
-        </div>
-      </div>
-      <div class="nas-csv-box">
-        <h3>2. Soo geli Waaxyaha</h3>
-        <label for="m-csv-ward-file">Faylka Waaxyaha (.csv)</label>
-        <input id="m-csv-ward-file" type="file" accept=".csv,text/csv">
-        <div class="row" style="margin-top:9px">
-          <button class="p" id="m-csv-ward-upload" type="button">Upload Waaxyaha</button>
-          <button class="s" id="m-csv-ward-template" type="button">Soo dejiso template</button>
-        </div>
+  <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
+    <h2>Excel Import, Gobolka Banaadir</h2>
+    <p class="st">Hal mar ku soo geli dhammaan degmooyinka, waaxyaha, laamaha iyo codes-kooda adigoo adeegsanaya hal fayl Excel ah (.xlsx ama .xls).</p>
+    <div class="nas-csv-box">
+      <h3>1. Soo geli xogta Gobolka Banaadir</h3>
+      <label for="m-banaadir-excel-file">Faylka Excel ee Banaadir (.xlsx, .xls)</label>
+      <input id="m-banaadir-excel-file" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+      <div class="row" style="margin-top:9px">
+        <button class="p" id="m-banaadir-excel-upload" type="button">Upload Gobolka Banaadir</button>
+        <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
       </div>
     </div>
-    <div class="msg warn" style="margin-top:10px">Qaabka faylka: Degmo = Magaca Degmada, code, Gobolka (ikhtiyaari), Diiwangaliyaha, Date. Waax = Magaca Waaxda, Degmada, code, Diiwangaliyaha, Created. Koodhku waa 2 xaraf ama lambar. Magaca degmada ee CSV-ga waaxyaha waa inuu la mid noqdaa degmada ku jirta nidaamka.</div>
-    <div id="m-csv-msg" aria-live="polite"></div>
+    <div class="msg warn" style="margin-top:10px">Qaabka Excel-ka: Gobol | Degmo | Degmo Code | Waax | Waax Code | Laan | Laan Code. Saf kasta wuxuu matalaa waax ama laan ka tirsan degmada. Gobolka haddii la qoro waa inuu noqdaa Banaadir. Codes-ku waa 2 xaraf ama lambar.</div>
+    <div class="msg warn" style="margin-top:8px">Digniin: Upload-ku wuxuu beddelayaa liiska goobaha ee Gobolka Banaadir oo keliya. Gobollada kale lama taabanayo, diiwaannada dhulka/dhismayaasha lama tirtirayo. Hubi inaad haysato Backup ka hor intaadan sii wadin.</div>
+    <div id="m-banaadir-excel-msg" aria-live="polite"></div>
   </div>
 
   <div class="card">
@@ -1902,6 +1878,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 /* ===== Xogta tusaalaha — ku beddel API-ga dhabta ah (/api/houses) ===== */
 const DEFAULT_GEO = {
@@ -2188,67 +2165,6 @@ function csvResult(message,bad=false){
   const box=$('m-csv-msg');if(!box)return;
   box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
 }
-
-function banaadirResult(message,bad=false){
-  const box=$('m-csv-banaadir-msg');if(box)box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
-}
-function downloadBanaadirTemplate(){
-  const header=['Gobol','Degmo','Degmo Code','Waax','Waax Code','Laan','Laan Code'];
-  const rows=[header];
-  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
-  const a=document.createElement('a');a.href=url;a.download='NASRICT-BANAADIR-IMPORT-TEMPLATE.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-}
-async function importBanaadirCsv(){
-  const input=$('m-csv-banaadir-file'),file=input&&input.files&&input.files[0];
-  if(!file)return banaadirResult('Marka hore dooro CSV-ga.',true);
-  if(!/\.csv$/i.test(file.name)&&!/^text\/csv$/i.test(file.type))return banaadirResult('Faylku waa inuu noqdaa CSV. Excel .xlsx si toos ah halkan uguma shaqaynayo.',true);
-  let rows;try{rows=parseGeoCsv(await file.text())}catch(e){return banaadirResult('CSV-ga lama akhrin karin. Ku keydi CSV UTF-8.',true)}
-  if(rows.length<2)return banaadirResult('CSV-gu waa madhan yahay ama header ma laha.',true);
-  const headers=rows[0],body=rows.slice(1),next={},errors=[];let used=0;
-  for(let i=0;i<body.length;i++){
-    const row=body[i],line=i+2;
-    const region=geoCell(row,headers,['Gobol','Gobolka','Region'])||'Banaadir';
-    const district=geoCell(row,headers,['Degmo','Magaca Degmada','District']);
-    const dcode=cleanCode(geoCell(row,headers,['Degmo Code','District Code','Code Degmo']));
-    const ward=geoCell(row,headers,['Waax','Waaxda','Magaca Waaxda','Ward']);
-    const wcode=cleanCode(geoCell(row,headers,['Waax Code','Ward Code','Code Waax']));
-    const branch=geoCell(row,headers,['Laan','Laanta','Magaca Laanta','Branch']);
-    const bcode=cleanCode(geoCell(row,headers,['Laan Code','Branch Code','Code Laan']));
-    if(!district&&!ward&&!branch)continue;
-    if(region.toLowerCase()!=='banaadir'){errors.push(`Saf ${line}: gobolku waa inuu noqdaa Banaadir.`);continue;}
-    if(!district||!validShortCode(dcode)){errors.push(`Saf ${line}: magaca degmada ama Degmo Code (2 xaraf/lambar) ayaa khaldan.`);continue;}
-    if((ward&&!validShortCode(wcode))||(!ward&&wcode)){errors.push(`Saf ${line}: Waax Code waa khaldan yahay ama waaxdu maqan tahay.`);continue;}
-    if((branch&&!validShortCode(bcode))||(!branch&&bcode)){errors.push(`Saf ${line}: Laan Code waa khaldan yahay ama laantu maqan tahay.`);continue;}
-    if(!next[district])next[district]={region:'Banaadir',code:dcode,w:{}};
-    else if(next[district].code!==dcode){errors.push(`Saf ${line}: degmada ${district} waxay leedahay codes kala duwan.`);continue;}
-    if(ward){
-      if(!next[district].w[ward])next[district].w[ward]={code:wcode,l:{}};
-      else if(next[district].w[ward].code!==wcode){errors.push(`Saf ${line}: waaxda ${ward} waxay leedahay codes kala duwan.`);continue;}
-      if(branch){
-        if(Object.values(next[district].w[ward].l).includes(bcode)){errors.push(`Saf ${line}: Laan Code ${bcode} waa ku celis waaxdan.`);continue;}
-        if(next[district].w[ward].l[branch]&&next[district].w[ward].l[branch]!==bcode){errors.push(`Saf ${line}: laanta ${branch} waxay leedahay codes kala duwan.`);continue;}
-        next[district].w[ward].l[branch]=bcode;
-      }
-    }
-    used++;
-  }
-  if(errors.length){banaadirResult(`Upload lama samayn. Waxaa jira ${errors.length} khalad. Sax faylka kadib mar kale isku day.<br>${errors.slice(0,8).map(esc).join('<br>')}`,true);return;}
-  if(!used||!Object.keys(next).length)return banaadirResult('Xog sax ah lagama helin CSV-ga.',true);
-  const districtCodes=Object.entries(next).map(([n,d])=>d.code);
-  if(new Set(districtCodes).size!==districtCodes.length)return banaadirResult('Degmooyin kala duwan ayaa wadaaga Degmo Code. Codes-ka kala saar.',true);
-  if(!confirm(`Waxaad beddelaysaa dhammaan xogta Gobolka Banaadir ee hadda jirta. Degmooyin cusub: ${Object.keys(next).length}. Xogta gobollada kale lama taabanayo. Ma sii wadaysaa?`))return;
-  const oldGeo=GEO,oldRegions=REGIONS.slice();
-  const merged={};Object.entries(GEO).forEach(([name,d])=>{if((d.region||'Banaadir').toLowerCase()!=='banaadir')merged[name]=d;});
-  Object.entries(next).forEach(([name,d])=>{merged[name]=d;});
-  GEO=merged;if(!REGIONS.some(r=>r.toLowerCase()==='banaadir'))REGIONS.push('Banaadir');
-  if(!persistGeo()){GEO=oldGeo;REGIONS=oldRegions;banaadirResult('Kaydintu way fashilantay. Xogtii hore waa la soo celiyey.',true);return;}
-  refreshGeoManager();
-  const wards=Object.values(next).reduce((n,d)=>n+Object.keys(d.w).length,0);
-  const branches=Object.values(next).reduce((n,d)=>n+Object.values(d.w).reduce((m,w)=>m+Object.keys(w.l).length,0),0);
-  banaadirResult(`<b>Upload waa guulaystay.</b> Degmooyin: ${Object.keys(next).length}, waaxyo: ${wards}, laamo: ${branches}. Xogtii hore ee Banaadir waa la beddelay. Gobollada kale waa la ilaaliyey.`);
-  input.value='';
-}
 function csvDownloadTemplate(kind){
   const rows=kind==='district'
     ?[['#','Magaca Degmada','code','Gobolka','Diiwangaliyaha','Date']]
@@ -2313,6 +2229,166 @@ async function importGeoCsv(kind){
   csvResult(`<b>${isDistrict?'Degmooyinka':'Waaxyaha'} waa la soo geliyey.</b> Cusub: ${added}, la cusboonaysiiyey: ${updated}, la dhaafay: ${skipped}.${detail}`,issues.length>0);
   input.value='';
 }
+function banaadirExcelResult(message,bad=false){
+  const box=$('m-banaadir-excel-msg');
+  if(box)box.innerHTML=`<div class="nas-csv-result${bad?' bad':''}">${message}</div>`;
+}
+function downloadBanaadirExcelTemplate(){
+  if(!window.XLSX)return banaadirExcelResult('Excel library-ga lama soo dejin. Hubi internet-ka kadib dib u fur bogga.',true);
+  const headers=['Gobol','Degmo','Degmo Code','Waax','Waax Code','Laan','Laan Code'];
+  const ws=XLSX.utils.aoa_to_sheet([headers]);
+  ws['!cols']=[{wch:18},{wch:24},{wch:14},{wch:25},{wch:14},{wch:25},{wch:14}];
+  const guide=XLSX.utils.aoa_to_sheet([
+    ['Tilmaamaha buuxinta Excel-ka'],
+    ['Hal saf geli waax kasta ama laan kasta. Ku celi magaca degmada iyo code-keeda saf kasta oo degmadaas ka tirsan.'],
+    ['Haddii waax aysan laamo lahayn, buuxi Degmo, Degmo Code, Waax, Waax Code, labada column ee laanta bannaan uga tag.'],
+    ['Haddii degmo aysan wali lahayn waaxyo, buuxi Gobol, Degmo, Degmo Code, inta kale bannaan uga tag.'],
+    ['Gobolku waa Banaadir. Codes kasta waa inuu noqdaa laba xaraf ama lambar, tusaale WB ama 01.'],
+    ['Magacyada column-ka ee sheet-ka Banaadir ha beddelin.']
+  ]);
+  guide['!cols']=[{wch:120}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Banaadir');
+  XLSX.utils.book_append_sheet(wb,guide,'Tilmaamaha');
+  XLSX.writeFile(wb,'NASRICT-BANAADIR-IMPORT-TEMPLATE.xlsx');
+}
+function banaadirHeaderValue(row,aliases){
+  const entries=Object.entries(row||{}),wanted=aliases.map(geoHeaderKey);
+  const found=entries.find(([key])=>wanted.includes(geoHeaderKey(key)));
+  return found?String(found[1]??'').trim():'';
+}
+async function importBanaadirExcel(){
+  const input=$('m-banaadir-excel-file'),file=input&&input.files&&input.files[0];
+  if(!file)return banaadirExcelResult('Fadlan marka hore dooro fayl Excel ah.',true);
+  if(!/\.(xlsx|xls)$/i.test(file.name))return banaadirExcelResult('Faylka la doortay ma aha Excel .xlsx ama .xls.',true);
+  if(!window.XLSX)return banaadirExcelResult('Excel library-ga lama soo dejin. Hubi internet-ka oo dib u fur bogga.',true);
+  let rows;
+  try{
+    const buffer=await file.arrayBuffer();
+    const workbook=XLSX.read(buffer,{type:'array',cellDates:false});
+    const sheetName=workbook.SheetNames.find(n=>geoHeaderKey(n)==='banaadir')||workbook.SheetNames[0];
+    if(!sheetName)throw new Error('Workbook-ka Excel-ka kuma jiro sheet xog leh.');
+    const sheet=workbook.Sheets[sheetName];
+    const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+    const headerIndex=matrix.slice(0,12).findIndex(line=>{
+      const keys=(line||[]).map(geoHeaderKey);
+      const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
+      const hasDistrictCode=keys.some(k=>['degmocode','koodhkadegmada','koodhdegmo','districtcode'].includes(k));
+      return hasDistrict&&hasDistrictCode;
+    });
+    if(headerIndex<0)throw new Error('Lama helin safka cinwaannada. Ugu yaraan ku qor Degmo iyo Degmo Code safka cinwaanka.');
+    const headers=matrix[headerIndex].map(v=>String(v||'').trim());
+    rows=matrix.slice(headerIndex+1).map(line=>{
+      const item={};headers.forEach((h,index)=>{if(h)item[h]=line[index]??''});return item;
+    }).filter(item=>Object.values(item).some(v=>String(v??'').trim()!==''));
+  }catch(error){return banaadirExcelResult(`Excel-ka lama akhrin karin: ${esc(error.message||'Fayl khaldan.')}`,true)}
+  if(!rows||!rows.length)return banaadirExcelResult('Sheet-ka Banaadir wax xog ah kuma jirto.',true);
+
+  const districts={},issues=[];
+  let acceptedRows=0,wardCount=0,branchCount=0;
+  const districtCodeOwners=new Map();
+  let previousRegion='',previousDistrict='',previousDistrictCode='',previousWard='',previousWardCode='';
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i],line=i+2;
+    let region=banaadirHeaderValue(row,['Gobol','Gobolka','Region']);
+    let district=banaadirHeaderValue(row,['Degmo','Degmada','Magaca Degmada','District','District Name']);
+    let districtCode=cleanCode(banaadirHeaderValue(row,['Degmo Code','Koodhka Degmada','Koodh Degmo','District Code','DistrictCode']));
+    let ward=banaadirHeaderValue(row,['Waax','Waaxda','Magaca Waaxda','Ward','Ward Name']);
+    let wardCode=cleanCode(banaadirHeaderValue(row,['Waax Code','Koodhka Waaxda','Koodh Waax','Ward Code','WardCode']));
+    const branch=banaadirHeaderValue(row,['Laan','Laanta','Magaca Laanta','Branch','Branch Name']);
+    const branchCode=cleanCode(banaadirHeaderValue(row,['Laan Code','Koodhka Laanta','Koodh Laan','Branch Code','BranchCode']));
+    if(!district&&!districtCode&&!ward&&!wardCode&&!branch&&!branchCode)continue;
+    // Excel files often use merged cells. Carry district/ward labels down when later rows omit them.
+    region=region||previousRegion||'Banaadir';
+    district=district||previousDistrict;
+    districtCode=districtCode||previousDistrictCode;
+    ward=ward||((branch||branchCode)?previousWard:'');
+    wardCode=wardCode||((branch||branchCode)?previousWardCode:'');
+    if(district){previousDistrict=district;previousDistrictCode=districtCode;}
+    if(ward){previousWard=ward;previousWardCode=wardCode;}
+    if(region)previousRegion=region;
+    if(region&&geoFoldName(region)!==geoFoldName('Banaadir')){issues.push(`Saf ${line}: Gobolka waa "${esc(region)}". Faylkan waxaa loogu talagalay Banaadir oo keliya.`);continue;}
+    if(!district||!validShortCode(districtCode)){issues.push(`Saf ${line}: magaca degmada ama code-ka degmada ayaa maqan/khaldan.`);continue;}
+    if((ward&&!wardCode)||(!ward&&wardCode)){issues.push(`Saf ${line}: magaca waaxda iyo code-keeda waa inay labaduba buuxaan ama labaduba bannaanaadaan.`);continue;}
+    if((branch&&!branchCode)||(!branch&&branchCode)){issues.push(`Saf ${line}: magaca laanta iyo code-keeda waa inay labaduba buuxaan ama labaduba bannaanaadaan.`);continue;}
+    if(branch&&!ward){issues.push(`Saf ${line}: laan lama gelin karo iyadoo aan waax la sheegin.`);continue;}
+    if(ward&&!validShortCode(wardCode)){issues.push(`Saf ${line}: code-ka waaxda waa inuu noqdaa laba xaraf ama lambar.`);continue;}
+    if(branch&&!validShortCode(branchCode)){issues.push(`Saf ${line}: code-ka laanta waa inuu noqdaa laba xaraf ama lambar.`);continue;}
+
+    const districtKey=geoFoldName(district);
+    if(districtCodeOwners.has(districtCode)&&districtCodeOwners.get(districtCode)!==districtKey){issues.push(`Saf ${line}: code-ka degmada ${districtCode} laba degmo ayuu ku soo noqday.`);continue;}
+    districtCodeOwners.set(districtCode,districtKey);
+    if(!districts[districtKey])districts[districtKey]={name:district,region:'Banaadir',code:districtCode,w:{}};
+    const d=districts[districtKey];
+    if(d.name!==district&&d.code!==districtCode){issues.push(`Saf ${line}: magaca degmada isku dhow yahay balse code-ku isma waafaqo.`);continue;}
+    if(d.code!==districtCode){issues.push(`Saf ${line}: degmada ${esc(district)} waxay leedahay in ka badan hal code.`);continue;}
+    if(ward){
+      const wardKey=geoFoldName(ward);
+      const existingWardCodeOwners=Object.entries(d.w).find(([k,v])=>v.code===wardCode&&k!==wardKey);
+      if(existingWardCodeOwners){issues.push(`Saf ${line}: code-ka waaxda ${wardCode} ayaa ku celcelis ah gudaha degmada ${esc(district)}.`);continue;}
+      if(!d.w[wardKey])d.w[wardKey]={name:ward,code:wardCode,l:{}};
+      const w=d.w[wardKey];
+      if(w.code!==wardCode){issues.push(`Saf ${line}: waaxda ${esc(ward)} waxay leedahay in ka badan hal code.`);continue;}
+      if(branch){
+        const branchKey=geoFoldName(branch);
+        const existingBranchCodeOwners=Object.entries(w.l).find(([k,v])=>v===branchCode&&k!==branchKey);
+        if(existingBranchCodeOwners){issues.push(`Saf ${line}: code-ka laanta ${branchCode} ayaa ku celcelis ah gudaha waaxda ${esc(ward)}.`);continue;}
+        if(w.l[branchKey]&&w.l[branchKey]!==branchCode){issues.push(`Saf ${line}: laanta ${esc(branch)} waxay leedahay in ka badan hal code.`);continue;}
+        if(!w.l[branchKey]){w.l[branchKey]=branchCode;branchCount++;}
+      }
+    }
+    acceptedRows++;
+  }
+  if(issues.length){
+    const shown=issues.slice(0,8).map(esc).join('<br>');
+    return banaadirExcelResult(`<b>Upload lama samayn.</b> Waxaa jira ${issues.length} khalad. Sax Excel-ka kadib mar kale soo geli.<br>${shown}${issues.length>8?`<br>Iyo ${issues.length-8} khalad oo kale.`:''}`,true);
+  }
+  const districtList=Object.values(districts);
+  if(!districtList.length||!acceptedRows)return banaadirExcelResult('Xog sax ah lagama helin sheet-ka. Hubi in columns-ka iyo safafku buuxaan.',true);
+
+  const oldGeo=GEO,oldRegions=REGIONS.slice();
+  const importedNames=new Set(districtList.map(d=>geoFoldName(d.name)));
+  for(const [name,d] of Object.entries(GEO)){
+    const isBanaadir=(d.region||'Banaadir').toLowerCase()==='banaadir';
+    if(!isBanaadir&&importedNames.has(geoFoldName(name))){
+      return banaadirExcelResult(`Upload lama samayn. Degmada "${esc(name)}" waxay hore ugu jirtaa gobol kale. Magaca waa inuu gaar u ahaadaa.`,true);
+    }
+  }
+  const outside={};
+  Object.entries(GEO).forEach(([name,d])=>{if((d.region||'Banaadir').toLowerCase()!=='banaadir')outside[name]=d;});
+  const outsideCodes=new Set(Object.values(outside).map(d=>cleanCode(d.code)).filter(Boolean));
+  const conflict=districtList.find(d=>outsideCodes.has(d.code));
+  if(conflict)return banaadirExcelResult(`Upload lama samayn. Code-ka degmada ${esc(conflict.code)} waxaa hore u isticmaala gobol kale.`,true);
+
+  const newGeo={...outside};
+  districtList.forEach(d=>{
+    const wards={};
+    Object.values(d.w).forEach(w=>{
+      const branches={};
+      Object.entries(w.l).forEach(([key,code])=>{
+        const originalName=rows.map(r=>banaadirHeaderValue(r,['Laan','Laanta','Magaca Laanta','Branch','Branch Name'])).find(n=>geoFoldName(n)===key)||key;
+        branches[originalName]=code;
+      });
+      wards[w.name]={code:w.code,l:branches};
+    });
+    newGeo[d.name]={region:'Banaadir',code:d.code,w:wards};
+  });
+  const oldBanaadirCount=Object.values(GEO).filter(d=>(d.region||'Banaadir').toLowerCase()==='banaadir').length;
+  const confirmed=confirm(`Waxaad soo gelinaysaa ${districtList.length} degmo, ${districtList.reduce((n,d)=>n+Object.keys(d.w).length,0)} waax iyo ${branchCount} laan.\n\nTani waxay beddelaysaa dhammaan liiska goobaha Banaadir ee browser-kan (${oldBanaadirCount} degmo oo hore). Gobollada kale iyo diiwaannada guryaha lama tirtirayo.\n\nMa hubtaa inaad sii waddo?`);
+  if(!confirmed)return banaadirExcelResult('Upload waa la joojiyey. Xogtii hore waxba lagama beddelin.');
+  GEO=newGeo;
+  if(!REGIONS.some(r=>geoFoldName(r)==='banaadir'))REGIONS.push('Banaadir');
+  if(!persistGeo()){
+    GEO=oldGeo;REGIONS=oldRegions;
+    return banaadirExcelResult('Kaydinta browser-ka way fashilantay. Xogtii hore waa la soo celiyey.',true);
+  }
+  REGIONS.sort((a,b)=>a.localeCompare(b,'so'));
+  refreshGeoManager();
+  input.value='';
+  const totalWards=districtList.reduce((n,d)=>n+Object.keys(d.w).length,0);
+  banaadirExcelResult(`<b>Excel-ka Gobolka Banaadir waa la soo geliyey.</b> ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan ayaa la kaydiyey. Xogtii hore ee Banaadir waa la beddelay; gobollada kale waa la ilaaliyey.`);
+}
+
 const geoMsg=(m,isWarning=false)=>$('m-geo-msg').innerHTML=m?`<div class="msg ${isWarning?'warn':''}">${m}</div>`:'';
 function districtsFor(region){return Object.keys(GEO).filter(n=>(GEO[n].region||'Banaadir')===region)}
 function refreshGeoManager(){
@@ -2505,12 +2581,9 @@ $('m-add-ward').onclick=addWard;
 $('m-add-branch').onclick=addBranch;
 setupGeoAutocomplete('m-w-name','m-w-code',getGeoWardCatalog,'ward');
 setupGeoAutocomplete('m-b-name','m-b-code',getGeoBranchCatalog,'branch');
-$('m-csv-banaadir-upload').onclick=importBanaadirCsv;
-$('m-csv-banaadir-template').onclick=downloadBanaadirTemplate;
-$('m-csv-district-upload').onclick=()=>importGeoCsv('district');
-$('m-csv-ward-upload').onclick=()=>importGeoCsv('ward');
-$('m-csv-district-template').onclick=()=>csvDownloadTemplate('district');
-$('m-csv-ward-template').onclick=()=>csvDownloadTemplate('ward');
+$('m-banaadir-excel-upload').onclick=importBanaadirExcel;
+$('m-banaadir-excel-template').onclick=downloadBanaadirExcelTemplate;
+
 $('m-geo-filter').addEventListener('input',renderGeoTree);
 
 function codes(){const region=$('f-r').value,dn=$('f-d').value,wn=$('f-w').value,ln=$('f-l').value;if(!region||!dn||!wn||!ln)return null;
