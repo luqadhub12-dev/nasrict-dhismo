@@ -747,10 +747,10 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 .nas-gis-grid article b{font-size:.91rem;line-height:1.25}
 .nas-gis-grid article small{margin-top:4px;color:var(--mut);font-size:.78rem;line-height:1.4}
 .nas-gis-grid article em{margin-top:7px;color:#8b6a1d;font-style:normal;font-size:.7rem;font-weight:800}
-.nas-gps-disclosure{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px;border:1px solid #d7b65c;border-radius:9px;background:#fff9e9;color:#243650}
+.nas-gps-disclosure{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:7px 9px;border:1px solid #dbe3ec;border-radius:7px;background:#f8fafc;color:#526174}
 .nas-gps-disclosure input{width:18px;min-width:18px;height:18px;margin:2px 0 0;accent-color:#18365c}
-.nas-gps-disclosure label{font-size:.88rem;line-height:1.45}
-.nas-gps-disclosure strong{display:block;margin-bottom:3px}
+.nas-gps-disclosure label{font-size:.76rem;line-height:1.35}
+.nas-gps-disclosure strong{display:block;margin-bottom:2px}
 @media(max-width:650px){.nas-gis-grid{grid-template-columns:1fr}.nas-gis-grid article{padding:10px}}
 
 /* NASRICT UPDATE: A4 Portrait certificate and compact mobile form */
@@ -1734,11 +1734,9 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
         <img id="pv-building" class="pv hide" alt="Sawirka hantida"><div class="st" id="st-building">Weli sawir lama gelin.</div></div>
     </div>
     <div id="ph-msg"></div>
-    <div class="nas-gps-disclosure">
+    <div class="nas-gps-disclosure" aria-label="Xaqiijinta xogta goobta">
       <input id="f-gps-ack" type="checkbox" aria-describedby="gps-data-notice">
-      <label for="f-gps-ack" id="gps-data-notice"><strong>Ogeysiis ku saabsan xogta goobta</strong>
-        Marka diiwaanka la kaydiyo, goobta hantida (GPS) waxaa loo kaydinayaa aqoonsiga cinwaanka, GIS, qorshaynta adeegyada, gaarsiinta badeecadaha iyo codsiyada gurmadka. Coordinates-ka saxda ah laguma muujiyo foomka, liiska ama shahaadada. Shahaadadu waxay muujin kartaa Plus Code, qofka haystana isagaa go'aansanaya inuu la wadaago. Waxaan xaqiijinayaa in qofka ay xogtu khusayso la wargeliyey, ama ay jirto awood sharci oo oggolaanaysa ururinta goobta hantida.
-      </label>
+      <label for="f-gps-ack" id="gps-data-notice">Waxaan xaqiijinayaa in qofka ay xogtu khusayso la wargeliyey in goobta hantida (GPS) la kaydinayo, ama ay jirto awood sharci oo oggolaanaysa kaydinta.</label>
     </div>
     <label id="gps-refresh-wrap" class="nas-gps-disclosure hide" style="background:#f3f7fb;border-color:var(--line)">
       <input id="f-gps-refresh" type="checkbox">
@@ -3073,30 +3071,61 @@ function resetRegistrationForm(notice=''){
 }
 
 
-/* ===== GPS: waxaa la qaadaa MARKA LA KAYDINAYO ===== */
-/* GPS saxnaan fiican: ururi cabbirro badan, kadib dooro kii ugu saxnaanta badnaa. */
+/* ===== GPS HIGH ACCURACY: cabbirro badan, waqtiga sugitaanka la kordhiyey ===== */
+/* Browser-ka waxaa laga codsanayaa high accuracy. Waxaan sugaynaa cabbirro isdaba joog ah,
+   waxaanan dooranaynaa kii qalabku ku sheegay inuu ugu saxan yahay. Tani ma beddelayso qalab survey-grade ah. */
 const getPos=()=>new Promise((resolve,reject)=>{
   if(!navigator.geolocation){reject(new Error('no gps'));return;}
-  let best=null,watchId=null,finished=false,goodTimer=null;
-  const finish=()=>{
-    if(finished)return;
-    finished=true;clearTimeout(maxTimer);
-    if(goodTimer)clearTimeout(goodTimer);
+  const started=Date.now();
+  let best=null,watchId=null,finished=false,lastImprovedAt=started,sampleCount=0;
+  let maxTimer=null;
+  const cleanup=()=>{
+    if(maxTimer!==null)clearTimeout(maxTimer);
     if(watchId!==null)navigator.geolocation.clearWatch(watchId);
-    if(best)resolve(best);else reject(new Error('GPS lama helin'));
   };
-  const maxTimer=setTimeout(finish,45000);
+  const finish=(err)=>{
+    if(finished)return;
+    finished=true;cleanup();
+    if(best)resolve(best);
+    else reject(err||Object.assign(new Error('GPS lama helin'),{code:3}));
+  };
+  const maybeFinish=()=>{
+    if(!best||finished)return;
+    const elapsed=Date.now()-started;
+    const noImprovement=Date.now()-lastImprovedAt;
+    // Ugu yaraan 20 ilbiriqsi sug, xitaa haddii cabbir fiican si degdeg ah u yimaado.
+    if(elapsed<20000||sampleCount<3)return;
+    // Saxnaan sare: jooji marka natiijadu wanaagsan tahay oo aysan sii hagaagin.
+    if(best.acc<=8&&noImprovement>=10000)return finish();
+    if(best.acc<=15&&elapsed>=30000&&noImprovement>=12000)return finish();
+    if(best.acc<=30&&elapsed>=45000&&noImprovement>=12000)return finish();
+    if(best.acc<=50&&elapsed>=60000&&noImprovement>=12000)return finish();
+  };
+  maxTimer=setTimeout(()=>finish(),75000);
   try{
     watchId=navigator.geolocation.watchPosition(
       p=>{
-        const candidate={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),capturedAt:new Date(p.timestamp||Date.now()).toISOString()};
-        if(!best||candidate.acc<best.acc)best=candidate;
-        if(candidate.acc<=30&&!goodTimer)goodTimer=setTimeout(finish,3000);
+        const c=p.coords;
+        if(!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)||!Number.isFinite(c.accuracy)||c.accuracy<=0)return;
+        sampleCount++;
+        const candidate={
+          lat:+c.latitude.toFixed(7),
+          lng:+c.longitude.toFixed(7),
+          acc:+c.accuracy.toFixed(1),
+          capturedAt:new Date(p.timestamp||Date.now()).toISOString()
+        };
+        // Qaado cabbirka ugu saxnaanta badan, hana ku beddelin cabbir ka liita.
+        if(!best||candidate.acc<best.acc-0.1){best=candidate;lastImprovedAt=Date.now();}
+        maybeFinish();
       },
-      err=>{if(!best){clearTimeout(maxTimer);reject(err)}},
-      {enableHighAccuracy:true,timeout:45000,maximumAge:0}
+      err=>{
+        // Haddii oggolaanshaha la diido, jooji. Khalad signal/timeout ahna sii sug haddii cabbir hore jiro.
+        if(err&&err.code===1)finish(err);
+        else if(!best&&err&&err.code===2)finish(err);
+      },
+      {enableHighAccuracy:true,timeout:80000,maximumAge:0}
     );
-  }catch(err){clearTimeout(maxTimer);reject(err)}
+  }catch(err){finish(err)}
 });
 const inBanaadir=g=>g.lat>BANAADIR.lat[0]&&g.lat<BANAADIR.lat[1]&&g.lng>BANAADIR.lng[0]&&g.lng<BANAADIR.lng[1];
 /* Xadka qiyaasta guud ee Soomaaliya; ma beddelayo xuduudaha rasmiga ah ee gobol/degmo. */
@@ -3143,7 +3172,7 @@ $('btn-save').onclick=async()=>{
       return bad('Goobta lama qaban. Fadlan joog goobta hantida, furo Location, kadibna mar kale riix Kaydi. Browser-ku waa inuu oggolaadaa Location.');
     }
   }
-  if(!g.retained&&!g.manual&&g.acc&&g.acc>100){btn.disabled=false;return bad(`GPS-ku ma helin saxnaan ku filan (±${g.acc} m). U dhaqaaq meel bannaan oo mar kale isku day.`)}
+  if(!g.retained&&!g.manual&&g.acc&&g.acc>50){btn.disabled=false;return bad(`GPS-ku wali ma gaarin saxnaan ku filan (±${g.acc} m). Saxnaanta ugu badan ee lagu aqbalo kaydinta otomaatiga ah waa 50 mitir. U dhaqaaq meel bannaan, telefoonka si deggan u qabo, sug GPS-ka inuu hagaago, kadibna mar kale riix Kaydi.`)}
   if(!inSelectedRegion(g)){btn.disabled=false;return bad($('f-r').value==='Banaadir'?'Goobtan kuma jirto xadka qiyaasta Banaadir. Hubi goobta hantida.':'Coordinates-ku kama muuqdaan xadka qiyaasta Soomaaliya. Hubi goobta hantida.') }
   setGps(g);locUI('granted');
   const code=c.d+c.w+c.l,near=houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015).map(h=>h.id);
@@ -3151,7 +3180,7 @@ $('btn-save').onclick=async()=>{
   const newHouse={...(existingEdit||{}),id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
     gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,floorArea:($('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'&&Number($('f-floors').value)>0&&Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)*Number($('f-floors').value)).toFixed(2)):null,boundaries:{north:$('f-bound-n').value.trim(),south:$('f-bound-s').value.trim(),east:$('f-bound-e').value.trim(),west:$('f-bound-w').value.trim()},people:pp.list,
     lat:g.lat,lng:g.lng,acc:g.acc||null,pc:encode(g.lat,g.lng),
-    gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.editedCoordinates?'manual-coordinate-edit':(g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy')),quality:g.acc==null?'unknown':g.acc<=10?'high':g.acc<=30?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
+    gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.editedCoordinates?'manual-coordinate-edit':(g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy-multi-sample')),quality:g.acc==null?'unknown':g.acc<=5?'excellent':g.acc<=10?'high':g.acc<=20?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
     status:existingEdit?'submitted':'submitted',
     photos:{owner:photos.owner||(existingEdit&&existingEdit.photos&&existingEdit.photos.owner),building:photos.building||(existingEdit&&existingEdit.photos&&existingEdit.photos.building)},
     date:existingEdit?existingEdit.date:new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString()};
