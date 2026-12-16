@@ -1717,7 +1717,7 @@ header.nas-topbar{background:#fff!important;color:var(--nas-ink)!important;min-h
 
   <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
     <h2>Excel / CSV Import, Gobolka Banaadir</h2>
-    <p class="st">Hal mar dooro hal ama dhowr fayl oo Excel (.xlsx) ama CSV ah. Xogta dhammaan faylasha waa la isku geeynayaa ka hor inta aan Banaadir la cusboonaysiin.</p>
+    <p class="st">Hal mar dooro hal ama dhowr fayl oo Excel (.xlsx) ama CSV ah. Excel leh laamo badan oo ku kala jira tiirar kala duwan sidoo kale waa la akhrinayaa. Xogta faylasha waa la isku geeynayaa ka hor inta aan Banaadir la cusboonaysiin.</p>
     <div class="nas-csv-box">
       <h3>1. Soo geli xogta Gobolka Banaadir</h3>
       <label for="m-banaadir-excel-file">Dooro faylasha Banaadir (.xlsx ama .csv), hal ama dhowr</label>
@@ -2390,6 +2390,48 @@ function parseBanaadirCsv(text){
   if(field.length||row.length){row.push(field.replace(/\r$/,''));rows.push(row);}
   return rows;
 }
+function banaadirRowsFromMatrix(matrix,fileName){
+  const headerIndex=matrix.slice(0,20).findIndex(line=>{
+    const keys=(line||[]).map(geoHeaderKey);
+    const district=keys.some(k=>(k.includes('degmo')||k.includes('district'))&&!k.includes('code'));
+    const districtCode=keys.some(k=>(k.includes('degmocode')||k.includes('districtcode')));
+    return district&&districtCode;
+  });
+  if(headerIndex<0)throw new Error(`Faylka "${fileName}": lama helin cinwaannada Degmo iyo Degmo Code.`);
+  const headers=(matrix[headerIndex]||[]).map(v=>String(v||'').trim());
+  const keys=headers.map(geoHeaderKey);
+  const findIndex=fn=>keys.findIndex(fn);
+  const districtI=findIndex(k=>(k.includes('degmo')||k.includes('district'))&&!k.includes('code'));
+  const districtCodeI=findIndex(k=>k.includes('degmocode')||k.includes('districtcode'));
+  const regionI=findIndex(k=>k==='gobol'||k==='gobolka'||k==='region');
+  const wardI=findIndex(k=>(k.includes('waax')||k.includes('division'))&&!k.includes('code'));
+  const wardCodeI=findIndex(k=>k.includes('waaxcode')||k.includes('divisioncode'));
+  const branchIs=keys.map((k,i)=>((k.includes('laan')||k.includes('branch'))&&!k.includes('code'))?i:-1).filter(i=>i>=0);
+  const branchCodeIs=keys.map((k,i)=>((k.includes('laancode')||k.includes('branchcode'))?i:-1)).filter(i=>i>=0);
+  const data=matrix.slice(headerIndex+1),out=[];
+  let previous={region:'',district:'',districtCode:'',ward:'',wardCode:''};
+  for(let ri=0;ri<data.length;ri++){
+    const line=data[ri]||[];
+    const value=i=>i>=0?String(line[i]??'').trim():'';
+    let region=value(regionI)||previous.region||'Banaadir';
+    let district=value(districtI)||previous.district;
+    let districtCode=value(districtCodeI)||previous.districtCode;
+    let ward=value(wardI)||previous.ward;
+    let wardCode=value(wardCodeI)||previous.wardCode;
+    if(region)previous.region=region;
+    if(district){previous.district=district;previous.districtCode=districtCode;}
+    if(ward){previous.ward=ward;previous.wardCode=wardCode;}
+    const common={'Gobol':region,'Degmo':district,'Degmo Code':districtCode,'Waax':ward,'Waax Code':wardCode};
+    let foundBranch=false;
+    const pairCount=Math.max(branchIs.length,branchCodeIs.length);
+    for(let j=0;j<pairCount;j++){
+      const branch=value(branchIs[j]??-1),branchCode=value(branchCodeIs[j]??-1);
+      if(branch||branchCode){out.push({...common,'Laan':branch,'Laan Code':branchCode});foundBranch=true;}
+    }
+    if(!foundBranch && (district||districtCode||ward||wardCode))out.push({...common,'Laan':'','Laan Code':''});
+  }
+  return out;
+}
 
 async function importBanaadirExcel(){
   const input=$('m-banaadir-excel-file'),files=Array.from(input&&input.files?input.files:[]);
@@ -2399,17 +2441,7 @@ async function importBanaadirExcel(){
     for(const file of files){
       if(!/\.(xlsx|csv)$/i.test(file.name))throw new Error(`Faylka "${file.name}" lama aqbalo. Isticmaal .XLSX ama .CSV.`);
       const matrix=/\.csv$/i.test(file.name)?parseBanaadirCsv(await file.text()):await readBanaadirXlsx(file);
-      const headerIndex=matrix.slice(0,12).findIndex(line=>{
-        const keys=(line||[]).map(geoHeaderKey);
-        const hasDistrict=keys.some(k=>['degmo','degmada','magacadegmo','district','districtname'].includes(k));
-        const hasDistrictCode=keys.some(k=>['degmocode','koodhkadegmada','koodhdegmo','districtcode'].includes(k));
-        return hasDistrict&&hasDistrictCode;
-      });
-      if(headerIndex<0)throw new Error(`Faylka "${file.name}": lama helin cinwaannada Degmo iyo Degmo Code.`);
-      const headers=matrix[headerIndex].map(v=>String(v||'').trim());
-      const fileRows=matrix.slice(headerIndex+1).map(line=>{
-        const item={};headers.forEach((h,index)=>{if(h)item[h]=line[index]??''});return item;
-      }).filter(item=>Object.values(item).some(v=>String(v??'').trim()!==''));
+      const fileRows=banaadirRowsFromMatrix(matrix,file.name);
       if(!fileRows.length)throw new Error(`Faylka "${file.name}" xog ma leh.`);
       rows.push(...fileRows);
     }
