@@ -1,13 +1,49 @@
 <?php
-// routes/api.php ku dar: require __DIR__.'/dhismo.php';   (Sanctum: App iyo Web labadaba isla API)
+
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HouseController;
+use App\Http\Controllers\Api\LocationController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth:sanctum', 'throttle:120,1'])->prefix('houses')->group(function () {
-    Route::get('stats', [HouseController::class, 'stats']);
-    Route::get('check', [HouseController::class, 'check']);
-    Route::get('/', [HouseController::class, 'index']);
-    Route::post('/', [HouseController::class, 'store']);
-    Route::post('{house}/photos', [HouseController::class, 'photo']);
-    Route::post('{house}/verify', [HouseController::class, 'verify']);
+// Login is token-based. The browser never needs the Neon connection string.
+Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// Public read-only list: needed so all registration devices get the shared location dropdowns.
+Route::get('locations/public', [LocationController::class, 'publicIndex'])->middleware('throttle:120,1');
+
+Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+    Route::get('auth/me', [AuthController::class, 'me']);
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+
+    // Shared location tree used by the registration form and admin manager.
+    Route::prefix('locations')->group(function () {
+        Route::get('/', [LocationController::class, 'index']);
+        Route::post('import', [LocationController::class, 'import']);
+
+        Route::post('regions', [LocationController::class, 'storeRegion']);
+        Route::put('regions', [LocationController::class, 'updateRegion']);
+        Route::delete('regions', [LocationController::class, 'deleteRegion']);
+
+        Route::post('districts', [LocationController::class, 'storeDistrict']);
+        Route::put('districts', [LocationController::class, 'updateDistrict']);
+        Route::delete('districts', [LocationController::class, 'deleteDistrict']);
+
+        Route::post('wards', [LocationController::class, 'storeWard']);
+        Route::put('wards', [LocationController::class, 'updateWard']);
+        Route::delete('wards', [LocationController::class, 'deleteWard']);
+
+        Route::post('branches', [LocationController::class, 'storeBranch']);
+        Route::put('branches', [LocationController::class, 'updateBranch']);
+        Route::delete('branches', [LocationController::class, 'deleteBranch']);
+    });
+
+    // Existing building registration API, retained.
+    Route::prefix('houses')->group(function () {
+        Route::get('stats', [HouseController::class, 'stats']);
+        Route::get('check', [HouseController::class, 'check']);
+        Route::get('/', [HouseController::class, 'index']);
+        Route::post('/', [HouseController::class, 'store']);
+        Route::post('{house}/photos', [HouseController::class, 'photo']);
+        Route::post('{house}/verify', [HouseController::class, 'verify']);
+    });
 });

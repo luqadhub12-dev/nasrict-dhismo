@@ -7,8 +7,21 @@ return new class extends Migration {
     public function up(): void
     {
         // Jadwalka hore (districts, sub_districts, laans) waa la haynayaa; kaliya ku dar xaddidaad
-        Schema::table('laans', fn (Blueprint $t) => $t->unique(['sub_district_id', 'code'], 'uq_laan_code'));
-        Schema::table('sub_districts', fn (Blueprint $t) => $t->unique(['district_id', 'code'], 'uq_waax_code'));
+        // Avoid duplicate unique indexes when a previous deployment created them before failing.
+        $laanIndexExists = collect(Schema::getIndexes('laans'))->contains(
+            fn (array $index) => ($index['unique'] ?? false)
+                && array_values($index['columns'] ?? []) === ['sub_district_id', 'code']
+        );
+        if (! $laanIndexExists) {
+            Schema::table('laans', fn (Blueprint $t) => $t->unique(['sub_district_id', 'code'], 'uq_laan_code'));
+        }
+        $wardIndexExists = collect(Schema::getIndexes('sub_districts'))->contains(
+            fn (array $index) => ($index['unique'] ?? false)
+                && array_values($index['columns'] ?? []) === ['district_id', 'code']
+        );
+        if (! $wardIndexExists) {
+            Schema::table('sub_districts', fn (Blueprint $t) => $t->unique(['district_id', 'code'], 'uq_waax_code'));
+        }
 
         Schema::create('building_houses', function (Blueprint $t) {
             $t->id();
