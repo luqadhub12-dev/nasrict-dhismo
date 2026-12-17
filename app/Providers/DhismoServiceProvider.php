@@ -14,7 +14,6 @@ class DhismoServiceProvider extends ServiceProvider
     {
         Gate::policy(BuildingHouse::class, BuildingHousePolicy::class);
         $this->commands([ImportLegacyHouses::class]);
-        $this->loadRoutesFrom(base_path('routes/dhismo.php'));
         $this->loadViewsFrom(resource_path('views'), 'dhismo');
 
         // Sawirrada waa gaar: kaliya isticmaale xaq leh
