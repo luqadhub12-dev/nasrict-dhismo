@@ -1711,6 +1711,328 @@ button .ui-en{font-size:.70em!important}
 @media(max-width:560px){.nas-geo-modal{padding:8px}.nas-geo-modal-card{padding:16px}}
 </style>
 
+
+<style id="nasrict-certificate-reference-layout">
+/* Full-screen preview: hide the app shell while the certificate is open. */
+body.certificate-preview-active { overflow:hidden!important; background:#fff!important; }
+body.certificate-preview-active #letter {
+  position:fixed!important; inset:0!important; z-index:100000!important;
+  display:block!important; visibility:visible!important;
+  box-sizing:border-box!important; width:100vw!important; max-width:none!important;
+  height:100dvh!important; max-height:100dvh!important;
+  margin:0!important; padding:clamp(8px,1.6vw,20px)!important;
+  overflow-x:hidden!important; overflow-y:auto!important;
+  border:0!important; background:#fff!important;
+  overscroll-behavior:contain!important;
+}
+body.certificate-preview-active #letter .certificate { margin:0 auto!important; }
+body.certificate-preview-active #letter .cert-actions { margin:12px auto 22px!important; }
+/* Certificate-only presentation: fixed portrait composition, proportional on every screen. */
+#letter {
+  width:100%!important; max-width:100%!important; min-width:0!important;
+  margin:0 auto!important; padding:0!important; overflow:visible!important;
+}
+#letter > .noprint:not(.cert-actions) { display:none!important; }
+#letter .certificate {
+  container-type:inline-size;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  gap:1.35cqw!important;
+  width:min(100%,900px)!important;
+  max-width:900px!important; min-width:0!important;
+  height:auto!important; min-height:0!important; max-height:none!important;
+  aspect-ratio:3 / 4!important;
+  margin:0 auto!important;
+  padding:2.1cqw!important;
+  border:0.78cqw double #c99a26!important;
+  border-radius:1.1cqw!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  color:#10233f!important;
+  box-shadow:0 3px 14px #00012!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+#letter .cert-top {
+  position:relative!important; flex:none!important;
+  text-align:center!important;
+  padding:0 10.5cqw 1.25cqw!important;
+  margin:0!important;
+  min-width:0!important;
+}
+#letter .cert-emblem {
+  display:block!important; width:10.2cqw!important; height:10.2cqw!important;
+  max-width:none!important; object-fit:contain!important;
+  margin:0 auto .35cqw!important;
+}
+#letter .cert-republic {
+  font-size:clamp(6px,1.75cqw,16px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:.035em!important; color:#102b52!important;
+  margin:.25cqw auto .6cqw!important; white-space:nowrap!important;
+}
+#letter .cert-title {
+  display:block!important; width:100%!important;
+  font-size:clamp(8px,3.25cqw,29px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:-.015em!important; color:#102b52!important;
+  margin:0 auto!important; white-space:nowrap!important;
+  overflow:hidden!important; text-overflow:clip!important;
+}
+#letter .cert-subtitle {
+  display:inline-block!important;
+  margin:.75cqw auto 0!important;
+  padding:.65cqw 3.3cqw!important;
+  border-bottom:.35cqw solid #d6aa3f!important;
+  background:#102e59!important; color:#fff!important;
+  font-size:clamp(6px,1.9cqw,17px)!important;
+  line-height:1.08!important; font-weight:800!important;
+  white-space:nowrap!important;
+}
+#letter .cert-holo {
+  position:absolute!important; right:.9cqw!important; top:.2cqw!important;
+  width:9.2cqw!important; height:9.2cqw!important;
+  margin:0!important; border-radius:1.7cqw!important;
+  overflow:hidden!important;
+}
+#letter .cert-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,2.08fr) minmax(0,.96fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  gap:1.3cqw!important;
+  width:100%!important; height:100%!important;
+  min-width:0!important; min-height:0!important;
+  margin:0!important; align-items:stretch!important;
+}
+#letter .cert-details {
+  grid-column:1!important; grid-row:1!important;
+  width:100%!important; min-width:0!important;
+  align-self:start!important;
+  border:1px solid #9aa8bb!important;
+  border-radius:1.7cqw!important;
+  overflow:hidden!important;
+  background:#f8fafc!important;
+}
+#letter .cert-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,48%) minmax(0,52%)!important;
+  align-items:center!important;
+  min-height:3.05cqw!important;
+  border-bottom:1px solid #c6cfda!important;
+  break-inside:avoid!important;
+  background:#fff!important;
+}
+#letter .cert-row:nth-child(even) { background:#eef2f7!important; }
+#letter .cert-row:last-child { border-bottom:0!important; }
+#letter .cert-label {
+  display:flex!important; flex-direction:row!important;
+  align-items:baseline!important; justify-content:flex-start!important;
+  gap:.45cqw!important; min-width:0!important;
+  padding:.45cqw .8cqw!important;
+  font-size:clamp(5.5px,1.55cqw,14px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  color:#152c4b!important; white-space:nowrap!important;
+  overflow:hidden!important;
+}
+#letter .cert-label small {
+  display:inline!important; flex:none!important;
+  margin:0!important; padding:0!important;
+  font-size:clamp(4.5px,.95cqw,9px)!important;
+  line-height:1.05!important; font-weight:500!important;
+  color:#33465e!important; white-space:nowrap!important;
+}
+#letter .cert-value {
+  min-width:0!important; padding:.45cqw .7cqw!important;
+  font-size:clamp(6px,1.7cqw,15.5px)!important;
+  line-height:1.08!important; font-weight:800!important;
+  color:#14233f!important; white-space:nowrap!important;
+  overflow:hidden!important; text-overflow:clip!important;
+}
+#letter .cert-photos {
+  grid-column:2!important; grid-row:1 / span 2!important;
+  display:flex!important; flex-direction:column!important;
+  align-items:stretch!important; justify-content:flex-start!important;
+  gap:1cqw!important; width:100%!important; height:100%!important;
+  min-width:0!important; min-height:0!important;
+}
+#letter .cert-photo-wrap {
+  display:flex!important; flex-direction:column!important;
+  width:100%!important; min-width:0!important;
+  overflow:hidden!important; border:1px solid #d0ad4a!important;
+  border-radius:1.5cqw!important; background:#fff!important;
+}
+#letter .cert-photo-caption {
+  display:block!important; width:100%!important;
+  padding:.65cqw .35cqw!important;
+  background:#102e59!important; color:#fff!important;
+  text-align:center!important; font-size:clamp(5px,1.45cqw,13px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-photo {
+  display:block!important; width:100%!important;
+  height:20.5cqw!important; min-height:0!important; max-height:none!important;
+  object-fit:cover!important; background:#edf1f5!important;
+}
+#letter .cert-person { object-position:center center!important; }
+#letter .cert-building { height:19cqw!important; object-position:center center!important; }
+#letter .cert-photo-wrap > div.cert-photo {
+  display:grid!important; place-items:center!important; text-align:center!important;
+  padding:1cqw!important; color:#607080!important;
+  font-size:clamp(5px,1.1cqw,10px)!important; line-height:1.15!important;
+}
+#letter .cert-building-barcode {
+  display:block!important; position:static!important;
+  width:100%!important; max-width:none!important;
+  padding:.8cqw .5cqw!important; margin:0!important;
+  text-align:center!important; overflow:hidden!important;
+  border:0!important; border-top:1px solid #d6ae50!important;
+  background:#fff!important;
+}
+#letter .cert-building-barcode .cert-bars {
+  display:block!important; width:90%!important; height:3.1cqw!important;
+  max-width:100%!important; margin:0 auto .35cqw!important;
+}
+#letter .cert-building-barcode .cert-barcode-label {
+  margin-top:.3cqw!important; font-size:clamp(5px,1.05cqw,10px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:.04em!important; color:#263f61!important;
+}
+#letter .cert-building-barcode .cert-barcode-code {
+  margin-top:.3cqw!important; font-size:clamp(6px,1.55cqw,14px)!important;
+  line-height:1.1!important; font-weight:900!important;
+  color:#10233f!important; white-space:nowrap!important;
+}
+#letter .cert-building-barcode .cert-barcode-meta { display:none!important; }
+#letter .cert-bottom {
+  display:block!important; width:100%!important;
+  margin:.35cqw 0 0!important; padding:.5cqw .3cqw 0!important;
+  border:0!important; text-align:center!important;
+}
+#letter .cert-sign {
+  font-size:clamp(6px,1.55cqw,14px)!important;
+  line-height:1.18!important; font-weight:900!important;
+  color:#0e1d38!important; text-align:center!important;
+}
+#letter .cert-sign small {
+  font-size:clamp(5px,1.2cqw,11px)!important;
+  font-weight:700!important;
+}
+#letter .cert-seal { display:none!important; }
+#letter .cert-side {
+  grid-column:1!important; grid-row:2!important;
+  display:flex!important; flex-direction:column!important;
+  justify-content:space-around!important; align-items:stretch!important;
+  width:100%!important; min-width:0!important; min-height:0!important;
+  padding:1.45cqw!important; gap:.75cqw!important;
+  border:1px solid #d1a332!important; border-radius:1.8cqw!important;
+  background:#102e59!important; color:#fff!important;
+  overflow:hidden!important;
+}
+#letter .cert-code-title {
+  width:100%!important; margin:0!important;
+  color:#fff!important; text-align:center!important;
+  font-size:clamp(6px,1.9cqw,17px)!important;
+  line-height:1.08!important; font-weight:900!important;
+}
+#letter .cert-security {
+  width:100%!important; margin:0!important;
+  padding:.8cqw 1cqw!important;
+  border:1px solid #fff1b6!important; border-radius:3cqw!important;
+  background:linear-gradient(90deg,#f3d36e,#ffe89a,#c99a26)!important;
+  color:#102b52!important; text-align:center!important;
+  font-size:clamp(9px,3.35cqw,30px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-plate {
+  display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  width:100%!important; gap:.55cqw!important; margin:0!important;
+}
+#letter .cert-plate div {
+  display:flex!important; flex-direction:column!important;
+  align-items:center!important; justify-content:center!important;
+  min-width:0!important; min-height:5.6cqw!important;
+  padding:.55cqw .15cqw!important;
+  border:1px solid #d4dce6!important; border-radius:1cqw!important;
+  background:#f6f8fb!important; color:#132744!important;
+  font-size:clamp(5.5px,1.65cqw,15px)!important;
+  line-height:1.05!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-plate small {
+  display:block!important; margin-top:.2cqw!important;
+  font-size:clamp(4.5px,1.05cqw,9.5px)!important;
+  line-height:1.05!important; font-weight:700!important;
+}
+#letter .cert-location {
+  display:grid!important; grid-template-columns:17cqw minmax(0,1fr)!important;
+  align-items:center!important; gap:1.2cqw!important;
+  width:100%!important; min-width:0!important;
+  padding:1.2cqw!important; border:1px solid #d1a332!important;
+  border-radius:1.6cqw!important; background:#fff!important;
+}
+#letter .cert-qr {
+  display:grid!important; place-items:center!important;
+  width:16cqw!important; height:16cqw!important; min-width:0!important;
+  max-width:100%!important; overflow:hidden!important;
+  background:#fff!important;
+}
+#letter .cert-qr img,#letter .cert-qr canvas {
+  display:block!important; width:100%!important; height:100%!important;
+  max-width:100%!important; max-height:100%!important;
+}
+#letter .cert-location strong {
+  display:block!important; margin:0 0 .55cqw!important;
+  color:#102e59!important; font-size:clamp(6px,1.8cqw,16px)!important;
+  line-height:1.08!important; white-space:nowrap!important;
+}
+#letter .cert-location .cert-plus-code-value {
+  display:block!important; width:100%!important; box-sizing:border-box!important;
+  margin:0!important; padding:.8cqw .45cqw!important;
+  border:1px solid #d7b44e!important; border-radius:1.2cqw!important;
+  background:#fff0b8!important; color:#102e59!important;
+  text-align:center!important; font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(7px,2.75cqw,25px)!important;
+  line-height:1.1!important; font-weight:900!important;
+  letter-spacing:.025em!important; white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-side > div:last-child {
+  margin:0!important; color:#fff!important;
+  text-align:center!important; font-size:clamp(5px,1.22cqw,11px)!important;
+  line-height:1.15!important; font-weight:700!important;
+}
+#letter .cert-legal-notice {
+  width:100%!important; box-sizing:border-box!important;
+  margin:0!important; padding:1.3cqw 1.7cqw!important;
+  border:1px solid #c99a26!important; border-radius:1.8cqw!important;
+  background:#fff3cc!important; color:#17243a!important;
+  text-align:center!important; font-size:clamp(6px,1.7cqw,15px)!important;
+  line-height:1.2!important; font-weight:800!important;
+}
+#letter .cert-legal-heading {
+  margin:0 0 .4cqw!important; color:#102b52!important;
+  font-size:clamp(6px,1.85cqw,16.5px)!important;
+  line-height:1.08!important; font-weight:900!important;
+}
+#letter .cert-legal-notice p { margin:0!important; }
+#letter .cert-actions { width:min(100%,900px)!important; margin:12px auto!important; }
+@media print {
+  @page { size:A4 portrait; margin:5mm; }
+  html,body { width:100%!important; margin:0!important; padding:0!important; background:#fff!important; }
+  body.certificate-preview-active #letter { position:absolute!important; inset:0!important; height:auto!important; max-height:none!important; overflow:visible!important; padding:0!important; }
+  header,nav,main>section:not(#list),.noprint,.cert-actions { display:none!important; }
+  main,#list,#letter { display:block!important; width:100%!important; max-width:none!important; margin:0!important; padding:0!important; }
+  #letter .certificate {
+    width:200mm!important; max-width:200mm!important; height:266.67mm!important;
+    aspect-ratio:3 / 4!important; margin:0 auto!important;
+    box-shadow:none!important; break-inside:avoid!important; page-break-inside:avoid!important;
+    print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="nas-app-shell">
@@ -3891,12 +4213,13 @@ function openLetter(id){
   if(!h)return;
   const ck=checks(h),all=ck.every(c=>c[0]),L=$('letter');
   L.classList.remove('hide');
+  document.body.classList.add('certificate-preview-active');
   const person=(h.people&&h.people[0])||{};
   const owner=person.name||'—';
   const roleName=ROLE[person.role]||'—';
   const houseType=h.cat||'—';
   const issued=h.date||new Date().toISOString().slice(0,10);
-  const qrPayload=`NASRICT|PROPERTY-REGISTRY|CODE:${h.id||''}|ISSUED:${issued}`;
+  const qrPayload=`CODE:${h.id||''}|ISSUED:${issued}`;
   const security=(h.id||'').replace(/-/g,'-').toUpperCase();
   const plateParts=[h.laanCode.slice(0,2),h.laanCode.slice(2,4),h.laanCode.slice(4),pad(h.daris),pad(h.no)];
   const labels=['Degmo','Waax','Laanta','Daris','Dhismaha'];
@@ -3908,15 +4231,9 @@ function openLetter(id){
     ['MAGACA','Full Name',owner],
     ['Qaybta Diiwaanka','Record Type',h.recordType==='dhul'?'Dhul':'Dhisme'],
     ['Nooca Dhisme/Dhul','Building/Land Type',houseType],
-    ['Gobol','Region',h.gobol||'—'],
     ['Degmo','District',h.degmo||'—'],
     ['Waax','Sub District',h.waax||'—'],
     ['Laanta','Branch',h.laan||'—'],
-    ['Daris / Lambarka','Block / Building No',`${h.daris??'—'} / ${h.no??'—'}`],
-    [h.recordType==='dhul'?'Cabbirka dhulka':'Cabbirka dhismaha','Width × Length',dimensions],
-    [h.recordType==='dhul'?'Bedka dhulka (qiyaas)':'Bedka salka dhismaha (qiyaas)','Calculated Area',areaText],
-    ...(Number(h.floors)>0?[[ 'Tirada dabaqyada','Number of Floors',String(h.floors) ]]:[]),
-    ...(Number(h.floorArea)>0?[[ 'Bedka dabaqyada (qiyaas)','Estimated Total Floor Area',`${Number(h.floorArea).toLocaleString('en-US',{maximumFractionDigits:2})} m²` ]]:[]),
     ['Qofka ku xiran','Relationship',roleName],
     ['Mobileka','Mobile No',person.phone||'—'],
     ['Taariikhda la bixiyay','Date of Issue',issued]
@@ -3939,16 +4256,16 @@ function openLetter(id){
         ${details.map(([so,en,val])=>`<div class="cert-row"><div class="cert-label">${esc(so)}<small>${esc(en)}</small></div><div class="cert-value">: &nbsp; ${esc(val)}</div></div>`).join('')}
       </div>
       <div class="cert-photos">
-        <div class="cert-photo-wrap"><div class="cert-photo-caption">SAWIRKA QOFKA / MILKIILAHA</div>
+        <div class="cert-photo-wrap"><div class="cert-photo-caption">SAWRKA QOFKA</div>
           ${h.photos&&h.photos.owner?`<img class="cert-photo cert-person" src="${h.photos.owner}" alt="Sawirka qofka">`:'<div class="cert-photo cert-person" style="display:grid;place-items:center;color:#607080">Sawirka qofka lama hayo</div>'}
         </div>
         <div class="cert-photo-wrap"><div class="cert-photo-caption">${h.recordType==='dhul'?'SAWIRKA DHULKA':'SAWIRKA DHISMAHA'}</div>
           ${h.photos&&h.photos.building?`<img class="cert-photo cert-building" src="${h.photos.building}" alt="${h.recordType==='dhul'?'Sawirka dhulka':'Sawirka dhismaha'}">`:'<div class="cert-photo cert-building" style="display:grid;place-items:center;color:#607080">Sawirka dhismaha lama hayo</div>'}
         </div>
         <div class="cert-barcode cert-building-barcode">
-            <svg class="cert-bars" id="cert-barcode-svg" aria-label="Barcode-ka aqoonsiga NASRICT"></svg>
-            <div class="cert-barcode-label">AQOONSIGA NASRICT</div>
-            <div class="cert-barcode-code">${esc(`NASRICT:${h.id||''}`)}</div>
+            <svg class="cert-bars" id="cert-barcode-svg" aria-label="Barcode-ka dhismaha"></svg>
+            <div class="cert-barcode-label">CODE-KA DHISMAHA</div>
+            <div class="cert-barcode-code">${esc(h.id||'—')}</div>
             <div class="cert-barcode-meta">Diiwaanka hantida · ${esc(issued)}</div>
         </div>
         <div class="cert-bottom">
@@ -3961,12 +4278,12 @@ function openLetter(id){
         <div class="cert-security">${esc(security)}</div>
         <div class="cert-plate">${plateParts.map((v,i)=>`<div>${esc(v)}<small>${labels[i]}</small></div>`).join('')}</div>
         <div class="cert-location">
-          <div class="cert-qr" id="cert-qr" aria-label="QR code aqoonsiga diiwaanka"></div>
+          <div class="cert-qr" id="cert-qr" aria-label="QR code-ka diiwaanka dhismaha"></div>
           <div>
             <strong>📍 PLUS CODE</strong><span class="cert-plus-code-value">${esc(h.pc||'—')}</span>
           </div>
         </div>
-        <div style="font-size:10px;text-align:center;margin-top:8px">QR-kan wuxuu xambaarsan yahay aqoonsiga diiwaanka, mana muujinayo coordinates-ka GPS.</div>
+        <div style="font-size:10px;text-align:center;margin-top:8px">Xogta rasmiga ah oo lagu xaqiijiyay Khariidadda Rasmiga ah.</div>
       </div>
     </div>
 
@@ -3983,7 +4300,7 @@ function openLetter(id){
     ${all&&h.status!=='verified'?'<button class="p" id="approve" type="button">Ansixi diiwaanka</button>':''}
   </div>
   <div class="noprint st">Shahaadadani waxay ku salaysan tahay diiwaanka rasmiga ah. Hubi xogta iyo Plus Code ka hor daabacaadda.</div>`;
-  renderNasrictBarcode($('cert-barcode-svg'),`NASRICT:${h.id||''}`);
+  renderNasrictBarcode($('cert-barcode-svg'),h.id||'');
   if(window.QRCode){
     const qrBox=$('cert-qr');
     qrBox.innerHTML='';
@@ -4019,9 +4336,9 @@ function openLetter(id){
   requestAnimationFrame(()=>requestAnimationFrame(fitCertificateLines));
   window.addEventListener('beforeprint',fitCertificateLines);
   $('print-cert').onclick=()=>{fitCertificateLines();setTimeout(()=>window.print(),350)};
-  $('edit-cert').onclick=()=>editHouse(id);
-  $('delete-cert').onclick=()=>deleteHouse(id);
-  $('close-cert').onclick=()=>{L.classList.add('hide');L.innerHTML=''};
+  $('edit-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');editHouse(id)};
+  $('delete-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');deleteHouse(id)};
+  $('close-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');L.classList.add('hide');L.innerHTML=''};
   if($('approve'))$('approve').onclick=()=>{h.status='verified';persist();openLetter(id);renderList()};
   L.scrollIntoView({behavior:'smooth'});
 }
