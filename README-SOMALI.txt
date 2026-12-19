@@ -1,17 +1,35 @@
-NASRICT update for GitHub + Render
+NASRICT-DHISMO: Certificate Layout Repair
 
-1) Replace public/nasrict-interface.html in the repository with this file.
-   This is the Laravel/Render interface. It includes the administration submenu
-   (Maamulka > Goobaha / Shaqaalaha) and the corrected certificate layout.
+Waxa uu sameynayo:
+- Hal naqshad 3:4 portrait ah oo la mid ah tixraaca.
+- Xogta bidix kore, code/QR/Plus Code bidix hoose.
+- Sawirka qofka iyo dhismaha, barcode, iyo Agaasimaha tiirka midig.
+- Digniinta sharciga ah hoosta.
+- Mobile, tablet iyo desktop: isla layout-ka, cabbir ahaan si isle'eg ayuu u yaraanayaa.
+- Wuxuu joojinayaa JavaScript-kii si otomaatig ah u yareynayey font-size-ka.
+- Wuxuu saxayaa xisaabinta ballaca Code 128 barcode-ka si calaamadaha boosaska aysan u dhalin ballac taban.
+- Qoraalka digniinta hoose wuxuu la mid yahay tixraaca aad dirtay.
+- Waxaa la saaray xariiqa kala-soocidda ee ka koreeya qoraalka Agaasimaha.
 
-2) Replace the repository-root index.html with this package's index.html.
-   GitHub Pages is static hosting and cannot execute Laravel/PHP. The redirect
-   makes the GitHub Pages URL open the live Render application instead of the
-   old standalone index page. The root nasrict-interface.html is also a redirect
-   for anyone opening that old static entry point directly.
+Waxa uusan beddelin:
+- Qoraalka xogta iyo labels-ka. Qoraalka digniinta waxaa si sax ah loogu soo celiyey tixraaca sawirkaaga.
+- Xogta dhismayaasha ama sawirrada.
+- Neon API, routes, QR/barcode generator iyo hawlaha edit/delete.
+- Database-ka. Migration ama DB write ma jiro.
 
-3) No migration is included or required. Do not run php artisan migrate for this update.
+Rakibidda:
+1. Ka soo dejiso ZIP-ga Downloads.
+2. Terminal:
+   mkdir -p "$HOME/Downloads/nasrict-cert-layout"
+   unzip -o "$HOME/Downloads/nasrict-certificate-layout-repair.zip" -d "$HOME/Downloads/nasrict-cert-layout"
+   PATCH="$(find "$HOME/Downloads/nasrict-cert-layout" -type f -name apply_patch.py -print -quit)"
+   python3 "$PATCH" --project "$HOME/Desktop/nasrict-provider-fix"
 
-Important: the certificate CSS has been reworked to use fixed CSS Grid proportions
-so the QR/Plus Code panel, photos, barcode, director block, and legal notice retain
-separate areas at desktop, tablet, and mobile sizes. Verify it in Render after deploy.
+3. Hubi:
+   cd "$HOME/Desktop/nasrict-provider-fix"
+   git diff --check
+   git diff --stat
+   git status --short
+
+Backup buuxa waxaa lagu sameeyaa folder ka baxsan Git worktree-ga, ka hor beddelka.
+Ha commit-gareyn ama push-gareyn ilaa preview-ga la hubiyo.
