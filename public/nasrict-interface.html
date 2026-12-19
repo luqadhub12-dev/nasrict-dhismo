@@ -2324,6 +2324,7 @@ const DEFAULT_REGIONS=[
 ];
 let GEO=JSON.parse(JSON.stringify(DEFAULT_GEO));
 let REGIONS=DEFAULT_REGIONS.slice();
+let LOCATION_IDS={};
 try{
   const savedGeo=JSON.parse(localStorage.getItem('nasrict_geo_data')||'null');
   if(savedGeo&&savedGeo.geo&&savedGeo.regions){GEO=savedGeo.geo;REGIONS=savedGeo.regions}
@@ -2344,7 +2345,8 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 /* ===== Kaydka (localStorage, haddii la diido wuxuu ku jiraa xusuusta) ===== */
 let houses=[];try{houses=JSON.parse(localStorage.getItem('nasrict_houses')||'[]')}catch(e){}
 houses=houses.map(h=>h.people?h:{...h,people:[{role:h.role==='kireyste'?'deggane':h.role,name:h.name,phone:h.phone||''}]});
-const persist=()=>{try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));return true}catch(e){return false}};
+let nasrictLastPersistUsedFallback=false;
+const persist=()=>{nasrictLastPersistUsedFallback=false;try{localStorage.setItem('nasrict_houses',JSON.stringify(houses))}catch(e){nasrictLastPersistUsedFallback=true;if(!('indexedDB' in window))return false}try{scheduleNasrictIdbMirror()}catch(e){}return true};
 let appUsers=[];
 try{appUsers=JSON.parse(localStorage.getItem('nasrict_users')||'[]')}catch(e){appUsers=[]}
 if(!Array.isArray(appUsers))appUsers=[];
@@ -2373,7 +2375,7 @@ async function locationApiRequest(path, options={}){
   try{data=await response.json()}catch(e){}
   if(!response.ok){
     const validation=data.errors?Object.values(data.errors).flat().join(' '):'';
-    throw new Error(data.message||validation||`Codsi API ah wuu fashilmay (${response.status}).`);
+    const error=new Error(data.message||validation||`Codsi API ah wuu fashilmay (${response.status}).`);error.status=response.status;throw error;
   }
   return data;
 }
@@ -2396,7 +2398,8 @@ async function locationApiLogin(){
     sessionStorage.setItem('nasrict_api_token',locationApiToken);
     $('nas-location-password').value='';
     setLocationApiButtons(true);
-    locationApiStatus(`Neon waa lagu xiray. Akoon: ${data.user?.name||data.user?.email||'Admin'}. Xogta browser-ka weli lama beddelin.`,true);
+    locationApiStatus(`Neon waa lagu xiray. Akoon: ${data.user?.name||data.user?.email||'Admin'}.`,true);
+    flushHouseSyncQueue();
   }catch(error){locationApiStatus(error.message||'Gelitaanku wuu fashilmay.');}
 }
 async function locationApiCheck(){
@@ -2405,6 +2408,7 @@ async function locationApiCheck(){
     const user=await locationApiRequest('/auth/me');
     setLocationApiButtons(true);
     locationApiStatus(`Neon waa ku xiran yahay: ${user.name||user.email}.`,true);
+    flushHouseSyncQueue();
   }catch(error){
     locationApiToken='';sessionStorage.removeItem('nasrict_api_token');
     setLocationApiButtons(false);
@@ -2419,15 +2423,15 @@ async function locationApiLoad(){
       const go=confirm('Ka soo dejinta Neon waxay beddeli doontaa liiska goobaha browser-kan. Xogta browser-ka ee aan Neon ku jirin marka hore ku shub Neon, ama samee Backup. Ma sii wadaysaa?');
       if(!go)return;
     }
-    GEO=data.geo;REGIONS=data.regions;
-    persistGeo();refreshGeoManager();
+    GEO=data.geo;REGIONS=data.regions;LOCATION_IDS=data.location_ids||LOCATION_IDS;
+    persistGeo();refreshGeoManager();flushHouseSyncQueue();
     locationApiStatus(`Xogta Neon ayaa la keenay: ${data.counts?.districts||0} degmo, ${data.counts?.wards||0} waax, ${data.counts?.branches||0} laan.`,true);
   }catch(error){locationApiStatus(error.message||'Xogta Neon lama soo dejin karin.');}
 }
 async function locationApiSync(){
   try{
     const data=await locationApiRequest('/locations/import',{method:'POST',body:{regions:REGIONS,geo:GEO}});
-    if(data.geo&&data.regions){GEO=data.geo;REGIONS=data.regions;persistGeo();refreshGeoManager();}
+    if(data.geo&&data.regions){GEO=data.geo;REGIONS=data.regions;LOCATION_IDS=data.location_ids||LOCATION_IDS;persistGeo();refreshGeoManager();flushHouseSyncQueue();}
     const c=data.counts||data.imported||{};
     locationApiStatus(`Xogta browser-ka waxaa lagu daray/cusboonaysiiyey Neon. ${c.districts||0} degmo, ${c.wards||0} waax, ${c.branches||0} laan. Xog aan la soo dirin lama tirtirin.`,true);
   }catch(error){locationApiStatus(`Neon lama cusboonaysiin: ${error.message||'Hubi xiriirka.'}`);}
@@ -2447,9 +2451,9 @@ async function loadPublicLocationsForEmptyBrowser(){
       try{localStorage.setItem(backupKey,JSON.stringify(localSnapshot));}
       catch(e){locationApiStatus('Neon xogtiisa waa la heli karaa, laakiin browser-kan meel backup ah uma hayn. Xogta local-ka lama beddelin. Isticmaal “Ka soo deji Neon” marka aad backup kale samayso.');return;}
     }
-    GEO=data.geo;REGIONS=data.regions;
+    GEO=data.geo;REGIONS=data.regions;LOCATION_IDS=data.location_ids||LOCATION_IDS;
     if(!persistGeo()) return;
-    refreshGeoManager();
+    refreshGeoManager();flushHouseSyncQueue();
     locationApiStatus(`Xogta goobaha ee Neon si toos ah ayaa loo keenay: ${data.counts?.districts||0} degmo, ${data.counts?.wards||0} waax, ${data.counts?.branches||0} laan.${changed?' Backup-ka xogtii hore ee browser-ka waa la hayaa.':''}`,true);
   }catch(error){
     // Offline/empty Neon must not prevent the rest of the app from opening.
@@ -2460,9 +2464,304 @@ async function locationApiLogout(){
   try{if(locationApiToken)await locationApiRequest('/auth/logout',{method:'POST',body:{}})}catch(e){}
   locationApiToken='';sessionStorage.removeItem('nasrict_api_token');
   setLocationApiButtons(false);
-  locationApiStatus('Waad ka baxday Neon. Isbeddellada cusub waxay browser-ka ku ekaanayaan ilaa aad dib u xirto.');
+  locationApiStatus('Waad ka baxday Neon. Diiwaannada cusub waxay ku kaydsamayaan qalabkan, waxaana la diri doonaa marka aad dib u xirto.');
 }
 
+/* ===== NASRICT offline-first database + reliable sync outbox ===== */
+const NASRICT_IDB_NAME='nasrict_offline_store';
+const NASRICT_IDB_VERSION=1;
+let nasrictDbPromise=null;
+let nasrictMirrorChain=Promise.resolve();
+let nasrictSyncBusy=false;
+let nasrictLastPullAt=0;
+function createClientUuid(){
+  if(window.crypto&&typeof crypto.randomUUID==='function')return crypto.randomUUID();
+  const bytes=new Uint8Array(16);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256);
+  bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;
+  const h=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+function openNasrictDb(){
+  if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB lama taageero. Browser-ka wuxuu ku sii haynayaa localStorage.'));
+  if(nasrictDbPromise)return nasrictDbPromise;
+  nasrictDbPromise=new Promise((resolve,reject)=>{
+    const req=indexedDB.open(NASRICT_IDB_NAME,NASRICT_IDB_VERSION);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('houses'))db.createObjectStore('houses',{keyPath:'client_uuid'});
+      if(!db.objectStoreNames.contains('outbox'))db.createObjectStore('outbox',{keyPath:'client_uuid'});
+      if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'key'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('IndexedDB lama furi karin.'));
+    req.onblocked=()=>reject(new Error('IndexedDB waxaa xannibay tab kale oo NASRICT ah. Xir tab-yada kale oo mar kale fur.'));
+  });
+  return nasrictDbPromise;
+}
+function idbRequestValue(req){return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('IndexedDB request wuu fashilmay.'));});}
+function idbTransactionDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction wuu fashilmay.'));tx.onabort=()=>reject(tx.error||new Error('IndexedDB transaction waa la joojiyey.'));});}
+async function idbGetAll(storeName){const db=await openNasrictDb();const tx=db.transaction(storeName,'readonly');const values=await idbRequestValue(tx.objectStore(storeName).getAll());await idbTransactionDone(tx);return values||[];}
+async function idbSaveHouse(h,enqueue=true){
+  const db=await openNasrictDb();
+  const tx=db.transaction(['houses','outbox'],'readwrite');
+  tx.objectStore('houses').put(h);
+  const queue=tx.objectStore('outbox');
+  if(enqueue&&h.syncStatus!=='synced'){
+    queue.put({client_uuid:h.client_uuid,attemptCount:Number(h.syncAttempts)||0,nextAttemptAt:Number(h.nextSyncAt)||0,lastError:h.syncError||'',updatedAt:h.updatedAt||new Date().toISOString()});
+  }else queue.delete(h.client_uuid);
+  await idbTransactionDone(tx);
+}
+async function idbDeleteHouse(clientUuid){
+  if(!clientUuid)return;
+  const db=await openNasrictDb();const tx=db.transaction(['houses','outbox'],'readwrite');
+  tx.objectStore('houses').delete(clientUuid);tx.objectStore('outbox').delete(clientUuid);await idbTransactionDone(tx);
+}
+function scheduleNasrictIdbMirror(){
+  nasrictMirrorChain=nasrictMirrorChain.then(async()=>{
+    if(!('indexedDB' in window))return;
+    for(const h of houses){if(!h.client_uuid)h.client_uuid=createClientUuid();await idbSaveHouse(h,h.syncStatus!=='synced');}
+  }).catch(error=>console.warn('NASRICT IndexedDB mirror:',error));
+  return nasrictMirrorChain;
+}
+function syncStatusLabel(h){
+  const value=h&&h.syncStatus||'local_saved';
+  return value==='synced'?'Synced':value==='pending'?'Pending':value==='failed'?'Failed':'Local Saved';
+}
+function syncStatusHtml(h){
+  const label=syncStatusLabel(h),color=label==='Synced'?'#18794e':label==='Failed'?'#b42318':label==='Pending'?'#9a6700':'#475467';
+  const localSaved=h.localDbSaved||label!=='Local Saved';
+  const localBadge=localSaved?'<span class="tag" style="border-color:#475467;color:#475467">Local Saved</span> ':'';
+  const retry=label==='Failed'?` <button type="button" class="s" data-retry-sync="${esc(h.id)}" style="padding:3px 7px;font-size:11px">Retry</button>`:'';
+  return `${localBadge}<span class="tag" style="border-color:${color};color:${color}" title="${esc(h.syncError||'Xaaladda kaydinta Neon')}">${label}</span>${retry}`;
+}
+function locationIdForHouse(h){
+  const district=LOCATION_IDS&&LOCATION_IDS[h.degmo];
+  const ward=district&&district.wards&&district.wards[h.waax];
+  const branch=ward&&ward.branches&&ward.branches[h.laan];
+  return Number(branch)||null;
+}
+function syncPayloadForHouse(h){
+  const laanId=locationIdForHouse(h);
+  if(!laanId)throw Object.assign(new Error(`Aqoonsiga laanta ${h.laan||''} lagama helin xogta Neon. Cusboonaysii goobaha kadibna Retry samee.`),{permanent:true,status:422});
+  const p=(h.people&&h.people[0])||{};
+  const p2=(h.people&&h.people[1])||{};
+  let role=p.role||'milkiile';if(role==='deggane')role='kireyste';
+  if(!['milkiile','kireyste','wakiil','waqaf_dowlad','kale'].includes(role))role='milkiile';
+  const fullName=role==='waqaf_dowlad'?(p.name||'Waqaf / Dowlad'):(p.name||'');
+  const occupant={
+    role,
+    full_name:fullName,
+    phone:p.phone||null,
+    org_name:role==='waqaf_dowlad'?(p.name||null):null,
+    owner_name:p2.name||null,
+    owner_phone:p2.phone||null,
+    proof_note:role==='wakiil'?(p.proof||null):null,
+    other_reason:role==='kale'?(p.other||null):null
+  };
+  return {
+    client_uuid:h.client_uuid,
+    sync_version:Math.max(1,Number(h.sync_version)||1),
+    laan_id:laanId,
+    daris:Number(h.daris),
+    house_no:Number(h.no),
+    category_name:String(h.cat||'').trim(),
+    details:JSON.stringify({boundaries:h.boundaries||{},area:h.area||null,floorArea:h.floorArea||null,recordType:h.recordType||null,people:h.people||[]}),
+    width:h.width==null?null:Number(h.width),
+    height:h.length==null?null:Number(h.length),
+    floors:h.floors==null?null:Number(h.floors),
+    lat:Number(h.lat),lng:Number(h.lng),plus_code:h.pc||null,
+    occupant
+  };
+}
+function dataUrlToBlob(dataUrl){
+  if(typeof dataUrl!=='string'||!dataUrl.startsWith('data:'))throw new Error('Sawirka local-ka ah qaab data URL sax ah kuma jiro.');
+  const parts=dataUrl.split(','),match=/data:([^;]+);base64/.exec(parts[0]);
+  if(!match)throw new Error('Sawirka lama akhrin karin.');
+  const binary=atob(parts[1]),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:match[1]||'image/jpeg'});
+}
+async function uploadSyncedHousePhoto(serverId,h,localKind,apiKind){
+  const dataUrl=h.photos&&h.photos[localKind];
+  if(!dataUrl||h.serverPhotosSynced&&h.serverPhotosSynced[localKind])return;
+  const blob=dataUrlToBlob(dataUrl),form=new FormData();
+  form.append('kind',apiKind);form.append('photo',blob,`${apiKind}.jpg`);
+  if(Number.isFinite(Number(h.lat)))form.append('lat',String(h.lat));
+  if(Number.isFinite(Number(h.lng)))form.append('lng',String(h.lng));
+  const response=await fetch(`/api/houses/${encodeURIComponent(serverId)}/photos`,{
+    method:'POST',headers:{'Accept':'application/json','Authorization':'Bearer '+locationApiToken},
+    body:form,credentials:'same-origin'
+  });
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok){const error=new Error(data.message||`Sawirka Neon looma gudbin karin (${response.status}).`);error.status=response.status;throw error;}
+  h.serverPhotosSynced=h.serverPhotosSynced||{};h.serverPhotosSynced[localKind]=true;
+  await idbSaveHouse(h,true);
+}
+async function syncOneHouse(h,queueEntry){
+  const payload=syncPayloadForHouse(h);
+  const server=await locationApiRequest('/houses',{method:'POST',body:payload});
+  if(Number(server.sync_version||payload.sync_version)!==Number(payload.sync_version)){const conflict=new Error('Neon wuxuu leeyahay nooc cusub oo diiwaankan ah. Xogta server-ka ayaa la soo dejin doonaa si aan isbeddel dambe u lumin.');conflict.status=409;throw conflict;}
+  h.serverId=server.id||h.serverId||null;
+  h.serverHouseId=server.house_id||server.full_id||h.serverHouseId||null;
+  h.serverSyncVersion=server.sync_version||payload.sync_version;
+  h.serverUpdatedAt=server.updated_at||new Date().toISOString();
+  h.serverPhotosSynced=h.serverPhotosSynced||{};
+  if(h.serverId){
+    await uploadSyncedHousePhoto(h.serverId,h,'owner','person');
+    await uploadSyncedHousePhoto(h.serverId,h,'building','building');
+  }
+  h.syncStatus='synced';h.syncError='';h.syncAttempts=0;h.nextSyncAt=0;h.syncedAt=new Date().toISOString();
+  await idbSaveHouse(h,false);
+}
+async function flushHouseSyncQueue(){
+  if(nasrictSyncBusy||!locationApiToken||!navigator.onLine||!Object.keys(LOCATION_IDS||{}).length)return;
+  nasrictSyncBusy=true;
+  try{
+    const queued=await idbGetAll('outbox');
+    queued.sort((a,b)=>String(a.updatedAt||'').localeCompare(String(b.updatedAt||'')));
+    for(const item of queued){
+      if(!navigator.onLine||!locationApiToken)break;
+      if(Number(item.nextAttemptAt||0)>Date.now())continue;
+      const h=houses.find(x=>x.client_uuid===item.client_uuid);
+      if(!h){const db=await openNasrictDb(),tx=db.transaction('outbox','readwrite');tx.objectStore('outbox').delete(item.client_uuid);await idbTransactionDone(tx);continue;}
+      h.syncStatus='pending';
+      try{
+        await syncOneHouse(h,item);
+      }catch(error){
+        const attempts=(Number(item.attemptCount)||0)+1;
+        const permanent=!!error.permanent||(error.status>=400&&error.status<500&&error.status!==408&&error.status!==429);
+        h.syncAttempts=attempts;h.syncError=error.message||'Sync-ku wuu fashilmay.';
+        h.syncStatus=permanent?'failed':'pending';
+        h.nextSyncAt=permanent?Number.MAX_SAFE_INTEGER:Date.now()+Math.min(300000,2000*Math.pow(2,Math.min(attempts,7)));
+        await idbSaveHouse(h,true);
+      }
+      try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));}catch(e){}
+      renderDash();renderList();
+    }
+    if(Date.now()-nasrictLastPullAt>60000){await pullRemoteHouses();nasrictLastPullAt=Date.now();}
+  }catch(error){console.warn('NASRICT sync queue:',error);}
+  finally{nasrictSyncBusy=false;}
+}
+function remoteHouseToLocal(row){
+  const laan=row.laan||{},ward=laan.sub_district||{},district=ward.district||{},occupants=Array.isArray(row.occupants)?row.occupants:[];
+  const first=occupants[0]||{};
+  let details={};try{details=typeof row.details==='string'?JSON.parse(row.details):row.details||{}}catch(e){}
+  const roleMap={kireyste:'deggane'};
+  const role=roleMap[first.role]||first.role||'milkiile';
+  const people=Array.isArray(details.people)&&details.people.length?details.people:[];
+  if(!people.length){
+    if(first.full_name||first.org_name)people.push({role,name:first.org_name||first.full_name,phone:first.phone||'',proof:first.proof_note||'',other:first.other_reason||''});
+    if(first.owner_name)people.push({role:'milkiile',name:first.owner_name,phone:first.owner_phone||''});
+  }
+  const code=String(district.code||'')+String(ward.code||'')+String(laan.code||'');
+  return {
+    client_uuid:row.client_uuid,sync_version:Number(row.sync_version)||1,serverSyncVersion:Number(row.sync_version)||1,
+    serverId:row.id,serverHouseId:row.house_id,id:row.house_id||`${code}-${pad(row.daris)}-${pad(row.house_no)}`,
+    full:row.full_id||`GB-${district.code||''}-${ward.code||''}-${laan.code||''}-${pad(row.daris)}-${pad(row.house_no,3)}`,laanCode:code,daris:Number(row.daris),no:Number(row.house_no),
+    gobol:district.region&&district.region.name||'Banaadir',degmo:district.name||'',waax:ward.name||'',laan:laan.name||'',
+    recordType:details.recordType||'dhisme',cat:row.category&&row.category.name||'',width:row.width==null?null:Number(row.width),
+    length:row.height==null?null:Number(row.height),area:details.area||null,floors:row.floors==null?null:Number(row.floors),
+    floorArea:details.floorArea||null,boundaries:details.boundaries||{},people,
+    lat:Number(row.lat),lng:Number(row.lng),pc:row.plus_code||'',status:row.status||'submitted',
+    photos:{owner:null,building:null},serverPhotosSynced:{owner:false,building:false},
+    date:(row.created_at||'').slice(0,10),updatedAt:row.updated_at||new Date().toISOString(),
+    syncStatus:'synced',syncError:'',syncedAt:new Date().toISOString()
+  };
+}
+async function fetchRemotePhoto(serverId,kind){
+  const response=await fetch(`/api/houses/${encodeURIComponent(serverId)}/photos/${kind}`,{
+    headers:{'Accept':'image/*','Authorization':'Bearer '+locationApiToken},credentials:'same-origin'
+  });
+  if(!response.ok)return null;
+  const blob=await response.blob();
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+}
+async function pullRemoteHouses(){
+  if(!locationApiToken||!navigator.onLine)return;
+  try{
+    let page=1,last=1,changed=false;
+    do{
+      const data=await locationApiRequest(`/houses?per_page=100&page=${page}`);
+      const rows=Array.isArray(data.data)?data.data:[];last=Number(data.last_page)||1;
+      for(const row of rows){
+        if(!row.client_uuid)continue;
+        const index=houses.findIndex(h=>h.client_uuid===row.client_uuid||h.id===row.house_id);
+        const local=index>=0?houses[index]:null;
+        const remoteVersion=Number(row.sync_version)||1;
+        if(local&&local.client_uuid===row.client_uuid&&local.syncStatus!=='synced'&&Number(local.sync_version||1)>remoteVersion)continue;
+        if(local&&local.client_uuid===row.client_uuid&&Number(local.serverSyncVersion||local.sync_version||0)>=remoteVersion&&local.syncStatus==='synced')continue;
+        const remote=remoteHouseToLocal(row);
+        const localIsNewer=!!(local&&local.client_uuid!==row.client_uuid&&local.syncStatus!=='synced'&&(Number(local.sync_version||1)>remoteVersion||(Date.parse(local.updatedAt||0)||0)>(Date.parse(row.updated_at||0)||0)));
+        if(local&&local.client_uuid!==row.client_uuid){
+          const oldUuid=local.client_uuid;
+          if(localIsNewer){
+            const reconciled={...local,client_uuid:row.client_uuid,serverId:row.id,serverHouseId:row.house_id,serverSyncVersion:remoteVersion,sync_version:remoteVersion+1,syncStatus:'pending',syncError:'',nextSyncAt:0,syncAttempts:0,serverPhotosSynced:{owner:false,building:false}};
+            houses[index]=reconciled;
+            await idbDeleteHouse(oldUuid);
+            await idbSaveHouse(reconciled,true);
+            changed=true;
+            continue;
+          }
+          await idbDeleteHouse(oldUuid);
+        }
+        try{
+          remote.photos.owner=await fetchRemotePhoto(row.id,'person');
+          remote.photos.building=await fetchRemotePhoto(row.id,'building');
+          remote.serverPhotosSynced={owner:!!remote.photos.owner,building:!!remote.photos.building};
+        }catch(e){}
+        if(index>=0)houses[index]=remote;else houses.push(remote);
+        await idbSaveHouse(remote,false);remote.localDbSaved=true;changed=true;
+      }
+      page++;
+    }while(page<=last&&page<=30);
+    if(changed){try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));}catch(e){}renderDash();renderList();}
+  }catch(error){console.warn('NASRICT remote pull:',error);}
+}
+async function retryHouseSync(id){
+  const h=houses.find(x=>x.id===id);if(!h)return;
+  h.syncStatus='pending';h.syncError='';h.nextSyncAt=0;h.syncAttempts=0;
+  try{await idbSaveHouse(h,true);try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));}catch(e){}renderList();await flushHouseSyncQueue();}
+  catch(error){alert('Retry queue lama kaydin karin: '+(error.message||error));}
+}
+async function initNasrictOfflineSync(){
+  try{
+    const stored=await idbGetAll('houses');
+    const byUuid=new Map(stored.filter(x=>x.client_uuid).map(x=>[x.client_uuid,x]));
+    const byLocalId=new Map(stored.filter(x=>x.id).map(x=>[x.id,x]));
+    const merged=[],used=new Set();
+    for(const local of houses){
+      if(!local.client_uuid)local.client_uuid=createClientUuid();
+      const previous=byUuid.get(local.client_uuid)||byLocalId.get(local.id);
+      let chosen=local;
+      if(previous){
+        used.add(previous.client_uuid);
+        const localTime=Date.parse(local.updatedAt||local.date||0)||0;
+        const storedTime=Date.parse(previous.updatedAt||previous.date||0)||0;
+        chosen=localTime>storedTime?{...previous,...local,client_uuid:previous.client_uuid,syncStatus:'pending'}:previous;
+        if(localTime>storedTime){chosen.sync_version=Math.max(Number(previous.sync_version)||1,Number(local.sync_version)||1)+1;chosen.syncError='';chosen.nextSyncAt=0;}
+      }else{
+        chosen.syncStatus=chosen.syncStatus==='synced'?'synced':'pending';
+        chosen.sync_version=Math.max(1,Number(chosen.sync_version)||1);
+      }
+      merged.push(chosen);
+    }
+    for(const item of stored){if(!used.has(item.client_uuid)&&!merged.some(x=>x.client_uuid===item.client_uuid))merged.push(item);}
+    houses=merged;
+    try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));}catch(e){}
+    for(const h of houses){await idbSaveHouse(h,h.syncStatus!=='synced');h.localDbSaved=true;}
+    renderDash();renderList();
+    if(locationApiToken)flushHouseSyncQueue();
+  }catch(error){
+    console.warn('NASRICT IndexedDB initialization:',error);
+    houses=houses.map(h=>({...h,syncStatus:h.syncStatus||'local_saved'}));
+    renderDash();renderList();
+  }
+}
+window.addEventListener('online',()=>{flushHouseSyncQueue();});
+window.addEventListener('pageshow',()=>{if(navigator.onLine)flushHouseSyncQueue();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)flushHouseSyncQueue();});
+window.setInterval(()=>{if(navigator.onLine&&locationApiToken)flushHouseSyncQueue();},30000);
 
 let certBranding={seal:null,hologram:null};
 try{certBranding=JSON.parse(localStorage.getItem('nasrict_certificate_branding')||'null')||certBranding}catch(e){}
@@ -3423,6 +3722,7 @@ $('nas-location-password').addEventListener('keydown',e=>{if(e.key==='Enter')loc
 setLocationApiButtons(!!locationApiToken);
 locationApiCheck();
 loadPublicLocationsForEmptyBrowser();
+initNasrictOfflineSync();
 
 function codes(){const region=$('f-r').value,dn=$('f-d').value,wn=$('f-w').value,ln=$('f-l').value;if(!region||!dn||!wn||!ln)return null;
   const d=GEO[dn],w=d&&d.w&&d.w[wn];if(!d||d.region!==region||!w||!w.l[ln])return null;
@@ -3794,7 +4094,7 @@ $('btn-save').onclick=async()=>{
     gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.editedCoordinates?'manual-coordinate-edit':(g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy-multi-sample')),quality:g.acc==null?'unknown':g.acc<=5?'excellent':g.acc<=10?'high':g.acc<=20?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
     status:existingEdit?'submitted':'submitted',
     photos:{owner:photos.owner||(existingEdit&&existingEdit.photos&&existingEdit.photos.owner),building:photos.building||(existingEdit&&existingEdit.photos&&existingEdit.photos.building)},
-    date:existingEdit?existingEdit.date:new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString()};
+    date:existingEdit?existingEdit.date:new Date().toISOString().slice(0,10),updatedAt:new Date().toISOString(),client_uuid:existingEdit&&existingEdit.client_uuid?existingEdit.client_uuid:createClientUuid(),sync_version:existingEdit?Math.max(1,Number(existingEdit.sync_version)||1)+1:1,syncStatus:'pending',syncError:'',syncAttempts:0,nextSyncAt:0,serverPhotosSynced:{owner:false,building:false}};
   const previousHouses=houses.slice();
   if(existingEdit){
     const idx=houses.findIndex(h=>h.id===editingId);
@@ -3804,12 +4104,13 @@ $('btn-save').onclick=async()=>{
   btn.disabled=false;
   if(!persist()){houses=previousHouses;return bad('Kaydka browser-ka waa buuxay, xogta lama kaydin.')}
   const h=newHouse;
+  try{await idbSaveHouse(h,true);h.localDbSaved=true;}catch(idbError){if(nasrictLastPersistUsedFallback){houses=previousHouses;return bad('IndexedDB iyo localStorage labaduba ma kaydin karin diiwaanka. Xogta lama xaqiijin inay badbaadday. Hubi booska browser-ka.')}h.syncStatus='local_saved';h.syncError='IndexedDB lama heli karin, balse localStorage ayaa kaydiyey. '+(idbError.message||'');try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));}catch(e){}}
   editingId=null;
   $('btn-save').textContent='Kaydi diiwaanka';$('btn-cancel-edit').classList.add('hide');
   $('gps-refresh-wrap').classList.add('hide');$('f-gps-refresh').checked=false;
-  $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) si guul leh ayaa loo kaydiyey.</div>`+
+  $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) qalabkan waa lagu kaydiyey. Xaaladda Neon: <b>${syncStatusLabel(h)}</b>.</div>`+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
-  const successHtml=$('reg-msg').innerHTML;resetRegistrationForm();$('reg-msg').innerHTML=successHtml;renderDash();renderList()};
+  const successHtml=$('reg-msg').innerHTML;resetRegistrationForm();$('reg-msg').innerHTML=successHtml;renderDash();renderList();flushHouseSyncQueue()};
 
 
 /* ===== Users: diiwaanka shaqaalaha ee browser-ka ===== */
@@ -3964,10 +4265,10 @@ function renderDash(){
 /* ===== Liiska + hubinta ===== */
 fill($('q-d'),Object.keys(GEO));$('q-d').insertAdjacentHTML('afterbegin','<option value="">Dhammaan</option>');$('q-d').value='';
 ['q-d','q-s','q-q'].forEach(i=>$(i).oninput=renderList);
-const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar</th><th>Degmo / Waax / Laan</th><th>Nooca</th><th>Masuul</th><th>Xogta goobta</th><th>Xaalad</th>${act?'<th>Hawlgal</th>':''}</tr></thead><tbody>`+
+const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar</th><th>Degmo / Waax / Laan</th><th>Nooca</th><th>Masuul</th><th>Xogta goobta</th><th>Xaalad</th><th>Cloud Sync</th>${act?'<th>Hawlgal</th>':''}</tr></thead><tbody>`+
   rows.map(h=>`<tr><td><b>${esc(h.id)}</b></td><td>${pad(h.no)}</td><td>${esc(h.degmo)} / ${esc(h.waax)} / ${esc(h.laan)}</td><td>${esc(h.cat)}</td><td>${esc((h.people&&h.people[0]&&h.people[0].name)||'—')} (${esc(ROLE[(h.people&&h.people[0]&&h.people[0].role)]||'—')})${h.people&&h.people.length>1?' +'+(h.people.length-1):''}</td>
   <td><span class="tag">GPS gudaha ayaa kaydsan</span></td>
-  <td><span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span></td>${act?`<td><div class="user-actions">
+  <td><span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span></td><td>${syncStatusHtml(h)}</td>${act?`<td><div class="user-actions">
     <button class="s" type="button" data-preview-house="${esc(h.id)}">Preview / Fur</button>
     <button class="s" type="button" data-edit-house="${esc(h.id)}">Edit</button>
     <button class="danger" type="button" data-delete-house="${esc(h.id)}">Delete</button>
@@ -3978,6 +4279,7 @@ function renderList(){const d=$('q-d').value,s=$('q-s').value,q=$('q-q').value.t
   $('table').querySelectorAll('button[data-preview-house]').forEach(b=>b.onclick=()=>openLetter(b.dataset.previewHouse));
   $('table').querySelectorAll('button[data-edit-house]').forEach(b=>b.onclick=()=>editHouse(b.dataset.editHouse));
   $('table').querySelectorAll('button[data-delete-house]').forEach(b=>b.onclick=()=>deleteHouse(b.dataset.deleteHouse));
+  $('table').querySelectorAll('button[data-retry-sync]').forEach(b=>b.onclick=()=>retryHouseSync(b.dataset.retrySync));
 }
 function checks(h){const c=h.laanCode+'-'+pad(h.daris)+'-'+pad(h.no);
   return[[h.id===c&&houses.filter(x=>x.id===h.id).length===1,'House ID ma ku celcelin, wuxuuna la jaan qaadaa cinwaanka'],
@@ -3993,6 +4295,7 @@ function deleteHouse(id){
   const previous=houses.slice();
   houses=houses.filter(h=>h.id!==id);
   if(!persist()){houses=previous;alert('Diiwaanka lama tirtirin, kaydka browser-ka ayaa diiday.');return}
+  if(target.client_uuid)idbDeleteHouse(target.client_uuid).catch(e=>console.warn(e));
   if(editingId===id)resetRegistrationForm('Diiwaankii la tirtiray. Foom cusub ayaa diyaar ah.');
   $('letter').classList.add('hide');$('letter').innerHTML='';
   renderList();renderDash();renderAdmin();

@@ -44,6 +44,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
         Route::get('/', [HouseController::class, 'index']);
         Route::post('/', [HouseController::class, 'store']);
         Route::post('{house}/photos', [HouseController::class, 'photo']);
+        Route::get('{house}/photos/{kind}', [HouseController::class, 'photoFile']);
         Route::post('{house}/verify', [HouseController::class, 'verify']);
     });
 });

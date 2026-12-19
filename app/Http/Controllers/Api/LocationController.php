@@ -56,6 +56,8 @@ class LocationController extends Controller
     {
         $regions = Region::query()->orderBy('name')->pluck('name')->values()->all();
         $geo = [];
+        // Separate stable database IDs for the sync client. The legacy geo shape remains unchanged.
+        $locationIds = [];
 
         $districts = District::query()
             ->with(['region', 'subDistricts.laans'])
@@ -64,27 +66,41 @@ class LocationController extends Controller
 
         foreach ($districts as $district) {
             $wards = [];
+            $idWards = [];
             foreach ($district->subDistricts as $ward) {
                 $branches = [];
+                $idBranches = [];
                 foreach ($ward->laans as $branch) {
                     $branches[$branch->name] = (string) $branch->code;
+                    $idBranches[$branch->name] = (int) $branch->id;
                 }
+                $idWards[$ward->name] = [
+                    'id' => (int) $ward->id,
+                    'branches' => $idBranches,
+                ];
                 $wards[$ward->name] = [
                     'code' => (string) $ward->code,
                     'l' => $branches,
                 ];
             }
 
+            $regionName = $district->region?->name ?? 'Banaadir';
             $geo[$district->name] = [
-                'region' => $district->region?->name ?? 'Banaadir',
+                'region' => $regionName,
                 'code' => (string) $district->code,
                 'w' => $wards,
+            ];
+            $locationIds[$district->name] = [
+                'id' => (int) $district->id,
+                'region' => $regionName,
+                'wards' => $idWards,
             ];
         }
 
         return [
             'regions' => $regions,
             'geo' => $geo,
+            'location_ids' => $locationIds,
             'counts' => [
                 'regions' => count($regions),
                 'districts' => $districts->count(),
