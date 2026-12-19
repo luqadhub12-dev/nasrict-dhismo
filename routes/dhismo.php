@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\HouseController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\RegistrationSyncController;
 use Illuminate\Support\Facades\Route;
 
 // Login is token-based. The browser never needs the Neon connection string.
@@ -36,6 +37,11 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
         Route::put('branches', [LocationController::class, 'updateBranch']);
         Route::delete('branches', [LocationController::class, 'deleteBranch']);
     });
+
+    // Browser-local registrations mirrored to Neon with idempotent client references.
+    Route::get('registrations/sync', [RegistrationSyncController::class, 'index']);
+    Route::post('registrations/sync', [RegistrationSyncController::class, 'upsert']);
+    Route::delete('registrations/sync/{clientRef}', [RegistrationSyncController::class, 'destroy']);
 
     // Existing building registration API, retained.
     Route::prefix('houses')->group(function () {

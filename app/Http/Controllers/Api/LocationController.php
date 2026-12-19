@@ -11,6 +11,7 @@ use App\Models\SubDistrict;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class LocationController extends Controller
@@ -127,7 +128,14 @@ class LocationController extends Controller
             'regions' => ['required', 'array', 'max:100'],
             'regions.*' => ['required', 'string', 'max:120'],
             'geo' => ['required', 'array', 'max:1000'],
+            'admin_password' => ['required', 'string', 'max:255'],
         ]);
+
+        abort_unless(
+            Hash::check($data['admin_password'], (string) $request->user()->getAuthPassword()),
+            422,
+            'Password-ka Admin-ka waa khalad. Xogta lama beddelin.'
+        );
 
         $counts = ['districts' => 0, 'wards' => 0, 'branches' => 0];
 

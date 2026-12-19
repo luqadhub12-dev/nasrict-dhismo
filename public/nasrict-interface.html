@@ -1713,195 +1713,324 @@ button .ui-en{font-size:.70em!important}
 
 
 <style id="nasrict-certificate-reference-layout">
-/* Rebuilt certificate layout, locked to the supplied 3:4 portrait reference. */
-body.certificate-preview-active{overflow:hidden!important;background:#fff!important}
-body.certificate-preview-active #letter{
-  position:fixed!important;inset:0!important;z-index:100000!important;
-  display:block!important;visibility:visible!important;box-sizing:border-box!important;
-  width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
-  margin:0!important;padding:clamp(8px,1.2vw,18px)!important;overflow:auto!important;
-  border:0!important;background:#fff!important;overscroll-behavior:contain!important;
+/* Full-screen preview: hide the app shell while the certificate is open. */
+body.certificate-preview-active { overflow:hidden!important; background:#fff!important; }
+body.certificate-preview-active #letter {
+  position:fixed!important; inset:0!important; z-index:100000!important;
+  display:block!important; visibility:visible!important;
+  box-sizing:border-box!important; width:100vw!important; max-width:none!important;
+  height:100dvh!important; max-height:100dvh!important;
+  margin:0!important; padding:clamp(8px,1.6vw,20px)!important;
+  overflow-x:hidden!important; overflow-y:auto!important;
+  border:0!important; background:#fff!important;
+  overscroll-behavior:contain!important;
 }
-#letter{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;padding:0!important;overflow:visible!important}
-#letter>.noprint:not(.cert-actions){display:none!important}
-#letter .certificate{
-  --cert-navy:#10264d;--cert-gold:#d5a321;
-  container-type:inline-size!important;position:relative!important;box-sizing:border-box!important;
-  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;
-  gap:1.7%!important;
-  width:min(calc(100vw - 32px),1086px)!important;max-width:1086px!important;min-width:0!important;
-  height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:3 / 4!important;
-  margin:0 auto!important;padding:1.55%!important;
-  border:clamp(4px,.72cqw,8px) double #d4a323!important;border-radius:14px!important;
-  overflow:hidden!important;background:#fff!important;color:#102348!important;
-  box-shadow:0 3px 14px #0c244522!important;font-family:Arial,Helvetica,sans-serif!important;
+body.certificate-preview-active #letter .certificate { margin:0 auto!important; }
+body.certificate-preview-active #letter .cert-actions { margin:12px auto 22px!important; }
+/* Certificate-only presentation: fixed portrait composition, proportional on every screen. */
+#letter {
+  width:100%!important; max-width:100%!important; min-width:0!important;
+  margin:0 auto!important; padding:0!important; overflow:visible!important;
 }
-#letter .certificate:before{content:""!important;position:absolute!important;inset:.65%!important;z-index:0!important;border:1px solid #d9b34d!important;pointer-events:none!important;border-radius:8px!important}
-#letter .certificate>*{position:relative!important;z-index:1!important;min-width:0!important}
-
-/* Header and national emblem */
-#letter .cert-top{
-  position:relative!important;display:block!important;box-sizing:border-box!important;
-  flex:0 0 18%!important;height:18%!important;min-height:0!important;width:100%!important;
-  text-align:center!important;padding:.5% 3% 0!important;margin:0!important;
+#letter > .noprint:not(.cert-actions) { display:none!important; }
+#letter .certificate {
+  container-type:inline-size;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  gap:1.35cqw!important;
+  width:min(100%,900px)!important;
+  max-width:900px!important; min-width:0!important;
+  height:auto!important; min-height:0!important; max-height:none!important;
+  aspect-ratio:3 / 4!important;
+  margin:0 auto!important;
+  padding:2.1cqw!important;
+  border:0.78cqw double #c99a26!important;
+  border-radius:1.1cqw!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  color:#10233f!important;
+  box-shadow:0 3px 14px #00012!important;
+  font-family:Arial,Helvetica,sans-serif!important;
 }
-#letter .cert-emblem{display:block!important;width:13%!important;height:45%!important;aspect-ratio:unset!important;object-fit:contain!important;margin:0 auto .25%!important}
-#letter .cert-holo{position:absolute!important;right:2%!important;top:3%!important;width:9.6%!important;height:auto!important;aspect-ratio:1!important;margin:0!important;border-radius:16px!important;overflow:hidden!important}
-#letter .cert-republic{font-size:clamp(7px,1.72cqw,19px)!important;line-height:1.12!important;font-weight:900!important;letter-spacing:.15px!important;margin:.2% auto 1.25%!important;white-space:nowrap!important;color:#102b52!important}
-#letter .cert-title{display:block!important;width:100%!important;font-size:clamp(10px,3.25cqw,35px)!important;line-height:1.08!important;letter-spacing:0!important;font-weight:900!important;margin:.2% auto 1.15%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;color:#102b52!important}
-#letter .cert-subtitle{display:block!important;width:62%!important;margin:.3% auto 0!important;padding:.55% 1%!important;background:#172d54!important;color:#fff!important;border:0!important;border-bottom:3px solid #d5a321!important;border-radius:0!important;font-size:clamp(7px,1.75cqw,19px)!important;line-height:1.12!important;font-weight:900!important;white-space:nowrap!important;text-align:center!important}
-
-/* Main content: two columns, table/code at left, photos/barcode/director at right. */
-#letter .cert-grid{
-  flex:0 0 61.3%!important;height:61.3%!important;min-height:0!important;max-height:61.3%!important;
-  display:grid!important;grid-template-columns:minmax(0,2.58fr) minmax(0,1fr)!important;
-  grid-template-rows:42.9% 54.2%!important;grid-template-areas:"details photos" "side photos"!important;
-  gap:2.9% 2.4%!important;align-items:stretch!important;
-  width:94%!important;max-width:none!important;min-width:0!important;
-  margin:0 auto!important;padding:0!important;
+#letter .cert-top {
+  position:relative!important; flex:none!important;
+  text-align:center!important;
+  padding:0 10.5cqw 1.25cqw!important;
+  margin:0!important;
+  min-width:0!important;
 }
-#letter .cert-details{
-  grid-area:details!important;display:flex!important;flex-direction:column!important;align-self:stretch!important;
-  width:100%!important;max-width:none!important;height:100%!important;min-width:0!important;min-height:0!important;
-  overflow:hidden!important;border:1px solid #8da2c1!important;border-radius:12px!important;background:#f8fbff!important;
+#letter .cert-emblem {
+  display:block!important; width:10.2cqw!important; height:10.2cqw!important;
+  max-width:none!important; object-fit:contain!important;
+  margin:0 auto .35cqw!important;
 }
-#letter .cert-row{
-  display:grid!important;grid-template-columns:minmax(0,45%) minmax(0,55%)!important;
-  flex:1 1 0!important;min-width:0!important;min-height:0!important;height:auto!important;
-  align-items:center!important;border-bottom:1px solid #c5d0df!important;break-inside:avoid!important;
+#letter .cert-republic {
+  font-size:clamp(6px,1.75cqw,16px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:.035em!important; color:#102b52!important;
+  margin:.25cqw auto .6cqw!important; white-space:nowrap!important;
 }
-#letter .cert-row:nth-child(even){background:#eef2f7!important}
-#letter .cert-row:last-child{border-bottom:0!important}
-#letter .cert-label{
-  min-width:0!important;height:100%!important;display:grid!important;
-  grid-template-columns:max-content minmax(0,1fr)!important;align-items:baseline!important;justify-content:start!important;
-  gap:0 .38em!important;padding:.24em .45em!important;text-align:left!important;
-  background:#e8eef7!important;color:#111d38!important;font-size:clamp(5.5px,1.48cqw,16px)!important;
-  line-height:1.08!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important;
+#letter .cert-title {
+  display:block!important; width:100%!important;
+  font-size:clamp(8px,3.25cqw,29px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:-.015em!important; color:#102b52!important;
+  margin:0 auto!important; white-space:nowrap!important;
+  overflow:hidden!important; text-overflow:clip!important;
 }
-#letter .cert-label small{display:block!important;min-width:0!important;margin:0!important;font-size:.72em!important;line-height:1.05!important;font-weight:500!important;white-space:nowrap!important;overflow:hidden!important}
-#letter .cert-value{
-  min-width:0!important;height:100%!important;display:flex!important;align-items:center!important;
-  padding:.24em .45em!important;color:#101b37!important;font-size:clamp(7.5px,1.65cqw,18px)!important;
-  line-height:1.1!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important;
+#letter .cert-subtitle {
+  display:inline-block!important;
+  margin:.75cqw auto 0!important;
+  padding:.65cqw 3.3cqw!important;
+  border-bottom:.35cqw solid #d6aa3f!important;
+  background:#102e59!important; color:#fff!important;
+  font-size:clamp(6px,1.9cqw,17px)!important;
+  line-height:1.08!important; font-weight:800!important;
+  white-space:nowrap!important;
 }
-
-/* Right column is explicitly allowed to fill its grid track. */
-#letter .cert-photos{
-  grid-area:photos!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;
-  align-self:stretch!important;justify-content:space-between!important;
-  gap:1.1%!important;width:100%!important;max-width:none!important;height:100%!important;
-  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+#letter .cert-holo {
+  position:absolute!important; right:.9cqw!important; top:.2cqw!important;
+  width:9.2cqw!important; height:9.2cqw!important;
+  margin:0!important; border-radius:1.7cqw!important;
+  overflow:hidden!important;
 }
-#letter .cert-photo-wrap{
-  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-  min-width:0!important;min-height:0!important;width:100%!important;max-width:none!important;
-  margin:0!important;border:1.6px solid #d4a323!important;border-radius:11px!important;
-  overflow:hidden!important;background:#fff!important;
+#letter .cert-grid {
+  display:grid!important;
+  grid-template-columns:minmax(0,2.08fr) minmax(0,.96fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  gap:1.3cqw!important;
+  width:100%!important; height:100%!important;
+  min-width:0!important; min-height:0!important;
+  margin:0!important; align-items:stretch!important;
 }
-#letter .cert-photo-caption{
-  display:block!important;flex:0 0 auto!important;width:100%!important;padding:.42em .15em!important;
-  background:#172d54!important;color:#fff!important;font-size:clamp(6px,1.24cqw,13px)!important;
-  line-height:1.1!important;text-align:center!important;font-weight:900!important;white-space:nowrap!important;letter-spacing:0!important;
+#letter .cert-details {
+  grid-column:1!important; grid-row:1!important;
+  width:100%!important; min-width:0!important;
+  align-self:start!important;
+  border:1px solid #9aa8bb!important;
+  border-radius:1.7cqw!important;
+  overflow:hidden!important;
+  background:#f8fafc!important;
 }
-#letter .cert-photo{
-  display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
-  margin:0!important;border:0!important;border-radius:0!important;background:#e7ebf0!important;
+#letter .cert-row {
+  display:grid!important;
+  grid-template-columns:minmax(0,48%) minmax(0,52%)!important;
+  align-items:center!important;
+  min-height:3.05cqw!important;
+  border-bottom:1px solid #c6cfda!important;
+  break-inside:avoid!important;
+  background:#fff!important;
 }
-#letter .cert-photo.cert-person{object-fit:contain!important;object-position:center center!important;padding:0!important}
-#letter .cert-photo.cert-building{object-fit:cover!important;object-position:center center!important;padding:0!important}
-#letter .cert-photos>div.cert-photo-wrap>div.cert-photo{display:grid!important;place-items:center!important;text-align:center!important;padding:4px!important;font-size:clamp(7px,1cqw,10px)!important;line-height:1.1!important}
-#letter .cert-building-barcode{
-  display:flex!important;flex:0 0 18%!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
-  width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:1% 1.5%!important;
-  text-align:center!important;background:#fff!important;border:0!important;overflow:hidden!important;
+#letter .cert-row:nth-child(even) { background:#eef2f7!important; }
+#letter .cert-row:last-child { border-bottom:0!important; }
+#letter .cert-label {
+  display:flex!important; flex-direction:row!important;
+  align-items:baseline!important; justify-content:flex-start!important;
+  gap:.45cqw!important; min-width:0!important;
+  padding:.45cqw .8cqw!important;
+  font-size:clamp(5.5px,1.55cqw,14px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  color:#152c4b!important; white-space:nowrap!important;
+  overflow:hidden!important;
 }
-#letter .cert-building-barcode .cert-bars{display:block!important;width:91%!important;height:clamp(14px,3.1cqw,34px)!important;max-width:100%!important;margin:0 auto 2px!important;background:none!important}
-#letter .cert-building-barcode .cert-barcode-label{font-size:clamp(6px,1.05cqw,12px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:.3px!important;margin-top:1px!important}
-#letter .cert-building-barcode .cert-barcode-code{font-size:clamp(8px,1.55cqw,17px)!important;line-height:1.1!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:900!important;white-space:nowrap!important;overflow-wrap:normal!important;margin-top:1px!important}
-#letter .cert-building-barcode .cert-barcode-meta{display:none!important}
-#letter .cert-bottom{display:flex!important;flex:0 0 14%!important;justify-content:center!important;align-items:center!important;width:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-top:0!important;text-align:center!important;gap:0!important}
-#letter .cert-sign{max-width:100%!important;font-size:clamp(8px,1.55cqw,17px)!important;line-height:1.22!important;font-weight:900!important;text-align:center!important;color:#102348!important}
-#letter .cert-sign small{font-size:.82em!important}
-#letter .cert-sign-line,#letter .cert-seal{display:none!important}
-
-/* Navy code, five code pieces, QR and Plus Code panel. */
-#letter .cert-side{
-  grid-area:side!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;
-  align-self:stretch!important;width:100%!important;max-width:none!important;height:100%!important;min-width:0!important;min-height:0!important;
-  margin:0!important;padding:1.2%!important;background:#10254a!important;border:2px solid #d5a321!important;
-  border-radius:17px!important;overflow:hidden!important;color:#fff!important;text-align:center!important;
+#letter .cert-label small {
+  display:inline!important; flex:none!important;
+  margin:0!important; padding:0!important;
+  font-size:clamp(4.5px,.95cqw,9px)!important;
+  line-height:1.05!important; font-weight:500!important;
+  color:#33465e!important; white-space:nowrap!important;
 }
-#letter .cert-code-title{display:block!important;flex:0 0 8%!important;padding:.5em .3em!important;margin:0!important;background:#172d54!important;color:#fff!important;border:0!important;border-bottom:1px solid #d5a321!important;border-radius:0!important;font-size:clamp(8px,1.8cqw,19px)!important;line-height:1.1!important;font-weight:900!important}
-#letter .cert-security{display:flex!important;align-items:center!important;justify-content:center!important;width:92%!important;flex:0 0 16%!important;min-height:0!important;margin:1.4% auto!important;padding:.25em .2em!important;border:2px solid #f1d06d!important;border-radius:999px!important;background:linear-gradient(105deg,#ffe28b,#fff0b2,#c99520)!important;color:#102348!important;font-size:clamp(14px,3.5cqw,38px)!important;line-height:1.05!important;font-weight:900!important;white-space:nowrap!important;overflow:hidden!important}
-#letter .cert-plate{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1%!important;width:92%!important;flex:0 0 14%!important;min-height:0!important;margin:0 auto 1.5%!important}
-#letter .cert-plate>div{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;padding:.35em .05em!important;border:1px solid #aab7c9!important;border-radius:7px!important;background:#f7f9fc!important;color:#111b35!important;font-size:clamp(7px,1.3cqw,14px)!important;line-height:1.05!important;font-weight:900!important;overflow-wrap:anywhere!important}
-#letter .cert-plate small{display:block!important;margin-top:2px!important;font-size:.68em!important;line-height:1.05!important;font-weight:600!important}
-#letter .cert-location{display:grid!important;grid-template-columns:minmax(0,31%) minmax(0,69%)!important;align-items:center!important;gap:2%!important;width:92%!important;flex:0 0 42%!important;min-height:0!important;margin:0 auto!important;padding:1.7%!important;border:2px solid #d5a321!important;border-radius:12px!important;background:#fff!important;color:#102348!important;overflow:hidden!important}
-#letter .cert-qr{display:grid!important;place-items:center!important;width:100%!important;aspect-ratio:1!important;height:auto!important;min-width:0!important;overflow:hidden!important;background:#fff!important}
-#letter .cert-qr img,#letter .cert-qr canvas{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
-#letter .cert-location strong{display:block!important;margin:0 0 .35em!important;text-align:left!important;font-size:clamp(8px,1.6cqw,17px)!important;line-height:1.1!important;font-weight:900!important;white-space:nowrap!important}
-#letter .cert-location .cert-plus-code-value{display:block!important;width:100%!important;margin-top:3%!important;padding:.5em .15em!important;border:1px solid #d5a321!important;border-radius:9px!important;background:#fff0b5!important;color:#102e59!important;font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(12px,2.7cqw,29px)!important;line-height:1.1!important;font-weight:900!important;letter-spacing:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important}
-#letter .cert-side>div[style]{width:78%!important;flex:0 0 9%!important;margin:1% auto 0!important;font-size:clamp(7px,1.35cqw,15px)!important;line-height:1.14!important;text-align:center!important;color:#fff!important}
-
-/* Legal notice and controls */
-#letter .cert-legal-notice{display:flex!important;flex:0 0 15.3%!important;flex-direction:column!important;justify-content:center!important;min-height:0!important;box-sizing:border-box!important;width:100%!important;margin:0!important;padding:1% 1.4%!important;border:1.5px solid #d5a321!important;border-radius:14px!important;background:linear-gradient(110deg,#fff2c3,#fff9df,#ffe9a1)!important;color:#101c35!important;text-align:center!important;overflow:hidden!important}
-#letter .cert-legal-heading{display:none!important}
-#letter .cert-legal-notice p{margin:0!important;font-size:clamp(8px,2.75cqw,30px)!important;line-height:1.12!important;font-weight:900!important;text-align:center!important;color:#101c35!important}
-#letter .cert-actions{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;margin:10px auto!important;max-width:1086px!important;width:100%!important}
-
-/* Same proportions on phones and tablets; only type and border scale with width. */
-@media(max-width:760px){
-  body.certificate-preview-active #letter{padding:8px!important;overflow:auto!important}
-  #letter .certificate{width:calc(100vw - 16px)!important;max-width:none!important;aspect-ratio:3 / 4!important;height:auto!important;min-height:0!important;padding:1.25%!important;border-width:4px!important;border-radius:9px!important;gap:1.7%!important}
-  #letter .cert-top{flex:0 0 18%!important;height:18%!important;padding:.5% 9% 0!important}
-  #letter .cert-grid{flex:0 0 61.3%!important;height:61.3%!important;grid-template-columns:minmax(0,2.58fr) minmax(0,1fr)!important;grid-template-rows:42.9% 54.2%!important;grid-template-areas:"details photos" "side photos"!important;gap:2.9% 2.4%!important;width:94%!important}
-  #letter .cert-details{grid-area:details!important}
-  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;gap:1.1%!important;width:100%!important;max-width:none!important}
-  #letter .cert-photo-wrap{flex:1 1 0!important;min-height:0!important;width:100%!important;max-width:none!important}
-  #letter .cert-photo{height:0!important;min-height:0!important;flex:1 1 0!important}
-  #letter .cert-side{grid-area:side!important;padding:1%!important}
-  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
-  #letter .cert-label{font-size:clamp(7px,1.8cqw,10px)!important;padding:.20em .3em!important}
-  #letter .cert-label small{font-size:.68em!important}
-  #letter .cert-value{font-size:clamp(7px,1.95cqw,11px)!important;padding:.20em .3em!important}
-  #letter .cert-photo-caption{font-size:clamp(6px,1.7cqw,9px)!important}
-  #letter .cert-building-barcode{flex-basis:18%!important}
-  #letter .cert-building-barcode .cert-bars{height:clamp(11px,3.1cqw,19px)!important;width:91%!important}
-  #letter .cert-building-barcode .cert-barcode-label{font-size:clamp(5.5px,1.1cqw,8px)!important}
-  #letter .cert-building-barcode .cert-barcode-code{font-size:clamp(7px,1.4cqw,10px)!important}
-  #letter .cert-sign{font-size:clamp(6.5px,1.6cqw,10px)!important}
-  #letter .cert-code-title{font-size:clamp(6.5px,1.6cqw,10px)!important}
-  #letter .cert-security{font-size:clamp(10px,3cqw,18px)!important}
-  #letter .cert-plate>div{font-size:clamp(5.5px,1.2cqw,9px)!important}
-  #letter .cert-location{grid-template-columns:minmax(0,31%) minmax(0,69%)!important}
-  #letter .cert-location strong{font-size:clamp(6px,1.5cqw,9px)!important}
-  #letter .cert-location .cert-plus-code-value{font-size:clamp(9px,2.45cqw,15px)!important}
-  #letter .cert-side>div[style]{width:78%!important;font-size:clamp(5.5px,1.15cqw,8px)!important}
-  #letter .cert-legal-notice{flex-basis:15.3%!important;padding:.7% 1.1%!important}
-  #letter .cert-legal-notice p{font-size:clamp(6.5px,2.75cqw,30px)!important;line-height:1.12!important}
+#letter .cert-value {
+  min-width:0!important; padding:.45cqw .7cqw!important;
+  font-size:clamp(6px,1.7cqw,15.5px)!important;
+  line-height:1.08!important; font-weight:800!important;
+  color:#14233f!important; white-space:nowrap!important;
+  overflow:hidden!important; text-overflow:clip!important;
 }
-@media print{
-  @page{size:A4 portrait;margin:5mm}
-  body{background:#fff!important}
-  body *{visibility:hidden!important}
-  #letter,#letter *{visibility:visible!important}
-  #letter{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
-  #letter .certificate{width:200mm!important;height:266.67mm!important;min-height:266.67mm!important;max-height:266.67mm!important;max-width:none!important;aspect-ratio:3 / 4!important;padding:3.1mm!important;border-width:1.5mm!important;border-radius:2mm!important;gap:1.7%!important;overflow:hidden!important;box-shadow:none!important;break-inside:avoid!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-  #letter .cert-top{flex-basis:18%!important;height:18%!important}
-  #letter .cert-grid{flex-basis:61.3%!important;height:61.3%!important;grid-template-columns:minmax(0,2.58fr) minmax(0,1fr)!important;grid-template-rows:42.9% 54.2%!important;grid-template-areas:"details photos" "side photos"!important;gap:2.9% 2.4%!important}
-  #letter .cert-details{grid-area:details!important}
-  #letter .cert-photos{grid-area:photos!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important}
-  #letter .cert-side{grid-area:side!important}
-  #letter .cert-row{grid-template-columns:minmax(0,45%) minmax(0,55%)!important}
-  #letter .cert-label{font-size:9pt!important}
-  #letter .cert-value{font-size:9.5pt!important}
-  #letter .cert-photo{min-height:0!important;height:0!important}
-  #letter .cert-legal-notice{flex-basis:15.3%!important}
-  #letter .cert-legal-notice p{font-size:15pt!important;line-height:1.12!important}
-  #letter .cert-actions,#letter .noprint{display:none!important}
+#letter .cert-photos {
+  grid-column:2!important; grid-row:1 / span 2!important;
+  display:flex!important; flex-direction:column!important;
+  align-items:stretch!important; justify-content:flex-start!important;
+  gap:1cqw!important; width:100%!important; height:100%!important;
+  min-width:0!important; min-height:0!important;
 }
-</style>
+#letter .cert-photo-wrap {
+  display:flex!important; flex-direction:column!important;
+  width:100%!important; min-width:0!important;
+  overflow:hidden!important; border:1px solid #d0ad4a!important;
+  border-radius:1.5cqw!important; background:#fff!important;
+}
+#letter .cert-photo-caption {
+  display:block!important; width:100%!important;
+  padding:.65cqw .35cqw!important;
+  background:#102e59!important; color:#fff!important;
+  text-align:center!important; font-size:clamp(5px,1.45cqw,13px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-photo {
+  display:block!important; width:100%!important;
+  height:20.5cqw!important; min-height:0!important; max-height:none!important;
+  object-fit:cover!important; background:#edf1f5!important;
+}
+#letter .cert-person { object-position:center center!important; }
+#letter .cert-building { height:19cqw!important; object-position:center center!important; }
+#letter .cert-photo-wrap > div.cert-photo {
+  display:grid!important; place-items:center!important; text-align:center!important;
+  padding:1cqw!important; color:#607080!important;
+  font-size:clamp(5px,1.1cqw,10px)!important; line-height:1.15!important;
+}
+#letter .cert-building-barcode {
+  display:block!important; position:static!important;
+  width:100%!important; max-width:none!important;
+  padding:.8cqw .5cqw!important; margin:0!important;
+  text-align:center!important; overflow:hidden!important;
+  border:0!important; border-top:1px solid #d6ae50!important;
+  background:#fff!important;
+}
+#letter .cert-building-barcode .cert-bars {
+  display:block!important; width:90%!important; height:3.1cqw!important;
+  max-width:100%!important; margin:0 auto .35cqw!important;
+}
+#letter .cert-building-barcode .cert-barcode-label {
+  margin-top:.3cqw!important; font-size:clamp(5px,1.05cqw,10px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  letter-spacing:.04em!important; color:#263f61!important;
+}
+#letter .cert-building-barcode .cert-barcode-code {
+  margin-top:.3cqw!important; font-size:clamp(6px,1.55cqw,14px)!important;
+  line-height:1.1!important; font-weight:900!important;
+  color:#10233f!important; white-space:nowrap!important;
+}
+#letter .cert-building-barcode .cert-barcode-meta { display:none!important; }
+#letter .cert-bottom {
+  display:block!important; width:100%!important;
+  margin:.35cqw 0 0!important; padding:.5cqw .3cqw 0!important;
+  border:0!important; text-align:center!important;
+}
+#letter .cert-sign {
+  font-size:clamp(6px,1.55cqw,14px)!important;
+  line-height:1.18!important; font-weight:900!important;
+  color:#0e1d38!important; text-align:center!important;
+}
+#letter .cert-sign small {
+  font-size:clamp(5px,1.2cqw,11px)!important;
+  font-weight:700!important;
+}
+#letter .cert-seal { display:none!important; }
+#letter .cert-side {
+  grid-column:1!important; grid-row:2!important;
+  display:flex!important; flex-direction:column!important;
+  justify-content:space-around!important; align-items:stretch!important;
+  width:100%!important; min-width:0!important; min-height:0!important;
+  padding:1.45cqw!important; gap:.75cqw!important;
+  border:1px solid #d1a332!important; border-radius:1.8cqw!important;
+  background:#102e59!important; color:#fff!important;
+  overflow:hidden!important;
+}
+#letter .cert-code-title {
+  width:100%!important; margin:0!important;
+  color:#fff!important; text-align:center!important;
+  font-size:clamp(6px,1.9cqw,17px)!important;
+  line-height:1.08!important; font-weight:900!important;
+}
+#letter .cert-security {
+  width:100%!important; margin:0!important;
+  padding:.8cqw 1cqw!important;
+  border:1px solid #fff1b6!important; border-radius:3cqw!important;
+  background:linear-gradient(90deg,#f3d36e,#ffe89a,#c99a26)!important;
+  color:#102b52!important; text-align:center!important;
+  font-size:clamp(9px,3.35cqw,30px)!important;
+  line-height:1.08!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-plate {
+  display:grid!important; grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  width:100%!important; gap:.55cqw!important; margin:0!important;
+}
+#letter .cert-plate div {
+  display:flex!important; flex-direction:column!important;
+  align-items:center!important; justify-content:center!important;
+  min-width:0!important; min-height:5.6cqw!important;
+  padding:.55cqw .15cqw!important;
+  border:1px solid #d4dce6!important; border-radius:1cqw!important;
+  background:#f6f8fb!important; color:#132744!important;
+  font-size:clamp(5.5px,1.65cqw,15px)!important;
+  line-height:1.05!important; font-weight:900!important;
+  white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-plate small {
+  display:block!important; margin-top:.2cqw!important;
+  font-size:clamp(4.5px,1.05cqw,9.5px)!important;
+  line-height:1.05!important; font-weight:700!important;
+}
+#letter .cert-location {
+  display:grid!important; grid-template-columns:17cqw minmax(0,1fr)!important;
+  align-items:center!important; gap:1.2cqw!important;
+  width:100%!important; min-width:0!important;
+  padding:1.2cqw!important; border:1px solid #d1a332!important;
+  border-radius:1.6cqw!important; background:#fff!important;
+}
+#letter .cert-qr {
+  display:grid!important; place-items:center!important;
+  width:16cqw!important; height:16cqw!important; min-width:0!important;
+  max-width:100%!important; overflow:hidden!important;
+  background:#fff!important;
+}
+#letter .cert-qr img,#letter .cert-qr canvas {
+  display:block!important; width:100%!important; height:100%!important;
+  max-width:100%!important; max-height:100%!important;
+}
+#letter .cert-location strong {
+  display:block!important; margin:0 0 .55cqw!important;
+  color:#102e59!important; font-size:clamp(6px,1.8cqw,16px)!important;
+  line-height:1.08!important; white-space:nowrap!important;
+}
+#letter .cert-location .cert-plus-code-value {
+  display:block!important; width:100%!important; box-sizing:border-box!important;
+  margin:0!important; padding:.8cqw .45cqw!important;
+  border:1px solid #d7b44e!important; border-radius:1.2cqw!important;
+  background:#fff0b8!important; color:#102e59!important;
+  text-align:center!important; font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(7px,2.75cqw,25px)!important;
+  line-height:1.1!important; font-weight:900!important;
+  letter-spacing:.025em!important; white-space:nowrap!important; overflow:hidden!important;
+}
+#letter .cert-side > div:last-child {
+  margin:0!important; color:#fff!important;
+  text-align:center!important; font-size:clamp(5px,1.22cqw,11px)!important;
+  line-height:1.15!important; font-weight:700!important;
+}
+#letter .cert-legal-notice {
+  width:100%!important; box-sizing:border-box!important;
+  margin:0!important; padding:1.3cqw 1.7cqw!important;
+  border:1px solid #c99a26!important; border-radius:1.8cqw!important;
+  background:#fff3cc!important; color:#17243a!important;
+  text-align:center!important; font-size:clamp(6px,1.7cqw,15px)!important;
+  line-height:1.2!important; font-weight:800!important;
+}
+#letter .cert-legal-heading {
+  margin:0 0 .4cqw!important; color:#102b52!important;
+  font-size:clamp(6px,1.85cqw,16.5px)!important;
+  line-height:1.08!important; font-weight:900!important;
+}
+#letter .cert-legal-notice p { margin:0!important; }
+#letter .cert-actions { width:min(100%,900px)!important; margin:12px auto!important; }
+@media print {
+  @page { size:A4 portrait; margin:5mm; }
+  html,body { width:100%!important; margin:0!important; padding:0!important; background:#fff!important; }
+  body.certificate-preview-active #letter { position:absolute!important; inset:0!important; height:auto!important; max-height:none!important; overflow:visible!important; padding:0!important; }
+  header,nav,main>section:not(#list),.noprint,.cert-actions { display:none!important; }
+  main,#list,#letter { display:block!important; width:100%!important; max-width:none!important; margin:0!important; padding:0!important; }
+  #letter .certificate {
+    width:200mm!important; max-width:200mm!important; height:266.67mm!important;
+    aspect-ratio:3 / 4!important; margin:0 auto!important;
+    box-shadow:none!important; break-inside:avoid!important; page-break-inside:avoid!important;
+    print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important;
+  }
+}
 </style>
 
 </head>
@@ -2130,22 +2259,6 @@ body.certificate-preview-active #letter{
     <p class="st" style="margin-bottom:0">“Ku dar / cusboonaysii Neon” wuxuu adeegsanayaa upsert, mana tirtiro xogta database-ka ee aan ku jirin browser-kan. “Ka soo deji Neon” wuxuu beddelaa xogta goobaha ee browser-kan, marka hore samee Backup haddii aad wax cusub ku haysato.</p>
   </div>
 
-  <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
-    <h2>Excel / CSV Import, Gobolka Banaadir</h2>
-    <p class="st">Hal mar dooro hal ama dhowr fayl oo Excel (.xlsx) ama CSV ah. Excel leh laamo badan oo ku kala jira tiirar kala duwan sidoo kale waa la akhrinayaa. Xogta faylasha waa la isku geeynayaa ka hor inta aan Banaadir la cusboonaysiin.</p>
-    <div class="nas-csv-box">
-      <h3>1. Soo geli xogta Gobolka Banaadir</h3>
-      <label for="m-banaadir-excel-file">Dooro faylasha Banaadir (.xlsx ama .csv), hal ama dhowr</label>
-      <input id="m-banaadir-excel-file" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-      <div class="row" style="margin-top:9px">
-        <button class="p" id="m-banaadir-excel-upload" type="button">Upload Faylasha Banaadir</button>
-        <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
-      </div>
-    </div>
-    <div class="msg warn" style="margin-top:10px">Qaabka xogta: Gobol | Degmo | Degmo Code | Waax | Waax Code | Laan | Laan Code. Waxaa la aqbalayaa .xlsx iyo .csv. Saf kasta wuxuu matalaa waax ama laan ka tirsan degmada. Gobolka haddii la qoro waa inuu noqdaa Banaadir. Codes-ku waa 2 xaraf ama lambar.</div>
-    <div class="msg warn" style="margin-top:8px">Digniin: Upload-ku wuxuu beddelayaa liiska goobaha ee Gobolka Banaadir oo keliya. Gobollada kale lama taabanayo, diiwaannada dhulka/dhismayaasha lama tirtirayo. Hubi inaad haysato Backup ka hor intaadan sii wadin.</div>
-    <div id="m-banaadir-excel-msg" aria-live="polite"></div>
-  </div>
 
   <div class="card">
     <h2>1. Ku dar Gobol</h2>
@@ -2285,6 +2398,33 @@ body.certificate-preview-active #letter{
     <p class="st">Guudmarka iyo kaydinta xogta nidaamka Nasrict-Dhismo.</p>
     <div class="admin-cards" id="admin-stats"></div>
   </div>
+  <div class="card nas-csv-import-card" id="nas-banaadir-excel-import">
+    <h2>Excel / CSV Import, Gobolka Banaadir</h2>
+    <p class="st">Qaybtan waxaa isticmaali kara Admin keliya. Doorashada Excel-ka waxaa la hubinayaa ka hor kaydinta Neon; password-ka Admin ayaa mar kale la xaqiijinayaa. Naqshadda iyo qaabka Excel-ka hadda jira waxba lagama beddelin.</p>
+    <div class="nas-csv-box">
+      <h3>1. Soo geli xogta Gobolka Banaadir</h3>
+      <label for="m-banaadir-excel-file">Dooro faylasha Banaadir (.xlsx ama .csv), hal ama dhowr</label>
+      <input id="m-banaadir-excel-file" type="file" multiple accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      <div class="row" style="margin-top:9px">
+        <button class="p" id="m-banaadir-excel-upload" type="button">Upload Faylasha Banaadir</button>
+        <button class="s" id="m-banaadir-excel-template" type="button">Soo dejiso Excel Template</button>
+      </div>
+    </div>
+    <div class="msg warn" style="margin-top:10px">Qaabka xogta: Gobol | Degmo | Degmo Code | Waax | Waax Code | Laan | Laan Code. Waxaa la aqbalayaa .xlsx iyo .csv. Saf kasta wuxuu matalaa waax ama laan ka tirsan degmada. Gobolka haddii la qoro waa inuu noqdaa Banaadir. Codes-ku waa 2 xaraf ama lambar. Neon ayaa marka hore kaydinaya, browser-kana waxaa la cusboonaysiinayaa marka Neon xaqiijiyo.</div>
+    <div class="msg warn" style="margin-top:8px">Digniin: Upload-ku wuxuu cusboonaysiinayaa Banaadir oo keliya. Gobollada kale iyo diiwaannada dhismayaasha lama tirtirayo. Haddii Neon-ku fashilmo, xogta browser-ka lama beddelayo.</div>
+    <div id="m-banaadir-excel-msg" aria-live="polite"></div>
+  </div>
+
+
+  <div class="card" id="nas-registration-sync-card">
+    <h2>Kaydinta Diiwaannada, Computer + Neon</h2>
+    <p class="st">Diiwaanka marka hore waxaa lagu hayaa computer-kan. Marka Neon ku xiran yahay, isla diiwaanka ayaa online lagu kaydinayaa. Haddii internet-ku go'o, diiwaanku wuxuu ahaanayaa Local Saved, Sync Pending ilaa dib loo isku xiro.</p>
+    <div class="row">
+      <button class="p" id="nas-registration-sync-now" type="button">Isku waafaji diiwaannada Neon</button>
+    </div>
+    <div id="nas-registration-sync-status" class="msg warn" role="status" aria-live="polite">Xaalad: kaydka computer-ka. Ku xir Neon si diiwaannada loo wadaago.</div>
+  </div>
+
   <div class="card">
     <h2>Kaydinta iyo soo celinta xogta</h2>
     <p class="st">Samee nuqul kayd ah ama soo celi xogta diiwaanka.</p>
@@ -2342,9 +2482,22 @@ const pad=(n,w=2)=>String(n).padStart(w,'0');
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 /* ===== Kaydka (localStorage, haddii la diido wuxuu ku jiraa xusuusta) ===== */
+function makeClientRef(){
+  try{if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID()}catch(e){}
+  return 'nas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14);
+}
 let houses=[];try{houses=JSON.parse(localStorage.getItem('nasrict_houses')||'[]')}catch(e){}
-houses=houses.map(h=>h.people?h:{...h,people:[{role:h.role==='kireyste'?'deggane':h.role,name:h.name,phone:h.phone||''}]});
+let houseRefsChanged=false;
+houses=houses.map(h=>{
+  const next=h.people?h:{...h,people:[{role:h.role==='kireyste'?'deggane':h.role,name:h.name,phone:h.phone||''}]};
+  if(!next.clientRef){next.clientRef=makeClientRef();next.syncStatus=next.syncStatus||'local-only';houseRefsChanged=true;}
+  return next;
+});
 const persist=()=>{try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));return true}catch(e){return false}};
+let deletedHouseRefs=[];try{deletedHouseRefs=JSON.parse(localStorage.getItem('nasrict_deleted_house_refs')||'[]')}catch(e){deletedHouseRefs=[]}
+if(!Array.isArray(deletedHouseRefs))deletedHouseRefs=[];
+const persistDeletedHouseRefs=()=>{try{localStorage.setItem('nasrict_deleted_house_refs',JSON.stringify(deletedHouseRefs));return true}catch(e){return false}};
+if(houseRefsChanged)persist();
 let appUsers=[];
 try{appUsers=JSON.parse(localStorage.getItem('nasrict_users')||'[]')}catch(e){appUsers=[]}
 if(!Array.isArray(appUsers))appUsers=[];
@@ -2377,6 +2530,73 @@ async function locationApiRequest(path, options={}){
   }
   return data;
 }
+function registrationSyncStatus(message,good=false){
+  const box=$('nas-registration-sync-status');
+  if(!box)return;
+  box.className='msg '+(good?'good':'warn');
+  box.textContent=message;
+}
+async function pushRegistrationToNeon(house){
+  if(!locationApiToken)throw new Error('Neon kuma xirna. Diiwaanka wuxuu ku haray computer-kan.');
+  if(!house.clientRef)house.clientRef=makeClientRef();
+  const result=await locationApiRequest('/registrations/sync',{method:'POST',body:{client_ref:house.clientRef,house_id:house.id,payload:house}});
+  const idx=houses.findIndex(x=>x.clientRef===house.clientRef);
+  if(idx>=0){
+    houses[idx]={...houses[idx],syncStatus:'synced',syncServerId:result.id,syncedAt:result.updated_at||new Date().toISOString(),syncError:null};
+    persist();
+  }
+  return result;
+}
+async function syncRegistrationData(options={}){
+  const quiet=!!options.quiet;
+  if(!locationApiToken){
+    if(!quiet)registrationSyncStatus('Diiwaannadu computer-ka ayay ku kaydsan yihiin. Ku xir Neon si online loogu kaydiyo.');
+    return {synced:0,pending:houses.filter(h=>h.syncStatus==='pending').length,downloaded:0};
+  }
+  let synced=0,failed=0,downloaded=0;
+  const pending=houses.filter(h=>h.syncStatus==='pending');
+  for(const house of pending){
+    try{await pushRegistrationToNeon(house);synced++;}
+    catch(error){
+      failed++;
+      const idx=houses.findIndex(x=>x.clientRef===house.clientRef);
+      if(idx>=0){houses[idx]={...houses[idx],syncStatus:'pending',syncError:error.message||'Neon sync failed'};persist();}
+    }
+  }
+  for(const ref of deletedHouseRefs.slice()){
+    try{
+      await locationApiRequest('/registrations/sync/'+encodeURIComponent(ref),{method:'DELETE'});
+      deletedHouseRefs=deletedHouseRefs.filter(x=>x!==ref);persistDeletedHouseRefs();
+    }catch(e){failed++;}
+  }
+  try{
+    const remote=await locationApiRequest('/registrations/sync');
+    const removed=new Set(remote.deleted_refs||[]);
+    let next=houses.filter(h=>!removed.has(h.clientRef));
+    const remoteRecords=Array.isArray(remote.records)?remote.records:[];
+    for(const row of remoteRecords){
+      const payload=row.payload&&typeof row.payload==='object'?row.payload:{};
+      const ref=row.client_ref||payload.clientRef;
+      if(!ref)continue;
+      const localIndex=next.findIndex(h=>h.clientRef===ref);
+      const remoteHouse={...payload,clientRef:ref,id:payload.id||row.house_id,syncStatus:'synced',syncServerId:row.id,syncedAt:row.updated_at||new Date().toISOString(),syncError:null};
+      if(localIndex<0){next.push(remoteHouse);downloaded++;}
+      else if(next[localIndex].syncStatus!=='pending' && (Date.parse(row.updated_at||'')||0)>=(Date.parse(next[localIndex].updatedAt||'')||0)){
+        next[localIndex]=remoteHouse;
+      }
+    }
+    houses=next;
+    persist();
+    renderList();renderDash();renderAdmin();
+  }catch(error){
+    if(!quiet)registrationSyncStatus(`Diiwaannada Neon lama soo dejin karin. ${error.message||''}`);
+    return {synced,pending:houses.filter(h=>h.syncStatus==='pending').length,downloaded,failed:failed+1,error:error.message};
+  }
+  const stillPending=houses.filter(h=>h.syncStatus==='pending').length;
+  const message=`Neon sync: ${synced} la diray, ${downloaded} la soo dejiyey, ${stillPending} sugaya${failed?' , '+failed+' qalad':''}.`;
+  if(!quiet)registrationSyncStatus(message,stillPending===0&&failed===0);
+  return {synced,pending:stillPending,downloaded,failed};
+}
 function setLocationApiButtons(connected){
   // Loading the shared read-only location tree is public; syncing still requires Admin.
   $('nas-location-load').disabled=false;
@@ -2396,7 +2616,8 @@ async function locationApiLogin(){
     sessionStorage.setItem('nasrict_api_token',locationApiToken);
     $('nas-location-password').value='';
     setLocationApiButtons(true);
-    locationApiStatus(`Neon waa lagu xiray. Akoon: ${data.user?.name||data.user?.email||'Admin'}. Xogta browser-ka weli lama beddelin.`,true);
+    locationApiStatus(`Neon waa lagu xiray. Akoon: ${data.user?.name||data.user?.email||'Admin'}.`,true);
+    await syncRegistrationData({quiet:false});
   }catch(error){locationApiStatus(error.message||'Gelitaanku wuu fashilmay.');}
 }
 async function locationApiCheck(){
@@ -2405,6 +2626,7 @@ async function locationApiCheck(){
     const user=await locationApiRequest('/auth/me');
     setLocationApiButtons(true);
     locationApiStatus(`Neon waa ku xiran yahay: ${user.name||user.email}.`,true);
+    await syncRegistrationData({quiet:true});
   }catch(error){
     locationApiToken='';sessionStorage.removeItem('nasrict_api_token');
     setLocationApiButtons(false);
@@ -2425,12 +2647,16 @@ async function locationApiLoad(){
   }catch(error){locationApiStatus(error.message||'Xogta Neon lama soo dejin karin.');}
 }
 async function locationApiSync(){
+  if(!locationApiToken)return locationApiStatus('Marka hore Admin-ka ku xir Neon.');
+  const adminPassword=window.prompt('Xaqiiji hawsha: geli password-ka Admin-ka.');
+  if(!adminPassword)return locationApiStatus('Hawsha waa la joojiyey. Xogta lama beddelin.');
   try{
-    const data=await locationApiRequest('/locations/import',{method:'POST',body:{regions:REGIONS,geo:GEO}});
-    if(data.geo&&data.regions){GEO=data.geo;REGIONS=data.regions;persistGeo();refreshGeoManager();}
-    const c=data.counts||data.imported||{};
-    locationApiStatus(`Xogta browser-ka waxaa lagu daray/cusboonaysiiyey Neon. ${c.districts||0} degmo, ${c.wards||0} waax, ${c.branches||0} laan. Xog aan la soo dirin lama tirtirin.`,true);
-  }catch(error){locationApiStatus(`Neon lama cusboonaysiin: ${error.message||'Hubi xiriirka.'}`);}
+    const data=await locationApiRequest('/locations/import',{method:'POST',body:{regions:REGIONS,geo:GEO,admin_password:adminPassword}});
+    if(data.geo&&data.regions){GEO=data.geo;REGIONS=data.regions;if(!persistGeo())throw new Error('Neon wuu kaydiyey goobaha, laakiin browser-ku ma kaydin karin.');refreshGeoManager();}
+    const c=data.imported||{};
+    const sync=await syncRegistrationData({quiet:true});
+    locationApiStatus(`Goobaha Neon: ${c.districts||0} degmo, ${c.wards||0} waax, ${c.branches||0} laan. Diiwaanno: ${sync.synced||0} la diray, ${sync.downloaded||0} la soo dejiyey, ${sync.pending||0} sugaya.`,(sync.pending||0)===0&&!sync.failed);
+  }catch(error){locationApiStatus(`Neon lama cusboonaysiin: ${error.message||'Hubi xiriirka iyo password-ka Admin-ka.'}`);}
 }
 async function loadPublicLocationsForEmptyBrowser(){
   try{
@@ -3081,28 +3307,34 @@ async function importBanaadirExcel(){
     newGeo[d.name]={region:'Banaadir',code:d.code,w:wards};
   });
   const oldBanaadirCount=Object.values(GEO).filter(d=>(d.region||'Banaadir').toLowerCase()==='banaadir').length;
-  const confirmed=confirm(`Waxaad soo gelinaysaa ${districtList.length} degmo, ${districtList.reduce((n,d)=>n+Object.keys(d.w).length,0)} waax iyo ${branchCount} laan.\n\nTani waxay cusboonaysiinaysaa liiska goobaha Banaadir ee browser-kan (${oldBanaadirCount} degmo oo hore). Gobollada kale iyo diiwaannada guryaha lama tirtirayo.\n\nMa hubtaa inaad sii waddo?`);
-  if(!confirmed)return banaadirExcelResult('Upload waa la joojiyey. Xogtii hore waxba lagama beddelin.');
-  GEO=newGeo;
-  if(!REGIONS.some(r=>geoFoldName(r)==='banaadir'))REGIONS.push('Banaadir');
-  if(!persistGeo()){
-    GEO=oldGeo;REGIONS=oldRegions;
-    return banaadirExcelResult('Kaydinta browser-ka way fashilantay. Xogtii hore waa la soo celiyey.',true);
-  }
-  REGIONS.sort((a,b)=>a.localeCompare(b,'so'));
-  refreshGeoManager();
-  input.value='';
   const totalWards=districtList.reduce((n,d)=>n+Object.keys(d.w).length,0);
-  if(locationApiToken){
-    try{
-      const saved=await locationApiRequest('/locations/import',{method:'POST',body:{regions:REGIONS,geo:GEO}});
-      if(saved.geo&&saved.regions){GEO=saved.geo;REGIONS=saved.regions;persistGeo();refreshGeoManager();}
-      banaadirExcelResult(`<b>Banaadir waa la soo geliyey, Neon-na waa la cusboonaysiiyey.</b> ${files.length} fayl, ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan. Xogta kale ee Neon lama tirtirin.`);
-    }catch(error){
-      banaadirExcelResult(`<b>Browser-ka waa lagu kaydiyey, laakiin Neon lama gaarin.</b> ${esc(error.message||'Hubi internet-ka iyo gelitaanka Admin-ka.')}`,true);
+  const targetRegions=REGIONS.some(r=>geoFoldName(r)==='banaadir')?REGIONS.slice():[...REGIONS,'Banaadir'];
+  targetRegions.sort((a,b)=>a.localeCompare(b,'so'));
+  const confirmed=confirm(`Waxaad Neon ku shubaysaa ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan.\n\nNeon ayaa marka hore kaydinaya. Browser-kan lama beddelayo ilaa Neon xaqiijiyo tirada la kaydiyey. Gobollada kale iyo diiwaannada dhismayaasha lama tirtirayo.\n\nMa sii waddaa?`);
+  if(!confirmed)return banaadirExcelResult('Upload waa la joojiyey. Xogtii hore waxba lagama beddelin.');
+  if(!locationApiToken)return banaadirExcelResult('Marka hore Admin-ka ku xir Neon qaybta Goobaha. Excel-ka lama gelin browser-ka ama Neon.',true);
+  const adminPassword=window.prompt('Xaqiiji Excel Import: geli password-ka Admin-ka.');
+  if(!adminPassword)return banaadirExcelResult('Password lama gelin. Upload-ka waa la joojiyey, xogtii horena waxba lagama beddelin.',true);
+  banaadirExcelResult('Xogta Excel-ka waa la hubiyey. Hadda Neon ayaa marka hore lagu kaydinayaa…');
+  try{
+    const saved=await locationApiRequest('/locations/import',{method:'POST',body:{regions:targetRegions,geo:newGeo,admin_password:adminPassword}});
+    const imported=saved.imported||{};
+    if(Number(imported.districts)!==districtList.length||Number(imported.wards)!==totalWards||Number(imported.branches)!==branchCount){
+      throw new Error(`Neon ma xaqiijin tiradii Excel-ka. La helay ${imported.districts||0} degmo, ${imported.wards||0} waax, ${imported.branches||0} laan.`);
     }
-  }else{
-    banaadirExcelResult(`<b>Xogta Gobolka Banaadir browser-kan waa la soo geliyey.</b> ${files.length} fayl ayaa la isku daray, ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan. Ku xir Neon oo riix “Ku dar / cusboonaysii Neon” si shaqaalaha kale u arkaan.`,true);
+    // Neon is saved first. Only now replace this browser's local location tree.
+    GEO=saved.geo||newGeo;
+    REGIONS=saved.regions||targetRegions;
+    if(!persistGeo()){
+      return banaadirExcelResult(`Neon waa kaydiyey ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan, laakiin browser-kan ma kaydin karin. Dib u fur bogga oo ka soo deji Neon.`,true);
+    }
+    refreshGeoManager();
+    input.value='';
+    banaadirExcelResult(`<b>Neon si dhab ah ayuu u kaydiyey xogta Banaadir.</b> ${files.length} fayl, ${districtList.length} degmo, ${totalWards} waax iyo ${branchCount} laan. Browser-kana waa la cusboonaysiiyey. ${oldBanaadirCount} degmo oo hore ayaa la beddelay; gobollada kale lama taaban.`);
+  }catch(error){
+    // Do not overwrite the previous local GEO when server import did not succeed.
+    GEO=oldGeo;REGIONS=oldRegions;refreshGeoManager();
+    banaadirExcelResult(`<b>Neon ma xaqiijin kaydinta, xogtii browser-ka horena waa la ilaaliyey.</b> ${esc(error.message||'Hubi xiriirka Neon iyo password-ka Admin-ka.')}`,true);
   }
 }
 
@@ -3788,7 +4020,7 @@ $('btn-save').onclick=async()=>{
   setGps(g);locUI('granted');
   const code=c.d+c.w+c.l,near=houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015).map(h=>h.id);
   const newId=`${code}-${pad(daris)}-${pad(no)}`;
-  const newHouse={...(existingEdit||{}),id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
+  const newHouse={...(existingEdit||{}),clientRef:(existingEdit&&existingEdit.clientRef)||makeClientRef(),syncStatus:'pending',syncError:null,id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
     gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,floorArea:($('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'&&Number($('f-floors').value)>0&&Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)*Number($('f-floors').value)).toFixed(2)):null,boundaries:{north:$('f-bound-n').value.trim(),south:$('f-bound-s').value.trim(),east:$('f-bound-e').value.trim(),west:$('f-bound-w').value.trim()},people:pp.list,
     lat:g.lat,lng:g.lng,acc:g.acc||null,pc:encode(g.lat,g.lng),
     gpsMeta:{accuracyMeters:g.acc||null,capturedAt:g.capturedAt||(g.retained&&existingEdit&&existingEdit.gpsMeta&&existingEdit.gpsMeta.capturedAt)||new Date().toISOString(),method:g.editedCoordinates?'manual-coordinate-edit':(g.retained?'previously-captured':(g.manual?'manual-entry':'browser-high-accuracy-multi-sample')),quality:g.acc==null?'unknown':g.acc<=5?'excellent':g.acc<=10?'high':g.acc<=20?'good':g.acc<=50?'review':'low',coordinateSystem:'WGS84',locationType:'property'},
@@ -3804,12 +4036,30 @@ $('btn-save').onclick=async()=>{
   btn.disabled=false;
   if(!persist()){houses=previousHouses;return bad('Kaydka browser-ka waa buuxay, xogta lama kaydin.')}
   const h=newHouse;
+  let neonSaved=false;
   editingId=null;
   $('btn-save').textContent='Kaydi diiwaanka';$('btn-cancel-edit').classList.add('hide');
   $('gps-refresh-wrap').classList.add('hide');$('f-gps-refresh').checked=false;
   $('reg-msg').innerHTML=`<div class="msg good">Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) si guul leh ayaa loo kaydiyey.</div>`+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
-  const successHtml=$('reg-msg').innerHTML;resetRegistrationForm();$('reg-msg').innerHTML=successHtml;renderDash();renderList()};
+  let saveMessage=`Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) computer-kan waa lagu kaydiyey.`;
+  if(locationApiToken){
+    $('reg-msg').innerHTML='<div class="msg">Computer-ka waa lagu kaydiyey. Hadda Neon ayaa loo dirayaa…</div>';
+    try{
+      await pushRegistrationToNeon(h);
+      neonSaved=true;
+      saveMessage=`Diiwaanka <b>${esc(h.id)}</b> (${esc(h.full)}) computer-ka iyo Neon labadaba si guul leh ayaa loogu kaydiyey.`;
+    }catch(error){
+      saveMessage=`Diiwaanka <b>${esc(h.id)}</b> computer-ka waa lagu kaydiyey. <b>Neon sync pending:</b> ${esc(error.message||'isku day mar kale marka xiriirku soo noqdo.')} `;
+      const idx=houses.findIndex(x=>x.clientRef===h.clientRef);
+      if(idx>=0){houses[idx]={...houses[idx],syncStatus:'pending',syncError:error.message||'Neon sync failed'};persist();}
+    }
+  }else{
+    saveMessage+=` <b>Neon pending:</b> Ku xir Neon si diiwaanka online loogu kaydiyo.`;
+  }
+  const successHtml=`<div class="msg ${neonSaved?'good':'warn'}">${saveMessage}</div>`+
+    (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
+  $('reg-msg').innerHTML=successHtml;renderDash();renderList()};
 
 
 /* ===== Users: diiwaanka shaqaalaha ee browser-ka ===== */
@@ -3902,10 +4152,12 @@ function renderAdmin(){
   const pending=houses.filter(h=>h.status==='submitted').length;
   const verified=houses.filter(h=>h.status==='verified').length;
   const active=appUsers.filter(u=>u.status==='active').length;
+  const syncPending=houses.filter(h=>h.syncStatus==='pending').length;
   root.innerHTML=[
     [houses.length,'Diiwaanno guud'],
     [pending,'Sugaya hubin'],
     [verified,'La xaqiijiyey'],
+    [syncPending,'Neon sync sugaya'],
     [appUsers.length,'Users guud'],
     [active,'Users shaqaynaya']
   ].map(([n,label])=>`<div class="admin-stat"><b>${n}</b><span>${label}</span></div>`).join('');
@@ -3943,6 +4195,11 @@ async function restoreAdminBackup(file){
 }
 $('admin-backup').onclick=downloadAdminBackup;
 $('admin-restore-file').onchange=e=>{restoreAdminBackup(e.target.files[0]);e.target.value=''};
+if($('nas-registration-sync-now'))$('nas-registration-sync-now').onclick=async()=>{
+  const result=await syncRegistrationData({quiet:false});
+  if(result.error)$('admin-msg').innerHTML=`<div class="msg warn">Sync lama dhammeystirin: ${esc(result.error)}</div>`;
+  else $('admin-msg').innerHTML=`<div class="msg ${result.pending===0?'good':'warn'}">${result.synced||0} diiwaan ayaa Neon loo diray, ${result.downloaded||0} waa la soo dejiyey, ${result.pending||0} ayaa weli sugaya.</div>`;
+};
 clearUserForm();
 
 /* ===== Guudmar ===== */
@@ -3965,7 +4222,7 @@ function renderDash(){
 fill($('q-d'),Object.keys(GEO));$('q-d').insertAdjacentHTML('afterbegin','<option value="">Dhammaan</option>');$('q-d').value='';
 ['q-d','q-s','q-q'].forEach(i=>$(i).oninput=renderList);
 const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar</th><th>Degmo / Waax / Laan</th><th>Nooca</th><th>Masuul</th><th>Xogta goobta</th><th>Xaalad</th>${act?'<th>Hawlgal</th>':''}</tr></thead><tbody>`+
-  rows.map(h=>`<tr><td><b>${esc(h.id)}</b></td><td>${pad(h.no)}</td><td>${esc(h.degmo)} / ${esc(h.waax)} / ${esc(h.laan)}</td><td>${esc(h.cat)}</td><td>${esc((h.people&&h.people[0]&&h.people[0].name)||'—')} (${esc(ROLE[(h.people&&h.people[0]&&h.people[0].role)]||'—')})${h.people&&h.people.length>1?' +'+(h.people.length-1):''}</td>
+  rows.map(h=>`<tr><td><b>${esc(h.id)}</b><br><small class="tag">${h.syncStatus==='synced'?'Local + Neon':'Local / Neon pending'}</small></td><td>${pad(h.no)}</td><td>${esc(h.degmo)} / ${esc(h.waax)} / ${esc(h.laan)}</td><td>${esc(h.cat)}</td><td>${esc((h.people&&h.people[0]&&h.people[0].name)||'—')} (${esc(ROLE[(h.people&&h.people[0]&&h.people[0].role)]||'—')})${h.people&&h.people.length>1?' +'+(h.people.length-1):''}</td>
   <td><span class="tag">GPS gudaha ayaa kaydsan</span></td>
   <td><span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span></td>${act?`<td><div class="user-actions">
     <button class="s" type="button" data-preview-house="${esc(h.id)}">Preview / Fur</button>
@@ -3987,12 +4244,18 @@ function checks(h){const c=h.laanCode+'-'+pad(h.daris)+'-'+pad(h.no);
    [!!h.cat,'Nooca dhismaha waa la doortay'],[h.people.length>0&&h.people.every(p=>p.role&&p.name),'Milkiile/deggane/wakiil si cad ayaa loo qeexay'],
    [!!(h.photos.building&&h.photos.owner),'Sawirka dhismaha iyo kan milkiilaha ayaa ku xiran House ID']]}
 
-function deleteHouse(id){
+async function deleteHouse(id){
   const target=houses.find(h=>h.id===id);if(!target)return;
   if(!confirm(`Ma hubtaa inaad tirtirayso diiwaanka ${target.id}? Tirtiristan dib looma soo celin karo.`))return;
   const previous=houses.slice();
+  if(target.clientRef&&!deletedHouseRefs.includes(target.clientRef))deletedHouseRefs.push(target.clientRef);
+  if(!persistDeletedHouseRefs()){deletedHouseRefs=deletedHouseRefs.filter(x=>x!==target.clientRef);alert('Calaamadda tirtirista lama kaydin karin; diiwaanka lama tirtirin.');return}
   houses=houses.filter(h=>h.id!==id);
-  if(!persist()){houses=previous;alert('Diiwaanka lama tirtirin, kaydka browser-ka ayaa diiday.');return}
+  if(!persist()){houses=previous;deletedHouseRefs=deletedHouseRefs.filter(x=>x!==target.clientRef);persistDeletedHouseRefs();alert('Diiwaanka lama tirtirin, kaydka browser-ka ayaa diiday.');return}
+  if(locationApiToken&&target.clientRef){
+    try{await locationApiRequest('/registrations/sync/'+encodeURIComponent(target.clientRef),{method:'DELETE'});deletedHouseRefs=deletedHouseRefs.filter(x=>x!==target.clientRef);persistDeletedHouseRefs();}
+    catch(e){registrationSyncStatus('Diiwaanka computer-ka waa laga tirtiray; Neon tirtiristiisu way sugaysaa.');}
+  }
   if(editingId===id)resetRegistrationForm('Diiwaankii la tirtiray. Foom cusub ayaa diyaar ah.');
   $('letter').classList.add('hide');$('letter').innerHTML='';
   renderList();renderDash();renderAdmin();
@@ -4066,7 +4329,7 @@ function renderNasrictBarcode(svg,value){
   for(const code of codes){
     const pattern=NASRICT_CODE128_PATTERNS[code];if(!pattern)continue;
     for(const ch of pattern){
-      const width=(ch.charCodeAt(0)-(ch===ch.toUpperCase()?64:96))*module;
+      const width=(ch.toUpperCase().charCodeAt(0)-(ch===ch.toUpperCase()?64:96))*module;
       if(ch===ch.toUpperCase())rects.push(`<rect x="${x.toFixed(2)}" y="0" width="${width.toFixed(2)}" height="${barHeight}" fill="#111"/>`);
       x+=width;
     }
@@ -4160,7 +4423,7 @@ function openLetter(id){
 
     <div class="cert-legal-notice">
       <div class="cert-legal-heading">OGEYSIIS MUHIIM AH</div>
-      <p>Shahaadadani waxay ku salaysan tahay diiwaanka rasmiga ah. Haddii, hibo, dhaxal, wareejin ama isbeddel ku yimaadda dhisme ama dhul waa in lagu wargeliyaa hay’adda awoodda u leh si diiwaanka loo cusboonaysiiyo. Shahaadadani ma beddelayso dukumentiyada sharciga ah ee lahaanshaha.</p>
+      <p>Shahaadadani waxay ku salaysan tahay diiwaanka rasmiga ah. Iib, hibo, dhaxal, wareejin ama isbeddel ku yimaadda dhisme ama dhul waa in lagu wargeliyaa hay’adda awoodda u leh si diiwaanka loo cusboonaysiiyo. Shahaadadani ma beddelayso dukumentiyada sharciga ah ee lahaanshaha.</p>
     </div>
   </div>
   <div class="cert-actions noprint">
@@ -4179,8 +4442,34 @@ function openLetter(id){
   }else{
     $('cert-qr').textContent='QR code lama diyaarin. Isticmaal link-ga Khariidadda.';
   }
-  // Certificate text sizes are controlled by the proportional reference CSS.
-  $('print-cert').onclick=()=>window.print();
+  // Qoraal kasta oo hal sadar ah si otomaatig ah ayuu isu yareeyaa haddii uu dheeraado.
+  const fitCertificateLines=()=>{
+    const fitNodes=L.querySelectorAll('.cert-label,.cert-value,.cert-photo-caption,.cert-location strong,.cert-location .cert-plus-code-value,.cert-security,.cert-barcode-label,.cert-barcode-code,.cert-republic,.cert-title,.cert-subtitle');
+    const narrowScreen=window.matchMedia('(max-width:760px)').matches && !window.matchMedia('print').matches;
+    fitNodes.forEach(el=>{
+      el.style.removeProperty('font-size');
+      el.style.removeProperty('white-space');
+      el.style.removeProperty('overflow');
+      el.style.setProperty('min-width','0','important');
+      if(narrowScreen){
+        el.style.setProperty('white-space','normal','important');
+        el.style.setProperty('overflow','visible','important');
+        return;
+      }
+      let size=parseFloat(getComputedStyle(el).fontSize)||10;
+      el.style.setProperty('white-space','nowrap','important');
+      el.style.setProperty('overflow','hidden','important');
+      let guard=0;
+      while(el.clientWidth>0 && el.scrollWidth>el.clientWidth+1 && size>5.5 && guard++<80){
+        size=Math.max(5.5,size-0.25);
+        el.style.setProperty('font-size',size+'px','important');
+      }
+    });
+  };
+  fitCertificateLines();
+  requestAnimationFrame(()=>requestAnimationFrame(fitCertificateLines));
+  window.addEventListener('beforeprint',fitCertificateLines);
+  $('print-cert').onclick=()=>{fitCertificateLines();setTimeout(()=>window.print(),350)};
   $('edit-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');editHouse(id)};
   $('delete-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');deleteHouse(id)};
   $('close-cert').onclick=()=>{document.body.classList.remove('certificate-preview-active');L.classList.add('hide');L.innerHTML=''};
