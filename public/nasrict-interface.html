@@ -859,7 +859,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 .nas-csv-result{padding:10px 12px;margin-top:10px;border-radius:8px;background:#eef7f0;border:1px solid #b9d8c0;color:#164b2b;font-size:.92rem}
 .nas-csv-result.bad{background:#fff1f0;border-color:#efc1bd;color:#8b231d}
 </style>
-<meta name="nasrict-version" content="2026-12-14-portrait-barcode-director-fix">
+<meta name="nasrict-version" content="2026-12-19-portrait-neon-admin-submenus">
 
 <style id="nasrict-professional-refinement">
 
@@ -1393,6 +1393,10 @@ body{background:var(--nas-bg)!important;color:var(--nas-ink)!important;font-fami
 .nas-navigation button{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:10px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e3edf8;text-align:left;font-size:14px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .nas-navigation button:hover{background:#ffffff12;color:#fff}
 .nas-navigation button[aria-selected=true]{background:linear-gradient(105deg,#f6d36e,#e7b73b);border-color:#ffe49a;color:#102b50;box-shadow:0 5px 16px #0002}
+.nas-admin-subnav{display:flex;flex-direction:column;gap:4px;margin:0 0 7px 38px;padding:5px 0 5px 10px;border-left:2px solid #e7bb4255;min-width:0}
+.nas-navigation .nas-admin-subnav button{min-height:38px;padding:8px 10px;gap:9px;border-radius:8px;font-size:13px;font-weight:600}
+.nas-navigation .nas-admin-subnav .nas-nav-icon{width:19px;height:19px;flex:0 0 19px;font-size:17px}
+.nas-navigation .nas-admin-subnav button[aria-selected=true]{background:#f6d36e;color:#102b50;border-color:#ffe49a;box-shadow:0 3px 10px #0002}
 .nas-nav-icon{width:25px;height:25px;display:inline-grid;place-items:center;font-size:22px;line-height:1;flex:0 0 25px}
 .nas-sidebar-foot{margin-top:auto;padding:13px 7px 2px;color:#c4d3e4;font-size:11px;border-top:1px solid #ffffff1d;display:flex;align-items:center;gap:8px}
 .nas-status-dot{width:8px;height:8px;border-radius:50%;background:#33c47d;display:inline-block;box-shadow:0 0 0 3px #33c47d22}
@@ -2047,9 +2051,11 @@ body.certificate-preview-active #letter .cert-actions { margin:12px auto 22px!im
       <button role="tab" data-t="dash" aria-selected="true"><span class="nas-nav-icon" aria-hidden="true">⌂</span><span>Guudmar</span></button>
       <button role="tab" data-t="reg" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">＋</span><span>Diiwaangelin</span></button>
       <button role="tab" data-t="list" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">▤</span><span>Diiwaannada</span></button>
-      <button role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
-      <button role="tab" data-t="users" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">♙</span><span>Shaqaalaha</span></button>
       <button role="tab" data-t="admin" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⚙</span><span>Maamulka</span></button>
+      <div class="nas-admin-subnav" role="group" aria-label="Qaybaha Maamulka">
+        <button type="button" role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
+        <button type="button" role="tab" data-t="users" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">♙</span><span>Shaqaalaha</span></button>
+      </div>
     </nav>
     <div class="nas-sidebar-foot"><span class="nas-status-dot"></span> Nidaamka diiwaangelinta</div>
   </aside>
@@ -2438,9 +2444,9 @@ body.certificate-preview-active #letter .cert-actions { margin:12px auto 22px!im
   <div class="card">
     <h2>Maamulka nidaamka</h2>
     <ul class="chk">
-      <li>Users iyo roles waxaa laga maamulaa tab-ka <b>Users</b>.</li>
-      <li>Gobollada, degmooyinka, waaxyaha iyo laamaha waxaa laga maamulaa <b>Maamulka Goobaha</b>.</li>
-      <li>Shaabadda iyo sawirka hologram-ka waxaa laga geliyaa Maamulka Goobaha.</li>
+      <li>Shaqaalaha iyo roles-kooda waxaa laga maamulaa qaybta <b>Shaqaalaha</b> ee hoos timaadda Maamulka.</li>
+      <li>Gobollada, degmooyinka, waaxyaha iyo laamaha waxaa laga maamulaa qaybta <b>Goobaha</b> ee hoos timaadda Maamulka.</li>
+      <li>Shaabadda iyo sawirka hologram-ka waxaa laga geliyaa qaybta Goobaha.</li>
       <li>Shahaadada waxaa laga eegaa Liiska, kadibna Preview iyo Daabac.</li>
     </ul>
   </div>
