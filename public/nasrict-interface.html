@@ -859,7 +859,7 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-
 .nas-csv-result{padding:10px 12px;margin-top:10px;border-radius:8px;background:#eef7f0;border:1px solid #b9d8c0;color:#164b2b;font-size:.92rem}
 .nas-csv-result.bad{background:#fff1f0;border-color:#efc1bd;color:#8b231d}
 </style>
-<meta name="nasrict-version" content="2026-12-14-portrait-barcode-director-fix">
+<meta name="nasrict-version" content="2026-12-19-portrait-neon-admin-submenus">
 
 <style id="nasrict-professional-refinement">
 
@@ -1393,6 +1393,10 @@ body{background:var(--nas-bg)!important;color:var(--nas-ink)!important;font-fami
 .nas-navigation button{display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:10px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e3edf8;text-align:left;font-size:14px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
 .nas-navigation button:hover{background:#ffffff12;color:#fff}
 .nas-navigation button[aria-selected=true]{background:linear-gradient(105deg,#f6d36e,#e7b73b);border-color:#ffe49a;color:#102b50;box-shadow:0 5px 16px #0002}
+.nas-admin-subnav{display:flex;flex-direction:column;gap:4px;margin:0 0 7px 38px;padding:5px 0 5px 10px;border-left:2px solid #e7bb4255;min-width:0}
+.nas-navigation .nas-admin-subnav button{min-height:38px;padding:8px 10px;gap:9px;border-radius:8px;font-size:13px;font-weight:600}
+.nas-navigation .nas-admin-subnav .nas-nav-icon{width:19px;height:19px;flex:0 0 19px;font-size:17px}
+.nas-navigation .nas-admin-subnav button[aria-selected=true]{background:#f6d36e;color:#102b50;border-color:#ffe49a;box-shadow:0 3px 10px #0002}
 .nas-nav-icon{width:25px;height:25px;display:inline-grid;place-items:center;font-size:22px;line-height:1;flex:0 0 25px}
 .nas-sidebar-foot{margin-top:auto;padding:13px 7px 2px;color:#c4d3e4;font-size:11px;border-top:1px solid #ffffff1d;display:flex;align-items:center;gap:8px}
 .nas-status-dot{width:8px;height:8px;border-radius:50%;background:#33c47d;display:inline-block;box-shadow:0 0 0 3px #33c47d22}
@@ -1904,6 +1908,112 @@ body.certificate-preview-active #letter{
 </style>
 </style>
 
+
+<style id="nasrict-certificate-preview-exact-fit">
+/* Screen preview: show only the certificate canvas, matching the supplied 1086 x 1448 reference. */
+@media screen {
+  body.certificate-preview-active {
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+  body.certificate-preview-active .nas-app-shell * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body.certificate-preview-active #letter,
+  body.certificate-preview-active #letter * {
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  body.certificate-preview-active #letter {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    overflow: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
+  }
+  body.certificate-preview-active #letter > .noprint:not(.cert-actions) {
+    display: none !important;
+  }
+  body.certificate-preview-active #letter .certificate {
+    box-sizing: border-box !important;
+    container-type: inline-size !important;
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: min(100%, 1086px, calc((100dvh - 88px) * .75)) !important;
+    max-width: 1086px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1086 / 1448 !important;
+    margin: 0 auto !important;
+    padding: 1.55% !important;
+    overflow: hidden !important;
+    border: clamp(2px, .72cqw, 8px) double #d4a323 !important;
+    border-radius: clamp(5px, 1.2cqw, 14px) !important;
+    background: #fff !important;
+    color: #102348 !important;
+    box-shadow: none !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+  }
+  body.certificate-preview-active #letter .cert-actions {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: min(100%, 1086px) !important;
+    max-width: 1086px !important;
+    margin: 0 auto !important;
+    padding: 0 0 4px !important;
+  }
+  /* Reveal the original barcode caption shown in the supplied reference. */
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-meta {
+    display: block !important;
+    margin-top: 2px !important;
+    color: #637186 !important;
+    font-size: clamp(5px, .95cqw, 10px) !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+    font-weight: 600 !important;
+  }
+  /* All text scales by the same canvas width on phones and tablets, without mobile reflow. */
+  body.certificate-preview-active #letter .cert-label { font-size: 1.48cqw !important; }
+  body.certificate-preview-active #letter .cert-value { font-size: 1.65cqw !important; }
+  body.certificate-preview-active #letter .cert-photo-caption { font-size: 1.24cqw !important; }
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-label { font-size: 1.05cqw !important; }
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-code { font-size: 1.55cqw !important; }
+  body.certificate-preview-active #letter .cert-sign { font-size: 1.55cqw !important; }
+  body.certificate-preview-active #letter .cert-code-title { font-size: 1.8cqw !important; }
+  body.certificate-preview-active #letter .cert-security { font-size: 3.5cqw !important; }
+  body.certificate-preview-active #letter .cert-plate > div { font-size: 1.3cqw !important; }
+  body.certificate-preview-active #letter .cert-location strong { font-size: 1.6cqw !important; }
+  body.certificate-preview-active #letter .cert-location .cert-plus-code-value { font-size: 2.7cqw !important; }
+  body.certificate-preview-active #letter .cert-side > div[style] { font-size: 1.35cqw !important; }
+  body.certificate-preview-active #letter .cert-legal-notice p { font-size: 2.75cqw !important; }
+}
+</style>
 </head>
 <body>
 <div class="nas-app-shell">
@@ -1918,9 +2028,11 @@ body.certificate-preview-active #letter{
       <button role="tab" data-t="dash" aria-selected="true"><span class="nas-nav-icon" aria-hidden="true">⌂</span><span>Guudmar</span></button>
       <button role="tab" data-t="reg" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">＋</span><span>Diiwaangelin</span></button>
       <button role="tab" data-t="list" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">▤</span><span>Diiwaannada</span></button>
-      <button role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
-      <button role="tab" data-t="users" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">♙</span><span>Shaqaalaha</span></button>
       <button role="tab" data-t="admin" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⚙</span><span>Maamulka</span></button>
+      <div class="nas-admin-subnav" role="group" aria-label="Qaybaha Maamulka">
+        <button type="button" role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
+        <button type="button" role="tab" data-t="users" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">♙</span><span>Shaqaalaha</span></button>
+      </div>
     </nav>
     <div class="nas-sidebar-foot"><span class="nas-status-dot"></span> Nidaamka diiwaangelinta</div>
   </aside>
@@ -2298,9 +2410,9 @@ body.certificate-preview-active #letter{
   <div class="card">
     <h2>Maamulka nidaamka</h2>
     <ul class="chk">
-      <li>Users iyo roles waxaa laga maamulaa tab-ka <b>Users</b>.</li>
-      <li>Gobollada, degmooyinka, waaxyaha iyo laamaha waxaa laga maamulaa <b>Maamulka Goobaha</b>.</li>
-      <li>Shaabadda iyo sawirka hologram-ka waxaa laga geliyaa Maamulka Goobaha.</li>
+      <li>Shaqaalaha iyo roles-kooda waxaa laga maamulaa qaybta <b>Shaqaalaha</b> ee hoos timaadda Maamulka.</li>
+      <li>Gobollada, degmooyinka, waaxyaha iyo laamaha waxaa laga maamulaa qaybta <b>Goobaha</b> ee hoos timaadda Maamulka.</li>
+      <li>Shaabadda iyo sawirka hologram-ka waxaa laga geliyaa qaybta Goobaha.</li>
       <li>Shahaadada waxaa laga eegaa Liiska, kadibna Preview iyo Daabac.</li>
     </ul>
   </div>
@@ -4383,6 +4495,17 @@ function renderNasrictBarcode(svg,value){
 }
 
 function openLetter(id){
+  if(!window.nasrictCertificateEscapeBound){
+    window.nasrictCertificateEscapeBound=true;
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&document.body.classList.contains('certificate-preview-active')){
+        document.body.classList.remove('certificate-preview-active');
+        const letter=document.getElementById('letter');
+        if(letter){letter.classList.add('hide');letter.innerHTML='';}
+      }
+    });
+  }
+
   const h=houses.find(x=>x.id===id);
   if(!h)return;
   const ck=checks(h),all=ck.every(c=>c[0]),L=$('letter');
@@ -4413,10 +4536,6 @@ function openLetter(id){
     ['Taariikhda la bixiyay','Date of Issue',issued]
   ];
   L.innerHTML=`
-  <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px">
-    <div><h2 style="margin:0">Hordhaca Shahaadada <small class="ui-en">Certificate Preview</small></h2><div class="st">Hubi xogta shahaadada ka hor daabacaadda.</div></div>
-    <span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span>
-  </div>
   <div class="certificate">
     <div class="cert-top">
       <img class="cert-emblem" src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_arms_of_Somalia.svg" alt="Astaanta Qaranka Soomaaliya">
@@ -4440,7 +4559,7 @@ function openLetter(id){
             <svg class="cert-bars" id="cert-barcode-svg" aria-label="Barcode-ka dhismaha"></svg>
             <div class="cert-barcode-label">CODE-KA DHISMAHA</div>
             <div class="cert-barcode-code">${esc(h.id||'—')}</div>
-            <div class="cert-barcode-meta">Diiwaanka hantida · ${esc(issued)}</div>
+            <div class="cert-barcode-meta">Aqoonsiga diiwaanka rasmiga ah</div>
         </div>
         <div class="cert-bottom">
           <div class="cert-sign">Agaasimaha Waaxda<br>Diiwaangelinta Dhismayaasha<br><small>Director of Building Registration</small></div>
@@ -4473,7 +4592,7 @@ function openLetter(id){
     <button class="s" id="close-cert" type="button">Xir</button>
     ${all&&h.status!=='verified'?'<button class="p" id="approve" type="button">Ansixi diiwaanka</button>':''}
   </div>
-  <div class="noprint st">Shahaadadani waxay ku salaysan tahay diiwaanka rasmiga ah. Hubi xogta iyo Plus Code ka hor daabacaadda.</div>`;
+`;
   renderNasrictBarcode($('cert-barcode-svg'),h.id||'');
   if(window.QRCode){
     const qrBox=$('cert-qr');
