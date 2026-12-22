@@ -5,7 +5,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeploy: false
     envVars:
       - key: APP_ENV
         value: production
@@ -19,4 +19,4 @@ services:
         value: file
       - key: CACHE_STORE
         value: file
-      # APP_KEY: ku dar gacanta Render > Environment (eeg RENDER-FIX-SO.md)
+      # APP_KEY: ku dar gacanta Render > Environment (eeg docs/notes/RENDER-FIX-SO.md)

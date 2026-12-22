@@ -13,3 +13,9 @@
 /storage/framework/sessions/*
 /storage/framework/views/*
 /storage/app/private/*
+
+/archive/
+/docs/
+/data/
+/tests/
+*.md
