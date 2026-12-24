@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PasswordRecoveryController;
+use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\HouseController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\RegistrationSyncController;
@@ -8,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 
 // Login is token-based. The browser never needs the Neon connection string.
 Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('auth/forgot-password', [PasswordRecoveryController::class, 'sendResetLink'])->middleware('throttle:5,1');
+Route::post('auth/reset-password', [PasswordRecoveryController::class, 'resetPassword'])->middleware('throttle:5,1');
 
 // Public read-only list: needed so all registration devices get the shared location dropdowns.
 Route::get('locations/public', [LocationController::class, 'publicIndex'])->middleware('throttle:120,1');
@@ -15,6 +19,14 @@ Route::get('locations/public', [LocationController::class, 'publicIndex'])->midd
 Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
+
+    // Server-hosted staff accounts, restricted to Admin and super-admin in the controller.
+    Route::prefix('admin/users')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index']);
+        Route::post('/', [AdminUserController::class, 'store']);
+        Route::put('{user}', [AdminUserController::class, 'update']);
+        Route::delete('{user}', [AdminUserController::class, 'destroy']);
+    });
 
     // Shared location tree used by the registration form and admin manager.
     Route::prefix('locations')->group(function () {

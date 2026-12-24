@@ -13,15 +13,22 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $data = $request->validate([
-            'email' => ['required', 'email', 'max:190'],
+            'identifier' => ['required_without:email', 'nullable', 'string', 'max:190'],
+            'email' => ['required_without:identifier', 'nullable', 'email', 'max:190'],
             'password' => ['required', 'string', 'max:200'],
         ]);
 
-        $user = User::where('email', strtolower(trim($data['email'])))->first();
+        // Accept either an email address or a username. The legacy `email`
+        // request field remains supported for existing clients.
+        $identifier = strtolower(trim((string) ($data['identifier'] ?? $data['email'] ?? '')));
+        // Neon production users table uses email as the login identifier.
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$identifier])
+            ->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['Email-ka ama password-ku waa khaldan yahay.'],
+                'identifier' => ['Username/email-ka ama password-ku waa khaldan yahay.'],
             ]);
         }
 
