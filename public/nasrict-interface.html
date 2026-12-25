@@ -5838,8 +5838,8 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
       <button role="tab" data-t="list" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">▤</span><span>Diiwaannada</span></button>
       <button role="tab" data-t="admin" aria-selected="false" aria-expanded="false" aria-controls="nas-admin-subnav"><span class="nas-nav-icon" aria-hidden="true">⚙</span><span>Maamulka</span><span class="nas-nav-chevron" aria-hidden="true">⌄</span></button>
       <div class="nas-admin-subnav" id="nas-admin-subnav" role="group" aria-label="Qaybaha Maamulka" hidden>
-        <button type="button" role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
         <button type="button" role="tab" data-t="users" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">♙</span><span>Shaqaalaha</span></button>
+        <button type="button" role="tab" data-t="geo" aria-selected="false"><span class="nas-nav-icon" aria-hidden="true">⌖</span><span>Goobaha</span></button>
       </div>
     </nav>
     <div class="nas-sidebar-foot"><span class="nas-status-dot"></span> Nidaamka diiwaangelinta</div>
@@ -8160,7 +8160,7 @@ function resetRegistrationForm(notice=''){
 const getPos=()=>new Promise((resolve,reject)=>{
   if(!navigator.geolocation){reject(new Error('no gps'));return;}
   const started=Date.now();
-  let best=null,watchId=null,finished=false,lastImprovedAt=started,sampleCount=0;
+  let best=null,watchId=null,finished=false,lastImprovedAt=started,sampleCount=0,lastGeoError=null;
   let maxTimer=null;
   const cleanup=()=>{
     if(maxTimer!==null)clearTimeout(maxTimer);
@@ -8184,7 +8184,7 @@ const getPos=()=>new Promise((resolve,reject)=>{
     if(best.acc<=30&&elapsed>=45000&&noImprovement>=12000)return finish();
     if(best.acc<=50&&elapsed>=60000&&noImprovement>=12000)return finish();
   };
-  maxTimer=setTimeout(()=>finish(),75000);
+  maxTimer=setTimeout(()=>finish(lastGeoError||undefined),90000);
   try{
     watchId=navigator.geolocation.watchPosition(
       p=>{
@@ -8202,11 +8202,11 @@ const getPos=()=>new Promise((resolve,reject)=>{
         maybeFinish();
       },
       err=>{
-        // Haddii oggolaanshaha la diido, jooji. Khalad signal/timeout ahna sii sug haddii cabbir hore jiro.
-        if(err&&err.code===1)finish(err);
-        else if(!best&&err&&err.code===2)finish(err);
+        // Oggolaansho diidmo waa in la joojiyaa; khaladaadka signal-ka waa ku-meel-gaar.
+        if(err&&err.code===1){finish(err);return;}
+        if(err)lastGeoError=err;
       },
-      {enableHighAccuracy:true,timeout:80000,maximumAge:0}
+      {enableHighAccuracy:true,timeout:100000,maximumAge:0}
     );
   }catch(err){finish(err)}
 });
