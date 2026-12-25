@@ -4976,7 +4976,853 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
   }
 }
 </style>
-\n</head>
+<style id="nasrict-mobile-usability-fix-20261225">
+@media screen and (max-width: 860px) {
+  html, body {
+    max-width: 100% !important;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body:not(.certificate-preview-active) {
+    overflow-x: hidden !important;
+  }
+
+  .nas-app-shell,
+  .nas-workspace,
+  .nas-main {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .nas-workspace {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .nas-sidebar {
+    z-index: 500 !important;
+  }
+
+  .nas-mobile-keyboard-open .nas-sidebar {
+    display: none !important;
+  }
+
+  .nas-mobile-keyboard-open .nas-workspace {
+    padding-bottom: 24px !important;
+  }
+
+  .nas-mobile-keyboard-open .nas-main {
+    padding-bottom: 28px !important;
+  }
+
+  #reg input,
+  #reg select,
+  #reg textarea {
+    scroll-margin-top: 90px !important;
+    scroll-margin-bottom: 28vh !important;
+    font-size: 16px !important;
+    max-width: 100% !important;
+  }
+
+  .nas-topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+
+  .nas-topbar-left,
+  .nas-topbar-right {
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+
+  .nas-topbar-right {
+    justify-content: space-between !important;
+  }
+
+  .nas-topbar-kicker,
+  .nas-topbar-title {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .nas-top-search {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* Full-screen certificate preview on phones */
+  body.certificate-preview-active {
+    overflow: hidden !important;
+    background: #fff !important;
+  }
+
+  body.certificate-preview-active #letter {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 100000 !important;
+    display: block !important;
+    visibility: visible !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 8px 6px calc(18px + env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    background: #fff !important;
+    box-sizing: border-box !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.certificate-preview-active #letter .certificate {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 640px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 210 / 297 !important;
+    margin: 0 auto !important;
+    padding: 1.6% !important;
+    gap: 1.1% !important;
+    overflow: hidden !important;
+    container-type: inline-size !important;
+    box-sizing: border-box !important;
+  }
+
+  body.certificate-preview-active #letter .cert-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    font-size: clamp(11px, 3.1cqw, 21px) !important;
+    line-height: 1.12 !important;
+    text-align: center !important;
+  }
+
+  body.certificate-preview-active #letter .cert-republic {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    font-size: clamp(8px, 1.8cqw, 13px) !important;
+    line-height: 1.15 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-subtitle {
+    width: 86% !important;
+    max-width: 100% !important;
+    font-size: clamp(8px, 2cqw, 14px) !important;
+  }
+
+  body.certificate-preview-active #letter .cert-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 2.08fr) minmax(0, .96fr) !important;
+    grid-template-rows: minmax(0, .82fr) minmax(0, 1.18fr) !important;
+    grid-template-areas:
+      "details photos"
+      "side photos" !important;
+    gap: 1.3% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-details {
+    grid-area: details !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-side {
+    grid-area: side !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photos {
+    grid-area: photos !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-row,
+  body.certificate-preview-active #letter .cert-row > * {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location {
+    min-width: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location img,
+  body.certificate-preview-active #letter .cert-qr,
+  body.certificate-preview-active #letter .cert-photo {
+    max-width: 100% !important;
+  }
+
+  body.certificate-preview-active #letter .cert-legal-notice {
+    max-width: 100% !important;
+    overflow-wrap: anywhere !important;
+    font-size: clamp(6px, 1.45cqw, 10px) !important;
+    line-height: 1.2 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 640px !important;
+    margin: 12px auto !important;
+    padding-bottom: 12px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-actions button {
+    min-width: 0 !important;
+    min-height: 44px !important;
+    white-space: normal !important;
+    font-size: 12px !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-navigation-fix-20261225">
+@media screen and (max-width: 860px) {
+  body:not(.certificate-preview-active) .nas-sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(82px + env(safe-area-inset-bottom)) !important;
+    padding: 5px 7px calc(5px + env(safe-area-inset-bottom)) !important;
+    display: block !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+    z-index: 5000 !important;
+    border-radius: 14px 14px 0 0 !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: 60px !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    width: 100% !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation > button[data-t] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    max-height: 60px !important;
+    height: 60px !important;
+    gap: 3px !important;
+    padding: 4px 2px !important;
+    border-radius: 9px !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    text-align: center !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation > button[data-t] > span:not(.nas-nav-icon) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation > button[data-t] .nas-nav-icon {
+    display: block !important;
+    width: 22px !important;
+    height: 22px !important;
+    flex: 0 0 22px !important;
+    margin: 0 auto !important;
+    font-size: 20px !important;
+    line-height: 22px !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation .nas-admin-subnav {
+    position: absolute !important;
+    left: auto !important;
+    right: 4px !important;
+    bottom: calc(100% + 9px) !important;
+    z-index: 6000 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: min(270px, 88vw) !important;
+    margin: 0 !important;
+    padding: 9px !important;
+    border: 1px solid #ffffff35 !important;
+    border-radius: 13px !important;
+    background: #102f57 !important;
+    box-shadow: 0 8px 28px #0004 !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation .nas-admin-subnav[hidden] {
+    display: none !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation .nas-admin-subnav button {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    padding: 5px !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+    text-align: center !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation .nas-admin-subnav button:before {
+    display: none !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-workspace {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.nas-mobile-keyboard-open .nas-sidebar {
+    display: none !important;
+  }
+
+  body.nas-mobile-keyboard-open .nas-workspace {
+    padding-bottom: 20px !important;
+  }
+}
+
+@media screen and (max-width: 390px) {
+  body:not(.certificate-preview-active) .nas-navigation > button[data-t] {
+    font-size: 9px !important;
+  }
+
+  body:not(.certificate-preview-active) .nas-navigation > button[data-t] > span:not(.nas-nav-icon) {
+    font-size: 9px !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-admin-gps-font-lock-20261225">
+@media screen and (max-width: 860px) {
+
+  /* GPS interface is hidden visually. GPS capture and save logic remain active. */
+  #reg #gps-card,
+  #reg #gps-edit-panel {
+    display: none !important;
+  }
+
+  /* Consistent text size for labels and form controls. */
+  #reg label,
+  #reg input:not([type="checkbox"]):not([type="radio"]),
+  #reg select,
+  #reg textarea,
+  #reg input::placeholder {
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+  }
+
+  #reg label {
+    font-weight: 650 !important;
+  }
+
+  #reg input:not([type="checkbox"]):not([type="radio"]),
+  #reg select,
+  #reg textarea {
+    min-height: 44px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  #reg select option {
+    font-size: 14px !important;
+  }
+
+  #reg .ui-en {
+    font-size: inherit !important;
+  }
+
+  /* Before Admin login, show only the existing secure login panel. */
+  body.nas-admin-auth-required #geo > .card:not(#nas-location-neon-panel) {
+    display: none !important;
+  }
+
+  body.nas-admin-auth-required #geo #nas-location-neon-panel {
+    display: block !important;
+  }
+}
+</style>
+
+
+
+
+
+<style id="nasrict-mobile-code-font-refinement-20261225">
+@media screen and (max-width: 860px) {
+  body.certificate-preview-active #letter .cert-security {
+    font-size: 13px !important;
+    line-height: 1.08 !important;
+    padding: 4px 3px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plate > div {
+    font-size: 7px !important;
+    line-height: 1.05 !important;
+    padding: 3px 1px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plate small {
+    font-size: 6px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location strong {
+    font-size: 8px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plus-code-value {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    padding: 4px 3px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-bars {
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-label {
+    font-size: 7px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-code {
+    font-size: 8px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-meta {
+    font-size: 6px !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-final-font-spacing-20261225">
+@media screen and (max-width: 600px) {
+
+  /* Give the portrait certificate more vertical room. */
+  body.certificate-preview-active #letter .certificate {
+    height: calc(148vw - 2px) !important;
+    min-height: calc(148vw - 2px) !important;
+    max-height: none !important;
+    justify-content: space-between !important;
+    gap: 1.4% !important;
+  }
+
+  /* Smaller certificate heading. */
+  body.certificate-preview-active #letter .cert-top {
+    flex: 0 0 16% !important;
+    height: 16% !important;
+    min-height: 0 !important;
+    padding: 5px 8% 6px !important;
+    justify-content: center !important;
+  }
+
+  body.certificate-preview-active #letter .cert-emblem {
+    width: 43px !important;
+    height: 43px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-republic {
+    font-size: 9px !important;
+    line-height: 1.12 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-title {
+    font-size: 13px !important;
+    line-height: 1.08 !important;
+    white-space: normal !important;
+  }
+
+  body.certificate-preview-active #letter .cert-subtitle {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    padding: 3px 6px !important;
+  }
+
+  /* Keep the rest of the certificate content distributed vertically. */
+  body.certificate-preview-active #letter .cert-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    align-content: space-between !important;
+  }
+
+  body.certificate-preview-active #letter .cert-details {
+    min-height: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-side {
+    min-height: 0 !important;
+    gap: 1.2% !important;
+    justify-content: space-between !important;
+  }
+
+  /* Reduce other text, keeping the main building number and Plus Code unchanged. */
+  body.certificate-preview-active #letter .cert-label,
+  body.certificate-preview-active #letter .cert-value {
+    font-size: 8px !important;
+    line-height: 1.12 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo-caption {
+    font-size: 7px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-code-title {
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plate > div {
+    font-size: 6.5px !important;
+    line-height: 1.05 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plate small {
+    font-size: 5.5px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location strong {
+    font-size: 7px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-label {
+    font-size: 6px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-code {
+    font-size: 8px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-meta {
+    font-size: 5.5px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-sign {
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-sign small {
+    font-size: 7px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-side > div[style] {
+    font-size: 6px !important;
+    line-height: 1.1 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-legal-notice {
+    font-size: 7px !important;
+    line-height: 1.2 !important;
+    padding: 6px 8px !important;
+  }
+
+  /* Explicitly preserve the two important identifiers. */
+  body.certificate-preview-active #letter .cert-security {
+    font-size: 13px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-plus-code-value {
+    font-size: 10px !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-certificate-polish-20261225">
+@media screen and (max-width: 600px) {
+
+  /* Shorter certificate heading */
+  body.certificate-preview-active #letter .cert-title {
+    font-size: 12px !important;
+    line-height: 1.04 !important;
+    margin: 1px auto !important;
+  }
+
+  /* Slightly reduce the certificate photos */
+  body.certificate-preview-active #letter .cert-photos {
+    gap: 5px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo-wrap {
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo {
+    height: 94% !important;
+    max-height: 145px !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo-caption {
+    padding: 3px 2px !important;
+    font-size: 6.5px !important;
+    line-height: 1.05 !important;
+  }
+
+  /* Use the lower certificate space for the yellow notice */
+  body.certificate-preview-active #letter .cert-legal-notice {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: auto !important;
+    padding: 5px 9px !important;
+    justify-content: center !important;
+    line-height: 1.12 !important;
+    font-size: 7px !important;
+    overflow: visible !important;
+  }
+
+  body.certificate-preview-active #letter .cert-legal-notice p {
+    margin: 1px 0 !important;
+    padding: 0 !important;
+    line-height: 1.12 !important;
+    font-size: 7px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-legal-heading {
+    margin: 0 0 2px !important;
+    line-height: 1.05 !important;
+  }
+
+  /* Remove excess space inside the certificate action buttons */
+  body.certificate-preview-active #letter .cert-actions {
+    gap: 5px !important;
+    margin: 7px auto 4px !important;
+    padding: 0 2px 4px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-actions button {
+    min-height: 42px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 5px 3px !important;
+    line-height: 1.08 !important;
+    font-size: 11px !important;
+    white-space: normal !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-title-one-line-20261225">
+@media screen and (max-width: 600px) {
+  body.certificate-preview-active #letter .cert-title {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: clamp(8px, 2.15vw, 12px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.3px !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-align: center !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-barcode-photos-buttons-20261225">
+@media screen and (max-width: 600px) {
+
+  /* Smaller barcode while preserving scan readability. */
+  body.certificate-preview-active #letter .cert-building-barcode {
+    padding: 2px 2px !important;
+    margin: 1px auto !important;
+    gap: 1px !important;
+    min-height: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-bars {
+    width: 86% !important;
+    height: 16px !important;
+    min-height: 0 !important;
+    max-height: 16px !important;
+    flex: 0 0 16px !important;
+    margin: 0 auto 1px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-label {
+    font-size: 6px !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-code {
+    font-size: 7px !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-building-barcode .cert-barcode-meta {
+    font-size: 5px !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+  }
+
+  /* Clear breathing room between the owner and building photographs. */
+  body.certificate-preview-active #letter .cert-photos {
+    gap: 11px !important;
+    justify-content: space-between !important;
+    min-height: 0 !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo-wrap {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-photo-wrap .cert-photo {
+    width: 100% !important;
+    max-height: 132px !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+  }
+
+  /* Shorter action buttons at the bottom. */
+  body.certificate-preview-active #letter .cert-actions {
+    gap: 5px !important;
+    margin: 5px auto 3px !important;
+    padding: 0 2px 3px !important;
+  }
+
+  body.certificate-preview-active #letter .cert-actions button {
+    min-height: 36px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 4px 3px !important;
+    font-size: 10px !important;
+    line-height: 1.05 !important;
+    border-width: 1px !important;
+  }
+}
+</style>
+
+
+<style id="nasrict-mobile-certificate-lower-layout-20261225">
+@media screen and (max-width: 600px) {
+
+  /* Extend the certificate into the unused lower phone space. */
+  body.certificate-preview-active #letter .certificate {
+    height: calc(164vw - 2px) !important;
+    min-height: calc(164vw - 2px) !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Let the certificate content use the taller available area. */
+  body.certificate-preview-active #letter .cert-grid {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    align-content: stretch !important;
+  }
+
+  /* Make the QR compact and place the Plus Code beside it. */
+  body.certificate-preview-active #letter .cert-location {
+    display: grid !important;
+    grid-template-columns: 68px minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 95% !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    flex: 0 0 76px !important;
+    margin: 2px auto 0 !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-qr {
+    display: grid !important;
+    place-items: center !important;
+    width: 68px !important;
+    height: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    aspect-ratio: 1 / 1 !important;
+    flex: 0 0 68px !important;
+    overflow: hidden !important;
+  }
+
+  body.certificate-preview-active #letter .cert-qr img,
+  body.certificate-preview-active #letter .cert-qr canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location > div:last-child {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  body.certificate-preview-active #letter .cert-location .cert-plus-code-value {
+    font-size: 10px !important;
+    line-height: 1.1 !important;
+    padding: 5px 3px !important;
+    white-space: nowrap !important;
+  }
+
+}
+</style>
+
+</head>
 <body>
 <div class="nas-app-shell">
   <aside class="nas-sidebar" aria-label="Menu-ga NASRICT">
@@ -5643,6 +6489,7 @@ async function syncRegistrationData(options={}){
 function setLocationApiButtons(connected,isAdmin=false){
   // Loading the shared read-only location tree is public; writes require Admin.
   locationApiIsAdmin=!!(connected&&isAdmin);
+  document.body.classList.toggle('nas-admin-auth-required', !locationApiIsAdmin);
   $('nas-location-load').disabled=false;
   $('nas-location-sync').disabled=!locationApiIsAdmin;
   $('nas-location-logout').disabled=!connected;
@@ -5932,6 +6779,34 @@ function setAdminSubnav(open){
 mainNavButtons.forEach(b=>b.onclick=()=>{
   const tab=b.dataset.t;
   if(registrarMode && tab!=='reg')return;
+
+  // Maamulka waxa lagu furaa oo keliya Admin ama super-admin login.
+  if(['admin','geo','users'].includes(tab) && !locationApiIsAdmin){
+    setAdminSubnav(false);
+    document.body.classList.add('nas-admin-auth-required');
+
+    mainNavButtons.forEach(x =>
+      x.setAttribute('aria-selected', x.dataset.t === 'admin' ? 'true' : 'false')
+    );
+
+    ['dash','reg','list','geo','users','admin'].forEach(id => {
+      $(id).hidden = id !== 'geo';
+    });
+
+    document.body.dataset.activeTab = 'geo';
+    renderGeoManager();
+
+    locationApiStatus(
+      locationApiToken
+        ? 'Akoonka hadda ku xiran ma aha Admin. Ka bax, kadib ku gal koontada Admin-kaaga hore.'
+        : 'Geli isla username/email iyo password-kii Admin-ka ee aad hore u isticmaashay.'
+    );
+
+    const panel = $('nas-location-neon-panel');
+    if(panel) panel.scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+
   if(tab==='admin')setAdminSubnav(adminSubnav.hidden);
   else if(tab==='geo'||tab==='users')setAdminSubnav(true);
   mainNavButtons.forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
@@ -8276,6 +9151,120 @@ renderDash();
 
 
 
+
+
+<script id="nasrict-mobile-keyboard-fix-20261225">
+(() => {
+  if (window.__nasrictMobileKeyboardFix) return;
+  window.__nasrictMobileKeyboardFix = true;
+
+  const mobile = window.matchMedia('(max-width: 860px)');
+  const editable = el => el instanceof Element && el.matches(
+    'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]'
+  );
+
+  const update = () => {
+    if (!mobile.matches) {
+      document.body.classList.remove('nas-mobile-keyboard-open');
+      return;
+    }
+
+    const active = editable(document.activeElement);
+    const vv = window.visualViewport;
+    const keyboardVisible = vv
+      ? (window.innerHeight - vv.height > 110 || vv.height < window.innerHeight * 0.80)
+      : active;
+
+    document.body.classList.toggle(
+      'nas-mobile-keyboard-open',
+      Boolean(active && keyboardVisible)
+    );
+  };
+
+  document.addEventListener('focusin', event => {
+    if (!mobile.matches || !editable(event.target)) return;
+
+    document.body.classList.add('nas-mobile-keyboard-open');
+
+    setTimeout(() => {
+      if (!document.body.classList.contains('certificate-preview-active')) {
+        event.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      update();
+    }, 220);
+  });
+
+  document.addEventListener('focusout', () => {
+    setTimeout(update, 250);
+  });
+
+  window.addEventListener('resize', update);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', update);
+    window.visualViewport.addEventListener('scroll', update);
+  }
+})();
+</script>
+
+
+<script id="nasrict-mobile-property-dropdown-fix-20261225">
+(() => {
+  const kind = document.getElementById('f-kind');
+  const category = document.getElementById('f-cat');
+  if (!kind || !category || window.__nasrictPropertyDropdownFix) return;
+  window.__nasrictPropertyDropdownFix = true;
+
+  const categories = {
+    dhisme: [
+      'Guri', 'Villa', 'Dabaq', 'Baraako / Jiingad',
+      'Xarun ganacsi', 'Dukaan', 'Xafiis', 'Warshad'
+    ],
+    dhul: [
+      'Dhul banaan', 'Dhul la dhisay', 'Beer / Dhul beereed',
+      'Dhul ganacsi', 'Dhul warshadeed'
+    ]
+  };
+
+  const refresh = (force = false) => {
+    const kindValue = kind.value;
+    const items = categories[kindValue] || [];
+
+    if (!items.length) {
+      category.disabled = true;
+      return;
+    }
+
+    const current = category.value;
+    const existing = Array.from(category.options)
+      .slice(1)
+      .map(option => option.textContent.trim());
+
+    const needsRefresh =
+      force ||
+      category.disabled ||
+      existing.join('|') !== items.join('|');
+
+    if (needsRefresh) {
+      category.replaceChildren(new Option('Dooro nooca hantida', ''));
+      items.forEach(item => category.add(new Option(item, item)));
+    }
+
+    category.disabled = false;
+
+    if (items.includes(current)) {
+      category.value = current;
+    }
+  };
+
+  kind.addEventListener('change', () => refresh(true));
+  kind.addEventListener('input', () => refresh(true));
+  category.addEventListener('pointerdown', () => refresh(false));
+  category.addEventListener('focus', () => refresh(false));
+  window.addEventListener('pageshow', () => refresh(false));
+
+  setTimeout(() => refresh(false), 100);
+})();
+</script>
 
 </body>
 </html>
