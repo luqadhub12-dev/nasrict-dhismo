@@ -71,12 +71,14 @@ class LocationController extends Controller
                     $branches[$branch->name] = (string) $branch->code;
                 }
                 $wards[$ward->name] = [
+                    'id' => (int) $ward->id,
                     'code' => (string) $ward->code,
                     'l' => $branches,
                 ];
             }
 
             $geo[$district->name] = [
+                'id' => (int) $district->id,
                 'region' => $district->region?->name ?? 'Banaadir',
                 'code' => (string) $district->code,
                 'w' => $wards,

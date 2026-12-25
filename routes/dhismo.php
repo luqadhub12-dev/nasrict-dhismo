@@ -16,7 +16,7 @@ Route::post('auth/reset-password', [PasswordRecoveryController::class, 'resetPas
 // Public read-only list: needed so all registration devices get the shared location dropdowns.
 Route::get('locations/public', [LocationController::class, 'publicIndex'])->middleware('throttle:120,1');
 
-Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:120,1', \App\Http\Middleware\RegistrarAccessMiddleware::class])->group(function () {
     Route::get('auth/me', [AuthController::class, 'me']);
     Route::post('auth/logout', [AuthController::class, 'logout']);
 

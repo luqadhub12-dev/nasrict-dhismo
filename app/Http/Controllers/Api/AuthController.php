@@ -18,12 +18,12 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'max:200'],
         ]);
 
-        // Accept either an email address or a username. The legacy `email`
-        // request field remains supported for existing clients.
         $identifier = strtolower(trim((string) ($data['identifier'] ?? $data['email'] ?? '')));
-        // Neon production users table uses email as the login identifier.
         $user = User::query()
-            ->whereRaw('LOWER(email) = ?', [$identifier])
+            ->where(function ($query) use ($identifier) {
+                $query->whereRaw('LOWER(email) = ?', [$identifier])
+                    ->orWhereRaw('LOWER(username) = ?', [$identifier]);
+            })
             ->first();
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
@@ -36,6 +36,10 @@ class AuthController extends Controller
             return response()->json(['message' => 'Akoonkan waa la hakiyey. La xiriir maamulka.'], 403);
         }
 
+        if (strtolower((string) ($user->role ?? '')) === 'registrar' && ! $this->registrarWithinWorkingHours()) {
+            return response()->json(['message' => 'Waqtiga shaqada registrar-ku waa Sabti ilaa Khamiis, 08:00 ilaa 15:00.'], 403);
+        }
+
         $token = $user->createToken('nasrict-location-admin')->plainTextToken;
 
         return response()->json([
@@ -45,8 +49,18 @@ class AuthController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'role' => $user->role ?? null,
+                'assigned_district_id' => $user->assigned_district_id,
+                'assigned_sub_district_id' => $user->assigned_sub_district_id,
             ],
         ]);
+    }
+
+    private function registrarWithinWorkingHours(): bool
+    {
+        $now = now('Africa/Mogadishu');
+        return $now->dayOfWeek !== 5
+            && $now->format('H:i') >= '08:00'
+            && $now->format('H:i') < '15:00';
     }
 
     public function me(Request $request)
@@ -58,6 +72,8 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role ?? null,
+            'assigned_district_id' => $user->assigned_district_id,
+            'assigned_sub_district_id' => $user->assigned_sub_district_id,
         ]);
     }
 

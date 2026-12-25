@@ -5003,7 +5003,7 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
       </div>
       <div class="nas-topbar-right">
         <label class="nas-top-search" for="dashboard-search"><span aria-hidden="true">⌕</span><input id="dashboard-search" type="search" placeholder="Raadi code-ka dhismaha" autocomplete="off"><button type="button" id="dashboard-search-btn">Raadi</button></label>
-        <div class="nas-user-chip"><span class="nas-user-avatar">A</span><span><b>Maamulka</b><small>NASRICT</small></span></div>
+        <div class="nas-user-chip"><span class="nas-user-avatar">A</span><span><b>Maamulka</b><small>NASRICT</small></span></div><button id="registrar-logout" class="s" type="button" hidden>Ka bax</button>
         <button id="pwa-install" class="nas-install-button" type="button" hidden>Ku rakib App-ka</button>
       </div>
     </header>
@@ -5315,11 +5315,26 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
         <select id="u-role">
           <option value="admin">Admin</option>
           <option value="agent">Diiwaangeliye</option>
+          <option value="registrar">Diiwaangeliye (Degmo/Waax)</option>
           <option value="verifier">Hubiye</option>
           <option value="viewer">Akhriste</option>
         </select>
       </div>
       <div><label for="u-department">Waaxda / Xafiiska</label><input id="u-department" placeholder="Tusaale: Diiwaangelinta Dhismayaasha"></div>
+        <div id="u-assignment-wrap" class="hide">
+          <label for="u-assigned-district">Degmada loo xilsaaray</label>
+          <select id="u-assigned-district"><option value="">Dooro degmo</option></select>
+          <label for="u-assigned-ward" style="margin-top:8px">Waaxda loo xilsaaray</label>
+          <select id="u-assigned-ward"><option value="">Dooro waax</option></select>
+          <small class="st">Diiwaangeliyeha waxaa lagu xaddidayaa degmada iyo waaxdan.</small>
+        </div>
+        <div>
+          <label for="u-photo">Sawirka shaqaalaha</label>
+          <input id="u-photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <img id="u-photo-preview" class="hide" alt="Sawirka shaqaalaha"
+               style="width:88px;height:88px;object-fit:cover;border-radius:50%;margin-top:10px">
+          <small class="st" id="u-photo-status">Sawir JPEG, PNG ama WebP ah.</small>
+        </div>
       <div class="phone-field"><label for="u-phone">Taleefan</label>
         <div class="phone-input"><select id="u-phone-code" aria-label="Furaha dalka user"><option value="+252">Somalia +252</option></select><input id="u-phone" inputmode="tel" placeholder="61xxxxxxx"></div>
       </div>
@@ -5433,18 +5448,88 @@ function makeClientRef(){
   try{if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID()}catch(e){}
   return 'nas-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,14);
 }
-let houses=[];try{houses=JSON.parse(localStorage.getItem('nasrict_houses')||'[]')}catch(e){}
-let houseRefsChanged=false;
-houses=houses.map(h=>{
-  const next=h.people?h:{...h,people:[{role:h.role==='kireyste'?'deggane':h.role,name:h.name,phone:h.phone||''}]};
-  if(!next.clientRef){next.clientRef=makeClientRef();next.syncStatus=next.syncStatus||'local-only';houseRefsChanged=true;}
-  return next;
-});
-const persist=()=>{try{localStorage.setItem('nasrict_houses',JSON.stringify(houses));return true}catch(e){return false}};
-let deletedHouseRefs=[];try{deletedHouseRefs=JSON.parse(localStorage.getItem('nasrict_deleted_house_refs')||'[]')}catch(e){deletedHouseRefs=[]}
-if(!Array.isArray(deletedHouseRefs))deletedHouseRefs=[];
-const persistDeletedHouseRefs=()=>{try{localStorage.setItem('nasrict_deleted_house_refs',JSON.stringify(deletedHouseRefs));return true}catch(e){return false}};
-if(houseRefsChanged)persist();
+
+let registrarMode = sessionStorage.getItem('nasrict_registrar_mode') === '1';
+let registrarUserId = sessionStorage.getItem('nasrict_registrar_user_id') || '';
+let registrarStorageKey = registrarUserId ? `nasrict_houses_registrar_${registrarUserId}` : '';
+let registrarUser = null;
+let locationApiUser = null;
+let houseRefsChanged = false;
+
+function readHouseStorage(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function normalizeHouseRows(rows) {
+  return rows.map(h => {
+    const next = h.people ? h : {
+      ...h,
+      people: [{
+        role: h.role === 'kireyste' ? 'deggane' : h.role,
+        name: h.name,
+        phone: h.phone || ''
+      }]
+    };
+
+    if (!next.clientRef) {
+      next.clientRef = makeClientRef();
+      next.syncStatus = next.syncStatus || 'local-only';
+      houseRefsChanged = true;
+    }
+
+    return next;
+  });
+}
+
+const initialHouseKey = registrarMode && registrarStorageKey
+  ? registrarStorageKey
+  : 'nasrict_houses';
+
+let houses = normalizeHouseRows(readHouseStorage(initialHouseKey));
+
+const persist = () => {
+  try {
+    const key = registrarMode
+      ? registrarStorageKey
+      : 'nasrict_houses';
+
+    if (registrarMode && !key) return false;
+
+    localStorage.setItem(key, JSON.stringify(houses));
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+const initialDeletedKey = registrarMode && registrarUserId
+  ? `nasrict_deleted_refs_registrar_${registrarUserId}`
+  : 'nasrict_deleted_house_refs';
+
+let deletedHouseRefs = readHouseStorage(initialDeletedKey);
+
+const persistDeletedHouseRefs = () => {
+  try {
+    const key = registrarMode
+      ? `nasrict_deleted_refs_registrar_${registrarUserId}`
+      : 'nasrict_deleted_house_refs';
+
+    if (registrarMode && !registrarUserId) return false;
+
+    localStorage.setItem(key, JSON.stringify(deletedHouseRefs));
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+if (houseRefsChanged) persist();
+
 let appUsers=[];
 try{appUsers=JSON.parse(localStorage.getItem('nasrict_users')||'[]')}catch(e){appUsers=[]}
 if(!Array.isArray(appUsers))appUsers=[];
@@ -5474,7 +5559,10 @@ async function locationApiRequest(path, options={}){
   try{data=await response.json()}catch(e){}
   if(!response.ok){
     const validation=data.errors?Object.values(data.errors).flat().join(' '):'';
-    throw new Error(data.message||validation||`Codsi API ah wuu fashilmay (${response.status}).`);
+    const error=new Error(data.message||validation||`Codsi API ah wuu fashilmay (${response.status}).`);
+    error.status=response.status;
+    error.responseData=data;
+    throw error;
   }
   return data;
 }
@@ -5496,6 +5584,7 @@ async function pushRegistrationToNeon(house){
   return result;
 }
 async function syncRegistrationData(options={}){
+  if(registrarMode)return {synced:0,pending:houses.length,downloaded:0,skipped:true};
   const quiet=!!options.quiet;
   if(!locationApiToken){
     if(!quiet)registrationSyncStatus('Diiwaannadu computer-ka ayay ku kaydsan yihiin. Ku xir Neon si online loogu kaydiyo.');
@@ -5557,6 +5646,52 @@ function setLocationApiButtons(connected,isAdmin=false){
   $('nas-location-email').disabled=connected;
   $('nas-location-password').disabled=connected;
 }
+
+function activateRegistrarSession(user) {
+  const id = String(user && user.id || '');
+  if (!id) throw new Error('Account-ka registrar-ka ma laha User ID sax ah.');
+
+  registrarMode = true;
+  registrarUserId = id;
+  registrarStorageKey = `nasrict_houses_registrar_${id}`;
+  registrarUser = user;
+  locationApiUser = user;
+
+  sessionStorage.setItem('nasrict_registrar_mode', '1');
+  sessionStorage.setItem('nasrict_registrar_user_id', id);
+
+  houseRefsChanged = false;
+  houses = normalizeHouseRows(readHouseStorage(registrarStorageKey));
+
+  if (houseRefsChanged) persist();
+
+  deletedHouseRefs = readHouseStorage(`nasrict_deleted_refs_registrar_${id}`);
+
+  if (typeof resetRegistrationForm === 'function') resetRegistrationForm();
+  applyRegistrarLocationScope();
+  applyRegistrarInterface();
+}
+
+function deactivateRegistrarSession(user = null) {
+  registrarMode = false;
+  registrarUser = null;
+  locationApiUser = user;
+
+  sessionStorage.removeItem('nasrict_registrar_mode');
+  sessionStorage.removeItem('nasrict_registrar_user_id');
+
+  registrarUserId = '';
+  registrarStorageKey = '';
+
+  houseRefsChanged = false;
+  houses = normalizeHouseRows(readHouseStorage('nasrict_houses'));
+  if (houseRefsChanged) persist();
+
+  deletedHouseRefs = readHouseStorage('nasrict_deleted_house_refs');
+
+  applyRegistrarInterface();
+}
+
 async function applySharedLocations(data,{backup=true}={}){
   if(!data||!data.geo||!Array.isArray(data.regions))throw new Error('Xogta goobaha ee Neon qaab sax ah ma leh.');
   const localSnapshot={geo:GEO,regions:REGIONS};
@@ -5607,6 +5742,19 @@ async function locationApiLogin(){
     sessionStorage.setItem('nasrict_api_token',locationApiToken);
     $('nas-location-password').value='';
     const isAdmin=['admin','super-admin'].includes(String(data.user?.role||'').toLowerCase());
+    const isRegistrar=String(data.user?.role||'').toLowerCase()==='registrar';
+
+    if(isRegistrar){
+      setLocationApiButtons(true,false);
+      await loadPublicLocationsForEmptyBrowser();
+      activateRegistrarSession(data.user);
+      locationApiStatus(`Akoonka registrar-ka waa xiran yahay: ${data.user?.name||data.user?.email||'Diiwaangeliye'}.`,true);
+      openNasTab('reg');
+      return;
+    }
+
+    deactivateRegistrarSession(data.user);
+
     setLocationApiButtons(true,isAdmin);
     locationApiStatus(`Neon waa lagu xiray. Akoon: ${data.user?.name||data.user?.email||'Isticmaale'} (${isAdmin?'Admin':'Shaqaale'}).`,true);
     if(isAdmin){
@@ -5639,19 +5787,64 @@ async function nasrictRequestPasswordReset(){
 }
 
 async function locationApiCheck(){
-  if(!locationApiToken)return;
+  if(!locationApiToken){if(registrarMode)deactivateRegistrarSession();return;}
   try{
     const user=await locationApiRequest('/auth/me');
     const isAdmin=['admin','super-admin'].includes(String(user.role||'').toLowerCase());
+    const isRegistrar=String(user.role||'').toLowerCase()==='registrar';
+
+    if(isRegistrar){
+      setLocationApiButtons(true,false);
+      await loadPublicLocationsForEmptyBrowser();
+      activateRegistrarSession(user);
+      locationApiStatus(`Akoonka registrar-ka waa xiran yahay: ${user.name||user.email||'Diiwaangeliye'}.`,true);
+      openNasTab('reg');
+      return;
+    }
+
+    deactivateRegistrarSession(user);
+
     setLocationApiButtons(true,isAdmin);
     locationApiStatus(`Neon waa ku xiran yahay: ${user.name||user.email}.`,true);
     if(isAdmin){await loadSharedLocationsFromNeon();await loadNeonUsers();}
     else{await loadPublicLocationsForEmptyBrowser();}
     await syncRegistrationData({quiet:true});
   }catch(error){
-    locationApiToken='';sessionStorage.removeItem('nasrict_api_token');
-    setLocationApiButtons(false);
-    locationApiStatus('Token-kii hore ma shaqaynayo. Mar kale ku xir Neon.');
+    const outsideRegistrarHours =
+      registrarMode &&
+      error.status === 403 &&
+      String(error.message || '').startsWith('Adeegga registrar-ku wuxuu shaqeeyaa');
+
+    if(outsideRegistrarHours){
+      setLocationApiButtons(true,false);
+
+      const regSection=$('reg');
+      if(regSection){
+        regSection.querySelectorAll('input,select,textarea,button').forEach(control=>{
+          if(control.id!=='registrar-logout')control.disabled=true;
+        });
+      }
+
+      const notice=$('reg-msg');
+      if(notice){
+        notice.innerHTML=`<div class="msg warn">${esc(error.message)} Token-ka lama tirtirin. Diiwaangelintu way furmaysaa marka waqtiga shaqadu bilaabmo.</div>`;
+      }
+
+      locationApiStatus(error.message);
+      return;
+    }
+
+    if(error.status === 401){
+      locationApiToken='';
+      sessionStorage.removeItem('nasrict_api_token');
+      deactivateRegistrarSession();
+      setLocationApiButtons(false);
+      locationApiStatus('Token-kii hore ma shaqaynayo. Mar kale ku xir Neon.');
+      return;
+    }
+
+    // Network iyo server errors ma caddaynayaan in token-ku dhacay.
+    locationApiStatus(error.message || 'Xiriirka Neon si ku meel gaar ah ayuu u fashilmay. Token-ka waa la hayaa.');
   }
 }
 async function locationApiLoad(){
@@ -5707,6 +5900,7 @@ async function loadPublicLocationsForEmptyBrowser(){
 async function locationApiLogout(){
   try{if(locationApiToken)await locationApiRequest('/auth/logout',{method:'POST',body:{}})}catch(e){}
   locationApiToken='';sessionStorage.removeItem('nasrict_api_token');
+  deactivateRegistrarSession();
   setLocationApiButtons(false,false);
   locationApiStatus('Waad ka baxday Neon. Isbeddellada cusub waxay browser-ka ku ekaanayaan ilaa aad dib u xirto.');
 }
@@ -5720,6 +5914,7 @@ let gps=null;
 /* ===== Tab-yada ===== */
 const mainNavButtons=[...document.querySelectorAll('.nas-navigation button[data-t]')];
 function openNasTab(tab){
+  if(registrarMode && tab!=='reg')return;
   const target=mainNavButtons.find(x=>x.dataset.t===tab);
   if(target)target.click();
 }
@@ -5732,6 +5927,7 @@ function setAdminSubnav(open){
 }
 mainNavButtons.forEach(b=>b.onclick=()=>{
   const tab=b.dataset.t;
+  if(registrarMode && tab!=='reg')return;
   if(tab==='admin')setAdminSubnav(adminSubnav.hidden);
   else if(tab==='geo'||tab==='users')setAdminSubnav(true);
   mainNavButtons.forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
@@ -5744,6 +5940,81 @@ mainNavButtons.forEach(b=>b.onclick=()=>{
   if(tab==='admin')renderAdmin();
 });
 setAdminSubnav(false);
+
+
+function applyRegistrarGpsUI(){
+  const card=$('gps-card');
+  if(!card)return;
+
+  let notice=$('registrar-gps-notice');
+  if(!notice){
+    notice=document.createElement('div');
+    notice.id='registrar-gps-notice';
+    notice.className='msg warn';
+    notice.textContent='Markaad riixdo Kaydi, browser-ku wuxuu qabanayaa GPS cusub oo hantida ah. Browser-ku wuxuu ku weydiinayaa oggolaanshaha Location. Coordinates hore ama kuwo gacanta lagu qoray lama adeegsanayo.';
+    const heading=card.querySelector('h2');
+    if(heading)heading.insertAdjacentElement('afterend',notice);
+  }
+
+  notice.hidden=!registrarMode;
+  notice.style.display=registrarMode?'block':'none';
+
+  const intro=card.querySelector('p');
+  if(intro){
+    if(!intro.dataset.defaultText)intro.dataset.defaultText=intro.textContent;
+    intro.textContent=registrarMode
+      ? 'Goobta hantida waxaa lagu cabbirayaa GPS cusub markaad kaydiso diiwaanka. Oggolaanshaha Location ayaa loo baahan yahay.'
+      : intro.dataset.defaultText;
+  }
+
+  card.querySelectorAll('.grid,.row').forEach(el=>{
+    el.hidden=registrarMode;
+    el.style.display=registrarMode?'none':'';
+  });
+
+  if(registrarMode){
+    if($('gps-edit-panel'))$('gps-edit-panel').classList.add('hide');
+    if($('gps-refresh-wrap'))$('gps-refresh-wrap').classList.add('hide');
+  }
+}
+
+function applyRegistrarInterface(){
+  document.body.classList.toggle('registrar-mode', registrarMode);
+
+  mainNavButtons.forEach(button=>{
+    button.hidden = registrarMode && button.dataset.t !== 'reg';
+    if(registrarMode){
+      button.setAttribute('aria-selected',button.dataset.t==='reg'?'true':'false');
+    }
+  });
+
+  if(adminSubnav)adminSubnav.hidden=registrarMode;
+
+  if(registrarMode){
+    ['dash','list','geo','users','admin'].forEach(id=>{
+      if($(id))$(id).hidden=true;
+    });
+    if($('reg'))$('reg').hidden=false;
+  }
+
+  const search=document.querySelector('.nas-top-search');
+  if(search)search.hidden=registrarMode;
+
+  const chip=document.querySelector('.nas-user-chip b');
+  if(chip)chip.textContent=registrarMode?'Diiwaangeliye':'Maamulka';
+
+  const logout=$('registrar-logout');
+  if(logout)logout.hidden=!registrarMode;
+  applyRegistrarGpsUI();
+
+  if(registrarMode){
+    openNasTab('reg');
+  }else{
+    openNasTab('dash');
+  }
+}
+
+applyRegistrarInterface();
 document.addEventListener('click',e=>{const action=e.target.closest('[data-open-tab]');if(action)openNasTab(action.dataset.openTab)});
 $('dashboard-search-btn').addEventListener('click',()=>{
   const term=$('dashboard-search').value.trim();
@@ -5813,7 +6084,59 @@ updatePropertyOptions('');
 
 fill($('f-r'),REGIONS,'Dooro gobol');
 $('f-r').value='';
+
+function applyRegistrarLocationScope(){
+  if(!registrarMode || !registrarUser)return;
+
+  const districtId=String(registrarUser.assigned_district_id||'');
+  const wardId=String(registrarUser.assigned_sub_district_id||'');
+
+  const districtEntry=Object.entries(GEO||{}).find(([name,d])=>String(d.id||'')===districtId);
+
+  if(!districtEntry){
+    $('btn-save').disabled=true;
+    $('reg-msg').innerHTML='<div class="msg bad">Degmada account-kan loo qoondeeyey lagama helin xogta goobaha. La xiriir Admin-ka.</div>';
+    return;
+  }
+
+  const [districtName,district]=districtEntry;
+  const wardEntry=Object.entries(district.w||{}).find(([name,w])=>String(w.id||'')===wardId);
+
+  if(!wardEntry){
+    $('btn-save').disabled=true;
+    $('reg-msg').innerHTML='<div class="msg bad">Waaxda account-kan loo qoondeeyey lagama helin degmada. La xiriir Admin-ka.</div>';
+    return;
+  }
+
+  const [wardName,ward]=wardEntry;
+  const region=district.region||'Banaadir';
+  const oldBranch=$('f-l').value;
+
+  fill($('f-r'),[region],'Gobol');
+  $('f-r').value=region;
+  $('f-r').disabled=true;
+
+  fill($('f-d'),[districtName],'Dooro degmo');
+  $('f-d').value=districtName;
+  $('f-d').disabled=true;
+
+  fill($('f-w'),[wardName],'Dooro waax');
+  $('f-w').value=wardName;
+  $('f-w').disabled=true;
+
+  const branches=Object.keys(ward.l||{});
+  fill($('f-l'),branches,'Dooro laan');
+  $('f-l').value=branches.includes(oldBranch)?oldBranch:'';
+  $('f-l').disabled=!branches.length;
+
+  $('no-hint').textContent=`Goobtaada shaqadu waa ${districtName}, ${wardName}.`;
+  plate();
+
+  if($('btn-save'))$('btn-save').disabled=!branches.length;
+}
+
 function regionChanged(){
+  if(registrarMode){applyRegistrarLocationScope();return;}
   const region=$('f-r').value;
   const districts=Object.entries(GEO).filter(([name,d])=>(d.region||'Banaadir')===region).map(([name])=>name);
   fill($('f-d'),districts,districts.length?'Dooro degmo':'Gobolkan degmo laguma darin');
@@ -6682,6 +7005,7 @@ $('nasrict-forgot-password').onclick=nasrictRequestPasswordReset;
 $('nas-location-load').onclick=locationApiLoad;
 $('nas-location-sync').onclick=locationApiSync;
 $('nas-location-logout').onclick=locationApiLogout;
+$('registrar-logout').onclick=locationApiLogout;
 $('nas-geo-edit-save').onclick=saveGeoEdit;
 $('nas-geo-edit-cancel').onclick=closeGeoEdit;
 $('nas-geo-edit-modal').addEventListener('click',e=>{if(e.target.id==='nas-geo-edit-modal')closeGeoEdit()});
@@ -6927,6 +7251,7 @@ function clearPhotos(){['owner','building'].forEach(k=>{photos[k]=null;$('pv-'+k
 
 function resetRegistrationForm(notice=''){
   editingId=null;gps=null;manualGpsInput=false;manualNo=false;
+  if(registrarMode && $('registrar-preview')){$('registrar-preview').classList.add('hide');$('registrar-preview').innerHTML='';}
   $('f-r').value='';regionChanged();
   $('f-d').value='';$('f-w').value='';$('f-l').value='';
   $('f-daris').value='';$('f-no').value='';
@@ -6945,6 +7270,7 @@ function resetRegistrationForm(notice=''){
   $('btn-cancel-edit').classList.add('hide');
   $('p-msg').innerHTML='';$('ph-msg').innerHTML='';
   $('reg-msg').innerHTML=notice?`<div class="msg">${notice}</div>`:'';
+  if(registrarMode)applyRegistrarLocationScope();
   plate();
 }
 
@@ -7012,7 +7338,130 @@ const inSelectedRegion=g=>$('f-r').value==='Banaadir'?inBanaadir(g):inSomalia(g)
 
 /* ===== Kaydi ===== */
 const bad=m=>$('reg-msg').innerHTML=`<div class="msg bad">${m}</div>`;
+
+function getRegistrarPreviewContainer(){
+  let wrap=$('registrar-preview');
+  if(!wrap){
+    wrap=document.createElement('div');
+    wrap.id='registrar-preview';
+    wrap.className='card hide';
+    wrap.setAttribute('aria-live','polite');
+    const reg=$('reg');
+    if(reg)reg.insertAdjacentElement('afterend',wrap);
+  }
+  return wrap;
+}
+
+function renderRegistrarPreview(h){
+  const wrap=getRegistrarPreviewContainer();
+  if(!wrap || !h)return;
+
+  const person=(h.people&&h.people[0])||{};
+  const photos=h.photos||{};
+  const personPhoto=String(photos.owner||'').startsWith('data:image/')?photos.owner:'';
+  const propertyPhoto=String(photos.building||'').startsWith('data:image/')?photos.building:'';
+  const synced=h.syncStatus==='synced';
+  const captured=h.gpsMeta&&h.gpsMeta.capturedAt?h.gpsMeta.capturedAt:'—';
+  const accuracy=h.acc!=null?`±${h.acc} m`:'—';
+
+  const fields=[
+    ['House ID',h.id],
+    ['Magaca qofka',person.name||'—'],
+    ['Taleefanka',person.phone||'—'],
+    ['Degmo',h.degmo||'—'],
+    ['Waax',h.waax||'—'],
+    ['Laan',h.laan||'—'],
+    ['Daris',h.daris??'—'],
+    ['Lambarka hantida',h.no??'—'],
+    ['Qaybta',h.recordType==='dhul'?'Dhul':'Dhisme'],
+    ['Nooca hantida',h.cat||'—'],
+    ['Cabbirka',h.area?`${h.area} m²`:'—'],
+    ['Plus Code',h.pc||'—'],
+    ['Saxnaanta GPS',accuracy],
+    ['Waqtiga GPS',captured],
+    ['Taariikhda',h.date||'—']
+  ];
+
+  wrap.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0">Preview-ga Diiwaanka Cusub</h2>
+        <p class="st">Kani waa diiwaanka aad hadda samaysay.</p>
+      </div>
+      <span class="tag">${synced?'Neon waa la kaydiyey':'Neon wali lama xaqiijin'}</span>
+    </div>
+
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin:16px 0">
+      <div style="width:135px">
+        ${personPhoto
+          ? `<img src="${esc(personPhoto)}" alt="Sawirka qofka" style="width:125px;height:145px;object-fit:cover;border-radius:10px">`
+          : '<div class="msg warn">Sawirka qofka lama hayo</div>'}
+        <small>Sawirka qofka</small>
+      </div>
+
+      <div style="width:135px">
+        ${propertyPhoto
+          ? `<img src="${esc(propertyPhoto)}" alt="Sawirka hantida" style="width:125px;height:145px;object-fit:cover;border-radius:10px">`
+          : '<div class="msg warn">Sawirka hantida lama hayo</div>'}
+        <small>${h.recordType==='dhul'?'Sawirka dhulka':'Sawirka dhismaha'}</small>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+      ${fields.map(([label,value])=>`
+        <div style="padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0">
+          <small class="st">${esc(label)}</small>
+          <div style="font-weight:700;overflow-wrap:anywhere">${esc(value)}</div>
+        </div>`).join('')}
+    </div>
+
+    ${synced?'':`
+      <div class="msg warn" style="margin-top:14px">
+        Diiwaanka wuxuu ku jiraa kaydka gaarka ah ee browser-kan. Isku day mar kale marka internet-ku shaqeeyo.
+      </div>
+      <button class="p" type="button" data-registrar-retry="${esc(h.clientRef||'')}">
+        Mar kale Neon ugu dir
+      </button>
+    `}
+  `;
+
+  wrap.classList.remove('hide');
+
+  const retry=wrap.querySelector('[data-registrar-retry]');
+  if(retry)retry.onclick=()=>retryRegistrarPendingHouse(retry.dataset.registrarRetry);
+}
+
+async function retryRegistrarPendingHouse(clientRef){
+  if(!registrarMode || !locationApiToken || !clientRef)return;
+
+  const h=houses.find(x=>x.clientRef===clientRef);
+  if(!h)return;
+
+  const wrap=$('registrar-preview');
+  const retry=wrap&&wrap.querySelector('[data-registrar-retry]');
+  if(retry){
+    retry.disabled=true;
+    retry.textContent='Neon ayaa lala xiriirayaa…';
+  }
+
+  try{
+    await pushRegistrationToNeon(h);
+
+    const latest=houses.find(x=>x.clientRef===clientRef)||h;
+    resetRegistrationForm();
+    $('btn-new-record').disabled=false;
+    renderRegistrarPreview(latest);
+    $('reg-msg').innerHTML='<div class="msg good">Diiwaanka Neon si guul leh ayaa loogu kaydiyey.</div>';
+  }catch(error){
+    const latest=houses.find(x=>x.clientRef===clientRef)||h;
+    $('reg-msg').innerHTML=`<div class="msg warn">Neon weli lama xaqiijin: ${esc(error.message||'Hubi internetka.')}</div>`;
+    renderRegistrarPreview(latest);
+  }
+}
+
 $('btn-save').onclick=async()=>{
+  if(registrarMode && !locationApiToken)return bad('Ku xir account-ka registrar-ka si aad u kaydiso diiwaanka.');
+  if(registrarMode && editingId)return bad('Registrar-ku ma beddeli karo diiwaan hore.');
   const btn=$('btn-save'),c=codes(),daris=+$('f-daris').value,no=+$('f-no').value;
   if(!c)return bad('Dooro degmo, waax iyo laan.');
   if(!(daris>=1&&daris<=99))return bad('Daris waa inuu u dhexeeyaa 1 iyo 99.');
@@ -7032,7 +7481,7 @@ $('btn-save').onclick=async()=>{
   let g=null,note='';
 
   // Isticmaal coordinates gacanta lagu xaqiijiyey marka diiwaan cusub la gelinayo.
-  if(!existingEdit && gps && gps.manual===true &&
+  if(!registrarMode && !existingEdit && gps && gps.manual===true &&
      Number.isFinite(Number(gps.lat)) &&
      Number.isFinite(Number(gps.lng))){
     g={
@@ -7065,7 +7514,7 @@ $('btn-save').onclick=async()=>{
   if(!g.retained&&!g.manual&&g.acc&&g.acc>50){btn.disabled=false;return bad(`GPS-ku wali ma gaarin saxnaan ku filan (±${g.acc} m). Saxnaanta ugu badan ee lagu aqbalo kaydinta otomaatiga ah waa 50 mitir. U dhaqaaq meel bannaan, telefoonka si deggan u qabo, sug GPS-ka inuu hagaago, kadibna mar kale riix Kaydi.`)}
   if(!inSelectedRegion(g)){btn.disabled=false;return bad($('f-r').value==='Banaadir'?'Goobtan kuma jirto xadka qiyaasta Banaadir. Hubi goobta hantida.':'Coordinates-ku kama muuqdaan xadka qiyaasta Soomaaliya. Hubi goobta hantida.') }
   setGps(g);locUI('granted');
-  const code=c.d+c.w+c.l,near=houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015).map(h=>h.id);
+  const code=c.d+c.w+c.l,near=registrarMode?[]:houses.filter(h=>Math.abs(h.lat-g.lat)<.00015&&Math.abs(h.lng-g.lng)<.00015).map(h=>h.id);
   const newId=`${code}-${pad(daris)}-${pad(no)}`;
   const newHouse={...(existingEdit||{}),clientRef:(existingEdit&&existingEdit.clientRef)||makeClientRef(),syncStatus:'pending',syncError:null,id:newId,full:`GB-${c.d}-${c.w}-${c.l}-${pad(daris)}-${pad(no,3)}`,laanCode:code,daris,no,
     gobol:$('f-r').value,degmo:c.dn,waax:c.wn,laan:c.ln,recordType:$('f-kind').value,cat:$('f-cat').value,width:Number($('f-width').value)||null,length:Number($('f-length').value)||null,area:(Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)).toFixed(2)):null,floors:$('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'?(Number($('f-floors').value)||null):null,floorArea:($('f-kind').value==='dhisme'&&$('f-cat').value==='Dabaq'&&Number($('f-floors').value)>0&&Number($('f-width').value)>0&&Number($('f-length').value)>0)?Number((Number($('f-width').value)*Number($('f-length').value)*Number($('f-floors').value)).toFixed(2)):null,boundaries:{north:$('f-bound-n').value.trim(),south:$('f-bound-s').value.trim(),east:$('f-bound-e').value.trim(),west:$('f-bound-w').value.trim()},people:pp.list,
@@ -7106,18 +7555,146 @@ $('btn-save').onclick=async()=>{
   }
   const successHtml=`<div class="msg ${neonSaved?'good':'warn'}">${saveMessage}</div>`+
     (near.length?`<div class="msg warn">Dhisme horey u diiwaangashan ayaa halkan ku dhow: ${near.map(esc).join(', ')}. Hubi inaadan isku celcelin.</div>`:'');
-  $('reg-msg').innerHTML=successHtml;renderDash();renderList()};
+  $('reg-msg').innerHTML=successHtml;if(registrarMode){
+    const latest=houses.find(x=>x.clientRef===h.clientRef)||h;
+    resetRegistrationForm('Diiwaanka cusub waa la kaydiyey. Hoos ka eeg preview-giisa.');
+    if(latest.syncStatus!=='synced'){
+      $('btn-save').disabled=true;
+      $('btn-new-record').disabled=true;
+    }
+    renderRegistrarPreview(latest);
+    return;
+  }
+  renderDash();renderList()};
 
 
 /* ===== Users: xogta shaqaalaha ee Neon PostgreSQL ===== */
-const USER_ROLES={admin:'Admin',agent:'Diiwaangeliye',verifier:'Hubiye',viewer:'Akhriste'};
+const USER_ROLES={admin:'Admin',agent:'Diiwaangeliye',registrar:'Diiwaangeliye (Degmo/Waax)',verifier:'Hubiye',viewer:'Akhriste'};
 let serverUsers=[];
 let serverUsersLoaded=false;
 const userMsg=(message,kind='good')=>$('u-msg').innerHTML=message?`<div class="msg ${kind}">${message}</div>`:'';
+
+let staffPhotoDraftData=null;
+let staffPhotoProcessing=false;
+
+function showStaffPhotoPreview(data){
+  const img=$('u-photo-preview');
+  if(data){img.src=data;img.classList.remove('hide');}
+  else{img.removeAttribute('src');img.classList.add('hide');}
+}
+
+function resetStaffPhoto(){
+  staffPhotoDraftData=null;
+  staffPhotoProcessing=false;
+  $('u-photo').value='';
+  $('u-photo-status').textContent='Sawir JPEG, PNG ama WebP ah.';
+  showStaffPhotoPreview('');
+}
+
+async function compressStaffPhoto(file){
+  if(!file.type.startsWith('image/'))throw new Error('Faylku ma aha sawir.');
+  if(file.size>8*1024*1024)throw new Error('Sawirku ha ka yaraado 8 MB.');
+
+  const source=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Sawirka lama akhrin karin.'));
+    reader.readAsDataURL(file);
+  });
+
+  const image=await new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>reject(new Error('Sawirka lama furi karin.'));
+    img.src=source;
+  });
+
+  const scale=Math.min(1,256/Math.max(image.width,image.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.width*scale));
+  canvas.height=Math.max(1,Math.round(image.height*scale));
+
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Sawirka lama cadaadin karin.');
+
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+
+  let quality=.76;
+  let data=canvas.toDataURL('image/jpeg',quality);
+  while(data.length>165000 && quality>.42){
+    quality-=.06;
+    data=canvas.toDataURL('image/jpeg',quality);
+  }
+
+  if(data.length>175000)throw new Error('Sawirku wali wuu weyn yahay. Dooro sawir kale.');
+  return data;
+}
+
+$('u-photo').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];
+  staffPhotoDraftData=null;
+  if(!file)return;
+
+  staffPhotoProcessing=true;
+  $('u-photo-status').textContent='Sawirka waa la cadaadinayaa…';
+
+  try{
+    const data=await compressStaffPhoto(file);
+    staffPhotoDraftData=data;
+    showStaffPhotoPreview(data);
+    $('u-photo-status').textContent='Sawirka waa diyaar in Neon lagu kaydiyo.';
+  }catch(error){
+    e.target.value='';
+    showStaffPhotoPreview('');
+    $('u-photo-status').textContent=error.message||'Sawirka lama diyaarin karin.';
+  }finally{
+    staffPhotoProcessing=false;
+  }
+});
+
+function syncRegistrarAssignmentFields(selectedDistrict='',selectedWard=''){
+  const wrap=$('u-assignment-wrap');
+  const district=$('u-assigned-district');
+  const ward=$('u-assigned-ward');
+  const registrar=$('u-role').value==='registrar';
+
+  wrap.classList.toggle('hide',!registrar);
+  district.required=registrar;
+  ward.required=registrar;
+
+  const rows=Object.entries(GEO||{}).filter(([,d])=>Number(d&&d.id)>0);
+  district.innerHTML='<option value="">Dooro degmo</option>'+
+    rows.map(([name,d])=>`<option value="${Number(d.id)}">${esc(name)}</option>`).join('');
+
+  district.value=rows.some(([,d])=>String(d.id)===String(selectedDistrict))
+    ?String(selectedDistrict):'';
+
+  const chosen=rows.find(([,d])=>String(d.id)===district.value);
+  const wards=chosen
+    ?Object.entries(chosen[1].w||{}).filter(([,w])=>Number(w&&w.id)>0):[];
+
+  ward.innerHTML='<option value="">Dooro waax</option>'+
+    wards.map(([name,w])=>`<option value="${Number(w.id)}">${esc(name)}</option>`).join('');
+
+  ward.value=wards.some(([,w])=>String(w.id)===String(selectedWard))
+    ?String(selectedWard):'';
+}
+
+$('u-role').addEventListener('change',()=>{
+  syncRegistrarAssignmentFields('','');
+});
+
+$('u-assigned-district').addEventListener('change',()=>{
+  syncRegistrarAssignmentFields($('u-assigned-district').value,'');
+});
+
 function clearUserForm(){
   editingUserId=null;
   ['u-name','u-username','u-email','u-password','u-department','u-phone'].forEach(id=>$(id).value='');
   $('u-phone-code').value='+252';$('u-role').value='agent';$('u-status').value='active';
+  syncRegistrarAssignmentFields('','');resetStaffPhoto();
   $('u-save').textContent='Kaydi User';$('u-cancel').classList.add('hide');
   $('u-form-title').textContent='Ku dar isticmaale cusub';
 }
@@ -7164,12 +7741,20 @@ async function loadNeonUsers(){
 }
 function staffPayload(){
   const phone=composePhone('u-phone-code','u-phone');
-  return {
-    name:$('u-name').value.trim(),username:$('u-username').value.trim().toLowerCase(),
-    email:$('u-email').value.trim().toLowerCase(),password:$('u-password').value,
-    role:$('u-role').value,department:$('u-department').value.trim(),phone,
+  const payload={
+    name:$('u-name').value.trim(),
+    username:$('u-username').value.trim().toLowerCase(),
+    email:$('u-email').value.trim().toLowerCase(),
+    password:$('u-password').value,
+    role:$('u-role').value,
+    department:$('u-department').value.trim(),
+    phone,
+    assigned_district_id:$('u-assigned-district').value||null,
+    assigned_sub_district_id:$('u-assigned-ward').value||null,
     is_active:$('u-status').value==='active'
   };
+  if(staffPhotoDraftData)payload.profile_photo_data=staffPhotoDraftData;
+  return payload;
 }
 async function saveUser(){
   if(!locationApiToken||!locationApiIsAdmin)return userMsg('Ku xir Neon adigoo Admin ah ka hor intaadan shaqaale kaydin.','bad');
@@ -7181,6 +7766,8 @@ async function saveUser(){
   if(!editingUserId&&payload.password.length<10)return userMsg('Password cusub ugu yaraan 10 xaraf ha ahaado.','bad');
   if(editingUserId&&payload.password&&payload.password.length<10)return userMsg('Password cusub ugu yaraan 10 xaraf ha ahaado, ama ka tag bannaan.','bad');
   if(!phOK(payload.phone))return userMsg('Taleefanka iyo furaha dalka waa khaldan yihiin.','bad');
+  if(staffPhotoProcessing)return userMsg('Sug inta sawirka la diyaarinayo.','bad');
+  if(payload.role==='registrar'&&(!payload.assigned_district_id||!payload.assigned_sub_district_id))return userMsg('Diiwaangeliyeha u dooro degmo iyo waax.','bad');
   const save=$('u-save');save.disabled=true;save.textContent='Waa la kaydinayaa…';
   try{
     const path=editingUserId?`/admin/users/${encodeURIComponent(editingUserId)}`:'/admin/users';
@@ -7197,6 +7784,10 @@ function editUser(id){
   editingUserId=u.id;
   $('u-name').value=u.name||'';$('u-username').value=u.username||'';$('u-email').value=u.email||'';$('u-password').value='';
   $('u-role').value=u.role||'agent';$('u-department').value=u.department||'';
+  syncRegistrarAssignmentFields(u.assigned_district_id||'',u.assigned_sub_district_id||'');
+  staffPhotoDraftData=null;showStaffPhotoPreview(u.profile_photo_data||'');
+  $('u-photo').value='';
+  $('u-photo-status').textContent=u.profile_photo_data?'Sawirka hadda jira ayaa la hayaa.':'Sawir cusub waad ku dari kartaa.';
   splitStoredPhone('u-phone-code','u-phone',u.phone||'');
   $('u-status').value=u.status||'active';
   $('u-save').textContent='Cusboonaysii User';$('u-cancel').classList.remove('hide');
@@ -7337,6 +7928,7 @@ async function deleteHouse(id){
   renderList();renderDash();renderAdmin();
 }
 function editHouse(id){
+  if(registrarMode)return;
   const h=houses.find(x=>x.id===id);
   if(!h){alert('Diiwaanka lama helin.');return}
   editingId=id;

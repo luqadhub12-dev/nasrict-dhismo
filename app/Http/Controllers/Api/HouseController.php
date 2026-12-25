@@ -12,9 +12,20 @@ class HouseController extends Controller
 {
     public function __construct(private HouseIdService $ids, private HouseVerifier $verifier) {}
 
-    /** Tallaabo 3 "Aqoonso": hubi in dhismuhu hore u jirin (lambar ama GPS ku dhow 15m) */
+
+    private function denyRegistrar(Request $request): void
+    {
+        abort_if(
+            strtolower((string) ($request->user()?->role ?? '')) === 'registrar',
+            403,
+            'Registrar-ku ma geli karo qaybta maamulka dhismayaasha.'
+        );
+    }
+
+/** Tallaabo 3 "Aqoonso": hubi in dhismuhu hore u jirin (lambar ama GPS ku dhow 15m) */
     public function check(Request $r)
     {
+        $this->denyRegistrar($r);
         $r->validate(['laan_id' => 'required|exists:laans,id', 'daris' => 'required|integer']);
         $near = collect();
         if ($r->filled(['lat', 'lng'])) {
@@ -31,6 +42,7 @@ class HouseController extends Controller
     /** Tallaabo 4-7: House ID + GPS + diiwaan + gudbi */
     public function store(StoreHouseRequest $r)
     {
+        $this->denyRegistrar($r);
         $laan = Laan::with('subDistrict.district')->findOrFail($r->laan_id);
 
         $house = DB::transaction(function () use ($r, $laan) {
@@ -51,6 +63,7 @@ class HouseController extends Controller
 
     public function photo(Request $r, BuildingHouse $house)
     {
+        $this->denyRegistrar($r);
         $d = $r->validate(['kind' => 'required|in:person,building,door', 'photo' => 'required|image|max:4096',
                            'lat' => 'nullable|numeric', 'lng' => 'nullable|numeric']);
         return $house->photos()->create([
@@ -62,6 +75,7 @@ class HouseController extends Controller
     /** Web: hubinta (Slide 12) */
     public function verify(Request $r, BuildingHouse $house)
     {
+        $this->denyRegistrar($r);
         $this->authorize('verify', $house);
         $checks = $this->verifier->checks($house);
         if ($r->boolean('approve')) {
@@ -73,6 +87,7 @@ class HouseController extends Controller
 
     public function index(Request $r)       // shaandhaynta Slide 14
     {
+        $this->denyRegistrar($r);
         return BuildingHouse::with('laan.subDistrict.district', 'category')
             ->when($r->district_id, fn ($q, $v) => $q->whereHas('laan.subDistrict', fn ($w) => $w->where('district_id', $v)))
             ->when($r->sub_district_id, fn ($q, $v) => $q->whereHas('laan', fn ($w) => $w->where('sub_district_id', $v)))
@@ -85,8 +100,9 @@ class HouseController extends Controller
             ->latest()->paginate(50);
     }
 
-    public function stats()                 // Dashboard (Slide 14) – lambar dhab ah
+    public function stats(Request $r)                 // Dashboard (Slide 14) – lambar dhab ah
     {
+        $this->denyRegistrar($r);
         return [
             'registered'      => BuildingHouse::count(),
             'gps_verified'    => BuildingHouse::whereNotNull('gps_verified_at')->count(),

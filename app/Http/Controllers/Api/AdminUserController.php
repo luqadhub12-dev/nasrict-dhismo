@@ -27,6 +27,9 @@ class AdminUserController extends Controller
             'email' => $user->email,
             'department' => $user->department,
             'phone' => $user->phone,
+            'profile_photo_data' => $user->profile_photo_data,
+            'assigned_district_id' => $user->assigned_district_id,
+            'assigned_sub_district_id' => $user->assigned_sub_district_id,
             'role' => $user->role,
             'status' => $user->is_active ? 'active' : 'disabled',
             'created_at' => $user->created_at,
@@ -57,9 +60,12 @@ class AdminUserController extends Controller
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z0-9._-]+$/', 'unique:users,username'],
             'email' => ['required', 'email', 'max:190', 'unique:users,email'],
             'password' => ['required', 'string', 'min:10', 'max:200'],
-            'role' => ['required', Rule::in(['admin', 'agent', 'verifier', 'viewer'])],
+            'role' => ['required', Rule::in(['admin', 'agent', 'registrar', 'verifier', 'viewer'])],
             'department' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'profile_photo_data' => ['nullable', 'string', 'max:180000', 'starts_with:data:image/jpeg;base64,'],
+            'assigned_district_id' => ['nullable', 'required_if:role,registrar', 'integer', 'exists:districts,id'],
+            'assigned_sub_district_id' => ['nullable', 'required_if:role,registrar', 'integer', Rule::exists('sub_districts', 'id')->where(fn ($query) => $query->where('district_id', $request->input('assigned_district_id')))],
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -71,6 +77,9 @@ class AdminUserController extends Controller
             'role' => $data['role'],
             'department' => isset($data['department']) ? trim($data['department']) : null,
             'phone' => isset($data['phone']) ? trim($data['phone']) : null,
+            'profile_photo_data' => $data['profile_photo_data'] ?? null,
+            'assigned_district_id' => $data['role'] === 'registrar' ? $data['assigned_district_id'] : null,
+            'assigned_sub_district_id' => $data['role'] === 'registrar' ? $data['assigned_sub_district_id'] : null,
             'is_active' => (bool) $data['is_active'],
         ]);
 
@@ -85,9 +94,12 @@ class AdminUserController extends Controller
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')->ignore($user->id)],
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:10', 'max:200'],
-            'role' => ['required', Rule::in(['admin', 'agent', 'verifier', 'viewer'])],
+            'role' => ['required', Rule::in(['admin', 'agent', 'registrar', 'verifier', 'viewer'])],
             'department' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:32'],
+            'profile_photo_data' => ['nullable', 'string', 'max:180000', 'starts_with:data:image/jpeg;base64,'],
+            'assigned_district_id' => ['nullable', 'required_if:role,registrar', 'integer', 'exists:districts,id'],
+            'assigned_sub_district_id' => ['nullable', 'required_if:role,registrar', 'integer', Rule::exists('sub_districts', 'id')->where(fn ($query) => $query->where('district_id', $request->input('assigned_district_id')))],
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -109,6 +121,11 @@ class AdminUserController extends Controller
         $user->email = strtolower(trim($data['email']));
         $user->department = isset($data['department']) ? trim($data['department']) : null;
         $user->phone = isset($data['phone']) ? trim($data['phone']) : null;
+        if (array_key_exists('profile_photo_data', $data)) {
+            $user->profile_photo_data = $data['profile_photo_data'];
+        }
+        $user->assigned_district_id = $data['role'] === 'registrar' ? $data['assigned_district_id'] : null;
+        $user->assigned_sub_district_id = $data['role'] === 'registrar' ? $data['assigned_sub_district_id'] : null;
         $user->role = $data['role'];
         $user->is_active = (bool) $data['is_active'];
         if (! empty($data['password'])) {

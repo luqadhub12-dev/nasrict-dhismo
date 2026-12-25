@@ -26,7 +26,53 @@ class RegistrationSyncController extends Controller
 
     private function canWrite(Request $request): bool
     {
-        return in_array($this->role($request), ['admin', 'super-admin', 'agent'], true);
+        return in_array($this->role($request), ['admin', 'super-admin', 'agent', 'registrar'], true);
+    }
+
+
+    private function assertRegistrarLocation(Request $request, string $houseId, array $payload): void
+    {
+        $user = $request->user();
+        $districtId = (int) ($user->assigned_district_id ?? 0);
+        $wardId = (int) ($user->assigned_sub_district_id ?? 0);
+
+        abort_unless($districtId > 0 && $wardId > 0, 403, 'Akoonka registrar-ka looma qoondeyn degmo iyo waax.');
+
+        $district = DB::table('districts')->where('id', $districtId)->first();
+        $ward = DB::table('sub_districts')
+            ->where('id', $wardId)
+            ->where('district_id', $districtId)
+            ->first();
+
+        abort_unless($district && $ward, 403, 'Degmada ama waaxda account-ka loo qoondeeyey sax ma aha.');
+
+        $districtName = trim((string) ($payload['degmo'] ?? ''));
+        $wardName = trim((string) ($payload['waax'] ?? ''));
+        $branchName = trim((string) ($payload['laan'] ?? ''));
+
+        abort_unless(
+            mb_strtolower($districtName) === mb_strtolower((string) $district->name)
+            && mb_strtolower($wardName) === mb_strtolower((string) $ward->name),
+            403,
+            'Diiwaankan kama tirsana degmada iyo waaxda account-ka loo qoondeeyey.'
+        );
+
+        $branch = DB::table('laans')
+            ->where('sub_district_id', $wardId)
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($branchName)])
+            ->first();
+
+        abort_unless($branch, 403, 'Laanta la doortay kama tirsana waaxda account-ka loo qoondeeyey.');
+
+        $expectedCode = (string) $district->code . (string) $ward->code . (string) $branch->code;
+
+        abort_unless(
+            (string) ($payload['laanCode'] ?? '') === $expectedCode
+            && (string) ($payload['id'] ?? '') === $houseId
+            && preg_match('/^' . preg_quote($expectedCode, '/') . '-\d{2}-\d{1,3}$/', $houseId) === 1,
+            403,
+            'House ID-ga iyo codes-ka goobta isma waafaqaan.'
+        );
     }
 
     private function decodedPayload(mixed $payload): array
@@ -45,6 +91,7 @@ class RegistrationSyncController extends Controller
     public function index(Request $request)
     {
         abort_unless($request->user(), 401);
+        abort_if($this->role($request) === 'registrar', 403, 'Registrar-ku ma heli karo liiska diiwaannada.');
 
         $base = DB::table('nasrict_registrations');
         if (! $this->canReadAll($request)) {
@@ -105,8 +152,13 @@ class RegistrationSyncController extends Controller
         $payload = $data['payload'];
         $user = $request->user();
         $isAdmin = $this->isAdmin($request);
+        $isRegistrar = $this->role($request) === 'registrar';
 
-        $record = DB::transaction(function () use ($clientRef, $houseId, $payload, $user, $isAdmin) {
+        if ($isRegistrar) {
+            $this->assertRegistrarLocation($request, $houseId, $payload);
+        }
+
+        $record = DB::transaction(function () use ($clientRef, $houseId, $payload, $user, $isAdmin, $isRegistrar) {
             $existing = DB::table('nasrict_registrations')
                 ->where('client_ref', $clientRef)
                 ->lockForUpdate()
@@ -114,6 +166,28 @@ class RegistrationSyncController extends Controller
 
             if ($existing && (int) $existing->user_id !== (int) $user->id && ! $isAdmin) {
                 abort(403, 'Diiwaankan waxaa iska leh isticmaale kale.');
+            }
+
+            if ($isRegistrar && $existing) {
+                $existingPayload = $this->decodedPayload($existing->payload);
+                $incomingPayload = $payload;
+
+                // Xogta sync-ga way is beddeli kartaa, balse xogta diiwaanka lama beddeli karo.
+                foreach (['syncStatus', 'syncError', 'syncServerId', 'syncedAt'] as $syncField) {
+                    unset($existingPayload[$syncField], $incomingPayload[$syncField]);
+                }
+
+                if (
+                    $existing->deleted_at !== null
+                    || $existing->house_id !== $houseId
+                    || $existingPayload === []
+                    || $existingPayload != $incomingPayload
+                ) {
+                    abort(403, 'Registrar-ku ma beddeli karo diiwaan hore. Diiwaangelin cusub oo keliya ayaa loo oggol yahay.');
+                }
+
+                // Retry isku mid ah waa la oggol yahay, balse diiwaanka lama cusboonaysiinayo.
+                return $existing;
             }
 
             $duplicate = DB::table('nasrict_registrations')
@@ -166,6 +240,7 @@ class RegistrationSyncController extends Controller
     public function destroy(Request $request, string $clientRef)
     {
         abort_unless($request->user(), 401);
+        abort_if($this->role($request) === 'registrar', 403, 'Registrar-ku ma tirtiri karo diiwaannada.');
         abort_unless($this->isAdmin($request) || $this->role($request) === 'agent', 403, 'Akoonkaagu ma laha rukhsad tirtirid.');
         $query = DB::table('nasrict_registrations')->where('client_ref', $clientRef);
         if (! $this->isAdmin($request)) {
