@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="so">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NASRICT | Diiwaangelinta Dhismayaasha & Dhulka</title>
+  <meta name="description" content="Barnaamijka GIS ee diiwaangelinta dhismayaasha iyo dhulka.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#0754B8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NASRICT">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #063b91;
+    }
+    .stage {
+      position: relative;
+      width: min(100vw, 177.68svh);
+      aspect-ratio: 1672 / 941;
+      flex: none;
+    }
+    .stage picture, .stage img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .stage img { object-fit: contain; }
+    .start-link {
+      position: absolute;
+      display: block;
+      left: 29.5%;
+      top: 57.5%;
+      width: 39.5%;
+      height: 11.5%;
+      border-radius: 999px;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .start-link:focus-visible {
+      outline: 4px solid #fff;
+      outline-offset: 4px;
+      background: rgb(255 255 255 / 12%);
+    }
+    @media (orientation: portrait) {
+      .stage {
+        width: min(100vw, 56.28svh);
+        aspect-ratio: 941 / 1672;
+      }
+      .start-link {
+        left: 10.5%;
+        top: 59.5%;
+        width: 78%;
+        height: 8%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="NASRICT, Barnaamijka Diiwaangelinta Dhismayaasha iyo Dhulka">
+    <picture>
+      <source media="(orientation: portrait)" type="image/webp" srcset="/images/nasrict-tablet-phone-cover.webp">
+      <source media="(orientation: portrait)" srcset="/images/nasrict-tablet-phone-cover.png">
+      <source type="image/webp" srcset="/images/nasrict-desktop-cover.webp">
+      <img src="/images/nasrict-desktop-cover.png" alt="Barnaamijka Diiwaangelinta Dhismayaasha & Dhulka, GIS" fetchpriority="high">
+    </picture>
+    <a class="start-link" href="/nasrict-interface.html" aria-label="Bilaw Diiwaangelinta" title="Bilaw Diiwaangelinta"></a>
+  </main>
+</body>
+</html>
