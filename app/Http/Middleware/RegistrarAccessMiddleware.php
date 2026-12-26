@@ -31,7 +31,9 @@ class RegistrarAccessMiddleware
 
         $allowed =
             ($method === 'GET' && $path === 'api/auth/me')
-            || ($method === 'POST' && $path === 'api/registrations/sync');
+            || ($method === 'POST' && $path === 'api/registrations/sync')
+            || ($method === 'GET' && $path === 'api/gis/footprints/match')
+            || ($method === 'POST' && preg_match('#^api/gis/footprints/[0-9]+/confirm$#', $path) === 1);
 
         if (! $allowed) {
             return response()->json([

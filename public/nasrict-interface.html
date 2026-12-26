@@ -5946,6 +5946,29 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
       <div id="floors-wrap" class="hide"><label for="f-floors">Tirada dabaqyada</label><input id="f-floors" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="Tusaale: 3"></div>
     </div>
     <p class="st">Geli ballaca iyo dhererka. Bedka halkan lagu xisaabiyo waa qiyaas ku salaysan Ballac × Dherer; dhul aan leydi ahayn wuxuu u baahan yahay cabbir xuduudeed GIS/survey oo gaar ah. Haddii uu yahay dabaq, geli tirada dabaqyada.</p>
+<div class="card" id="nas-gis-match-card" style="margin-top:14px;border:1px solid var(--line);">
+  <h3 style="margin:0 0 6px">NASRICT AI · Aqoonsiga saqafka guriga</h3>
+  <p class="st" style="margin:0 0 10px">GPS-ka shaqaalaha iyo cabbirka guriga ayaa lagu raadinayaa saqafyada AI hore u aqoonsatay. Dooro saqafka saxda ah, kadib shaqaaluhu ha xaqiijiyo. Xuduudda dhulka oo dhan waa xog gaar ah, mana aha xuduudda saqafka.</p>
+  <div class="row" style="gap:8px;margin:8px 0">
+    <button class="s" id="nas-gis-find" type="button">Raadi saqafka GPS-kan</button>
+    <button class="s" id="nas-gis-streets" type="button">Khariidad caadi ah</button>
+    <button class="s" id="nas-gis-satellite" type="button">Satellite</button>
+  </div>
+  <div id="nas-gis-map" role="img" aria-label="Khariidadda GIS iyo saqafyada AI" style="width:100%;height:370px;min-height:300px;border:1px solid var(--line);border-radius:10px;z-index:1"></div>
+  <div style="margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:9px">
+    <label for="nas-gis-arcgis-key">ArcGIS API key, satellite imagery</label>
+    <div class="row" style="gap:8px;align-items:end">
+      <input id="nas-gis-arcgis-key" type="password" autocomplete="off" placeholder="Geli API key leh Basemaps privilege" style="flex:1;min-width:180px">
+      <button class="s" id="nas-gis-save-key" type="button">Adeegso key-ga</button>
+    </div>
+    <p class="st" style="margin:6px 0 0">Key-ga waxaa kaliya loogu kaydinayaa session-ka browser-kan. ArcGIS Location Platform ayaa u baahan account iyo token; free tier-ka hadda waa 2 milyan tile bishii, wixii ka badan waa lacag.</p>
+  </div>
+  <div id="nas-gis-message" class="msg" style="margin-top:10px" role="status" aria-live="polite">GIS diyaarinta…</div>
+  <h4 style="margin:12px 0 5px">Saqafyada la helay</h4>
+  <div id="nas-gis-candidates"></div>
+  <button class="s" id="nas-gis-confirm" type="button" disabled style="margin-top:8px">Xaqiiji saqafkan (Active)</button>
+  <p class="st" style="margin:7px 0 0">Active waxaa loo aqoonsanayaa oo keliya marka GPS accuracy ay tahay 50 m ama ka yar, diiwaanka guriguna Neon ku sync-gareeyo. Diiwaanka Dhul lama xaqiijinayo iyadoo cabbirka dhulka loo adeegsanayo cabbir saqaf.</p>
+</div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
       <h3 style="margin:0 0 6px">Xuduudaha hantida <small class="ui-en">Property Boundaries, optional</small></h3>
       <p class="st" style="margin:0 0 10px">Qor waxa ku xeeran hantida, tusaale waddo, guri ama dhul kale. Qaybtani waa ikhtiyaari, waana tilmaamo qoraal ah ee ma aha xuduud GIS oo la cabbiray.</p>
@@ -9266,5 +9289,6 @@ renderDash();
 })();
 </script>
 
+<script src="/nasrict-gis-phase4.js?v=20261226"></script>
 </body>
 </html>

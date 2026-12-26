@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PasswordRecoveryController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\HouseController;
+use App\Http\Controllers\Api\GisFootprintController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\RegistrationSyncController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,12 @@ Route::middleware(['auth:sanctum', 'throttle:120,1', \App\Http\Middleware\Regist
     Route::get('registrations/sync', [RegistrationSyncController::class, 'index']);
     Route::post('registrations/sync', [RegistrationSyncController::class, 'upsert']);
     Route::delete('registrations/sync/{clientRef}', [RegistrationSyncController::class, 'destroy']);
+
+    // NASRICT GIS: field GPS roof matching and explicit registrar confirmation.
+    Route::prefix('gis/footprints')->group(function () {
+        Route::get('match', [GisFootprintController::class, 'match'])->middleware('throttle:60,1');
+        Route::post('{footprint}/confirm', [GisFootprintController::class, 'confirm'])->whereNumber('footprint')->middleware('throttle:30,1');
+    });
 
     // Existing building registration API, retained.
     Route::prefix('houses')->group(function () {
