@@ -59,6 +59,8 @@ Route::middleware(['auth:sanctum', 'throttle:120,1', \App\Http\Middleware\Regist
     // NASRICT GIS: field GPS roof matching and explicit registrar confirmation.
     Route::prefix('gis/footprints')->group(function () {
         Route::get('match', [GisFootprintController::class, 'match'])->middleware('throttle:60,1');
+        Route::get('house/{houseId}', [GisFootprintController::class, 'forHouse'])->where('houseId', '[A-Za-z0-9-]+')->middleware('throttle:60,1');
+        Route::put('{footprint}/geometry', [GisFootprintController::class, 'saveEditedGeometry'])->whereNumber('footprint')->middleware('throttle:20,1');
         Route::post('{footprint}/confirm', [GisFootprintController::class, 'confirm'])->whereNumber('footprint')->middleware('throttle:30,1');
     });
 

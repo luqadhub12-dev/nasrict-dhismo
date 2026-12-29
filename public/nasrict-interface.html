@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png">
 <link rel="shortcut icon" href="./favicon.ico">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.6/dist/leaflet-geoman.css">
 <title>Barnaamijka Diiwaangelinta Dhismayaasha iyo Dhulka ee Dijitaalka ah</title>
 <style>
 :root{--ink:#0f2a43;--mut:#5b6b7a;--bg:#eef2f4;--card:#fff;--line:#d5dde3;--teal:#0e7c7b;--amber:#b36b00;--red:#b3261e;--ok:#1b7f45;color-scheme:light}
@@ -5966,7 +5967,18 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
   <div id="nas-gis-message" class="msg" style="margin-top:10px" role="status" aria-live="polite">GIS diyaarinta…</div>
   <h4 style="margin:12px 0 5px">Saqafyada la helay</h4>
   <div id="nas-gis-candidates"></div>
-  <button class="s" id="nas-gis-confirm" type="button" disabled style="margin-top:8px">Xaqiiji saqafkan (Active)</button>
+  <div id="nas-gis-edit-tools" style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card)">
+    <b>Sixitaanka saqafka (Polygon Editing)</b>
+    <p class="st" style="margin:5px 0 8px">Marka hore dooro saqafka saxda ah. Kadib jiid geesaha ama dhaqaaji polygon-ka oo dhan. Save-ku wuxuu ku haynayaa saqafka xaaladda Candidate ilaa shaqaale si cad u xaqiijiyo.</p>
+    <div class="row" style="gap:7px;flex-wrap:wrap">
+      <button class="s" id="nas-gis-edit-vertices" type="button" disabled>Edit geesaha</button>
+      <button class="s" id="nas-gis-drag-roof" type="button" disabled>Dhaqaaji saqafka</button>
+      <button class="s" id="nas-gis-cancel-edit" type="button" disabled>Jooji / Dib u celi</button>
+      <button class="s" id="nas-gis-save-edit" type="button" disabled>Kaydi sixitaanka</button>
+    </div>
+    <p id="nas-gis-edit-summary" class="st" style="margin:7px 0 0">Dooro polygon si qalabka editing-ku u furmo.</p>
+  </div>
+   type="button" disabled style="margin-top:8px">Xaqiiji saqafkan (Active)</button>
   <p class="st" style="margin:7px 0 0">Active waxaa loo aqoonsanayaa oo keliya marka GPS accuracy ay tahay 50 m ama ka yar, diiwaanka guriguna Neon ku sync-gareeyo. Diiwaanka Dhul lama xaqiijinayo iyadoo cabbirka dhulka loo adeegsanayo cabbir saqaf.</p>
 </div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
@@ -6285,6 +6297,9 @@ body:not(.certificate-preview-active) .nas-admin-subnav button[aria-selected="tr
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/esri-leaflet-static-basemap-tile@1.1.1/dist/esri-leaflet-static-basemap-tile.js" crossorigin=""></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.20.6/dist/leaflet-geoman.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 /* ===== Xogta tusaalaha — ku beddel API-ga dhabta ah (/api/houses) ===== */
@@ -8794,7 +8809,8 @@ const tableHtml=(rows,act=true)=>`<table><thead><tr><th>House ID</th><th>Lambar<
   rows.map(h=>`<tr><td><b>${esc(h.id)}</b><br><small class="tag">${h.syncStatus==='synced'?'Local + Neon':'Local / Neon pending'}</small></td><td>${pad(h.no)}</td><td>${esc(h.degmo)} / ${esc(h.waax)} / ${esc(h.laan)}</td><td>${esc(h.cat)}</td><td>${esc((h.people&&h.people[0]&&h.people[0].name)||'—')} (${esc(ROLE[(h.people&&h.people[0]&&h.people[0].role)]||'—')})${h.people&&h.people.length>1?' +'+(h.people.length-1):''}</td>
   <td><span class="tag">GPS gudaha ayaa kaydsan</span></td>
   <td><span class="tag ${esc(h.status)}">${h.status==='verified'?'La hubiyay':'La gudbiyay'}</span></td>${act?`<td><div class="user-actions">
-    <button class="s" type="button" data-preview-house="${esc(h.id)}">Preview / Fur</button>
+    ${h.recordType==='dhisme'?`<button class="s" type="button" data-view-footprint="${esc(h.id)}" data-plus-code="${esc(h.pc || '')}" data-lat="${esc(h.lat ?? '')}" data-lng="${esc(h.lng ?? '')}">View Polygon</button>`:''}
+     <button class="s" type="button" data-preview-house="${esc(h.id)}">Preview / Fur</button>
     <button class="s" type="button" data-edit-house="${esc(h.id)}">Edit</button>
     <button class="danger" type="button" data-delete-house="${esc(h.id)}">Delete</button>
   </div></td>`:''}</tr>`).join('')+'</tbody></table>';
@@ -9289,6 +9305,7 @@ renderDash();
 })();
 </script>
 
-<script src="/nasrict-gis-phase4.js?v=20261226"></script>
+<script src="/nasrict-gis-phase4.js?v=20261229-satellite-primary-v3"></script>
+<script src="/nasrict-gis-record-view.js?v=20261229-satellite-primary-v3"></script>
 </body>
 </html>

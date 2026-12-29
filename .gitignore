@@ -22,3 +22,5 @@
 
 /backups/
 /storage/app/gis/
+
+/render-gis-staging.env
